@@ -260,11 +260,17 @@
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
       </button>
 
-      <div class="sb-profile-wrap flex items-center gap-2.5 px-1">
-        <div class="w-8 h-8 rounded-full bg-orange-500/15 text-orange-500 font-bold text-xs flex items-center justify-center shrink-0">RS</div>
-        <div class="sb-profile-text min-w-0 flex-1">
-          <p class="text-xs font-semibold text-zinc-800 dark:text-white truncate">Local Workspace</p>
-          <p class="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">Siap simpan ke browser</p>
+      <div class="space-y-2">
+        <div class="sb-profile-wrap flex items-center gap-2.5 px-1">
+          <div id="sidebarUserAvatar" class="w-8 h-8 rounded-full bg-orange-500/15 text-orange-500 font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">RS</div>
+          <div class="sb-profile-text min-w-0 flex-1">
+            <p id="sidebarUserName" class="text-xs font-semibold text-zinc-800 dark:text-white truncate">Belum Login</p>
+            <p id="sidebarUserEmail" class="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">Masuk dengan Google</p>
+          </div>
+        </div>
+        <div class="sb-profile-text flex gap-1.5">
+          <button id="sidebarLoginBtn" type="button" onclick="loginWithGoogle()" class="w-full py-1.5 px-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-[11px] font-semibold transition">Login Google</button>
+          <button id="sidebarLogoutBtn" type="button" onclick="logoutGoogle()" class="hidden w-full py-1.5 px-2.5 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[11px] font-semibold transition">Keluar</button>
         </div>
       </div>
     </div>
@@ -278,8 +284,38 @@
         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
       <span class="text-sm font-bold text-zinc-900 dark:text-white">RAB Studio</span>
-      <button onclick="exportXlsx()" class="px-3 py-1.5 rounded-lg bg-orange-500 text-white text-xs font-semibold">Export</button>
+      <div class="flex items-center gap-1.5">
+        <button id="mobileAuthBtn" onclick="loginWithGoogle()" class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold">Login</button>
+        <button onclick="exportXlsx()" class="px-3 py-1.5 rounded-lg bg-orange-500 text-white text-xs font-semibold">Export</button>
+      </div>
     </header>
+
+    <!-- LOGIN GATE BANNER (MUNCUL JIKA BELUM LOGIN GOOGLE) -->
+    <div id="authGateOverlay" class="flex-1 flex items-center justify-center p-6">
+      <div class="max-w-md w-full bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-7 text-center shadow-xl space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-blue-600/15 text-blue-500 flex items-center justify-center mx-auto">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <div class="space-y-1.5">
+          <h2 class="text-lg font-bold text-zinc-900 dark:text-white">Login Google Diperlukan</h2>
+          <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            Masuk dengan akun Google kamu agar file RAB, Mark Up, dan RAP tersimpan khusus di akun masing-masing dan tidak tercampur dengan tim lain.
+          </p>
+        </div>
+
+        <div id="authErrorBox" class="hidden text-left text-xs rounded-xl px-3.5 py-2.5 bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400"></div>
+
+        <button id="gateLoginBtn" type="button" onclick="loginWithGoogle()" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-lg shadow-blue-600/20 transition flex items-center justify-center gap-2">
+          <span id="gateLoginLabel">Masuk dengan Google</span>
+        </button>
+
+        <p class="text-[11px] text-zinc-400">
+          Butuh ubah konfigurasi Firebase? <button type="button" onclick="openSettingsModal('cloud')" class="text-orange-500 font-semibold hover:underline">Buka Cloud Sync</button>
+        </p>
+      </div>
+    </div>
 
     <!-- PAGE: DASHBOARD -->
     <main id="page-dashboard" class="hidden flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
@@ -3407,147 +3443,339 @@
     renderCategories();
     switchPage('editor');
   </script>
+  <!-- FIREBASE GOOGLE AUTH + FIRESTORE SYNC -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { initializeApp, getApps, deleteApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, onSnapshot, collectionGroup, query } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-    window._fbModules = { initializeApp, getAuth, signInAnonymously, signInWithCustomToken, getFirestore, collection, doc, setDoc, deleteDoc, getDocs };
-    if (typeof window.initSavedFirebase === 'function') window.initSavedFirebase();
-  </script>
-  <script>
-    function updateCloudStatusUI() {
+    const ADMIN_EMAIL = ''; // Isi dengan email admin jika ingin mode admin (lihat semua RAB)
+    let fbUnsubAuth = null;
+    let unsubSnapshot = null;
+    let isAuthBusy = false;
+
+    function isCurrentUserAdmin() {
+      return Boolean(ADMIN_EMAIL && fbUser && fbUser.email && fbUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+    }
+
+    function setAuthError(msg = '') {
+      const box = document.getElementById('authErrorBox');
+      if (!box) return;
+      if (!msg) {
+        box.textContent = '';
+        box.classList.add('hidden');
+      } else {
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+    }
+
+    function setAuthButtonsBusy(busy) {
+      isAuthBusy = busy;
+      const gateBtn = document.getElementById('gateLoginBtn');
+      const gateLbl = document.getElementById('gateLoginLabel');
+      const sbBtn = document.getElementById('sidebarLoginBtn');
+      const mobBtn = document.getElementById('mobileAuthBtn');
+      if (gateBtn) gateBtn.disabled = busy;
+      if (gateLbl) gateLbl.textContent = busy ? 'Membuka Google Login...' : 'Masuk dengan Google';
+      if (sbBtn) {
+        sbBtn.disabled = busy;
+        sbBtn.textContent = busy ? 'Login...' : 'Login Google';
+      }
+      if (mobBtn && !fbUser) mobBtn.textContent = busy ? '...' : 'Login';
+    }
+
+    function stopCloudListener() {
+      if (typeof unsubSnapshot === 'function') {
+        unsubSnapshot();
+        unsubSnapshot = null;
+      }
+    }
+
+    window.updateCloudStatusUI = function (text, cls) {
       const badge = document.getElementById('cloudStatusBadge');
-      const profileTitle = document.querySelector('.sb-profile-text p:first-child');
-      const profileSub = document.querySelector('.sb-profile-text p:last-child');
-      const connected = Boolean(fbDb && fbUser);
-      if (badge) {
-        badge.textContent = connected ? 'Terhubung' : 'Belum Terhubung';
-        badge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-bold ${connected ? 'bg-emerald-500/20 text-emerald-500' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'}`;
+      if (!badge) return;
+      badge.textContent = text || (fbDb ? (fbUser ? `Terhubung (${fbUser.email})` : 'Menunggu Login') : 'Belum Terhubung');
+      badge.className = cls || (fbDb && fbUser
+        ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500'
+        : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300');
+    };
+
+    window.applyAuthGateUI = function () {
+      const overlay = document.getElementById('authGateOverlay');
+      const sbLogin = document.getElementById('sidebarLoginBtn');
+      const sbLogout = document.getElementById('sidebarLogoutBtn');
+      const sbName = document.getElementById('sidebarUserName');
+      const sbEmail = document.getElementById('sidebarUserEmail');
+      const sbAvatar = document.getElementById('sidebarUserAvatar');
+      const mobBtn = document.getElementById('mobileAuthBtn');
+
+      const pages = ['page-dashboard', 'page-editor', 'page-adj', 'page-settings'];
+      if (fbUser) {
+        if (overlay) overlay.classList.add('hidden');
+        pages.forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const show = (id === 'page-dashboard' && currentPage === 'dashboard')
+            || (id === 'page-editor' && currentPage === 'editor')
+            || (id === 'page-adj' && (currentPage === 'markup' || currentPage === 'rap'))
+            || (id === 'page-settings' && currentPage === 'settings');
+          el.classList.toggle('hidden', !show);
+        });
+        if (sbLogin) sbLogin.classList.add('hidden');
+        if (sbLogout) sbLogout.classList.remove('hidden');
+        if (sbName) sbName.textContent = fbUser.displayName || 'Akun Google';
+        if (sbEmail) sbEmail.textContent = fbUser.email || '';
+        if (sbAvatar) {
+          if (fbUser.photoURL) {
+            sbAvatar.innerHTML = `<img src="${fbUser.photoURL}" alt="avatar" class="w-full h-full object-cover" />`;
+          } else {
+            sbAvatar.textContent = (fbUser.displayName || fbUser.email || 'U').slice(0, 2).toUpperCase();
+          }
+        }
+        if (mobBtn) {
+          mobBtn.textContent = 'Logout';
+          mobBtn.onclick = () => logoutGoogle();
+        }
+      } else {
+        if (overlay) overlay.classList.remove('hidden');
+        // Tetap izinkan user membuka Settings > Cloud Sync dari gate
+        pages.forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.classList.toggle('hidden', !(id === 'page-settings' && currentPage === 'settings'));
+        });
+        if (currentPage === 'settings' && overlay) overlay.classList.add('hidden');
+        if (sbLogin) sbLogin.classList.remove('hidden');
+        if (sbLogout) sbLogout.classList.add('hidden');
+        if (sbName) sbName.textContent = 'Belum Login';
+        if (sbEmail) sbEmail.textContent = 'Masuk dengan Google';
+        if (sbAvatar) sbAvatar.textContent = 'RS';
+        if (mobBtn) {
+          mobBtn.textContent = 'Login';
+          mobBtn.onclick = () => loginWithGoogle();
+        }
       }
-      if (profileTitle) profileTitle.textContent = connected ? 'Cloud Sync Aktif' : 'Local Workspace';
-      if (profileSub) profileSub.textContent = connected ? 'Tersinkron ke Firestore' : 'Siap simpan ke browser';
+    };
+
+    function resetMemoryForUserSwitch() {
+      state = loadState();
+      rabDatabase = loadDatabase();
+      adjState = loadAdjState();
+      undoStack = [];
+      redoStack = [];
+      updateHistoryButtons();
+      saveDatabase();
+      renderSheetTabs();
+      renderMeta();
+      renderCategories();
+      renderAdjWorkspace();
+      if (currentPage === 'dashboard') renderDashboard();
     }
 
-    async function initFirebaseWithConfig(cfg) {
-      try {
-        const mods = window._fbModules;
-        if (!mods) return false;
-        const app = mods.initializeApp(cfg);
-        fbAuth = mods.getAuth(app);
-        fbDb = mods.getFirestore(app);
-        const isUserCustomProject = cfg && cfg.projectId && cfg.projectId !== 'default';
-        if (!isUserCustomProject && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await mods.signInWithCustomToken(fbAuth, __initial_auth_token);
-        } else {
-          await mods.signInAnonymously(fbAuth);
-        }
-        fbUser = fbAuth.currentUser;
+    async function initFirebase(cfgInput) {
+      stopCloudListener();
+      if (!cfgInput) {
+        fbDb = null;
+        fbAuth = null;
         updateCloudStatusUI();
-        return true;
-      } catch (err) {
-        const msg = String(err?.message || err || '');
-        if (msg.includes('auth/configuration-not-found')) {
-          fbUser = null;
-          updateCloudStatusUI();
-          showToast('Aktifkan Authentication → Anonymous di Firebase Console untuk Cloud Sync.');
-        } else {
-          console.error('Firebase init error:', err);
-          fbDb = null; fbUser = null;
-          updateCloudStatusUI();
-          showToast('Gagal koneksi Firebase: ' + msg);
-        }
-        return false;
-      }
-    }
-
-    async function initSavedFirebase() {
-      try {
-        const raw = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
-        if (!window._fbModules) return;
-        const cfg = raw ? JSON.parse(raw) : DEFAULT_FIREBASE_CONFIG;
-        const ok = await initFirebaseWithConfig(cfg);
-        if (ok) await syncDatabaseFromCloud(true);
-      } catch (e) {}
-    }
-
-    window.initSavedFirebase = initSavedFirebase;
-    if (window._fbModules) initSavedFirebase();
-
-    async function connectFirebaseFromUI() {
-      const inp = document.getElementById('firebaseConfigInput');
-      if (!inp) return;
-      try {
-        const cfg = JSON.parse(inp.value.trim());
-        if (!cfg.apiKey || !cfg.projectId) throw new Error('Pastikan apiKey dan projectId ada.');
-        localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(cfg, null, 2));
-        const ok = await initFirebaseWithConfig(cfg);
-        if (ok) {
-          await syncDatabaseFromCloud();
-          showToast('Firebase berhasil terhubung!');
-        }
-      } catch (err) {
-        showToast('Format JSON tidak valid: ' + err.message);
-      }
-    }
-
-    function disconnectFirebase() {
-      localStorage.removeItem(FB_CONFIG_STORAGE_KEY);
-      fbDb = null; fbAuth = null; fbUser = null;
-      const inp = document.getElementById('firebaseConfigInput');
-      if (inp) inp.value = '';
-      updateCloudStatusUI();
-      showToast('Koneksi Firebase diputuskan.');
-    }
-
-    async function syncDatabaseFromCloud(silent = false) {
-      if (!fbDb || !fbUser || !window._fbModules) {
-        if (!silent) showToast('Hubungkan Firebase terlebih dahulu.');
         return;
       }
       try {
-        const { collection, getDocs } = window._fbModules;
-        const colRef = collection(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs');
-        const snap = await getDocs(colRef);
-        const cloudItems = [];
-        snap.forEach(d => cloudItems.push(d.data()));
-        if (cloudItems.length) {
-          cloudItems.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
-          rabDatabase = cloudItems;
-          saveDatabase();
-          if (currentPage === 'dashboard') renderDashboard();
+        const cfg = typeof cfgInput === 'string' ? JSON.parse(cfgInput) : cfgInput;
+        if (!cfg || !cfg.projectId || !cfg.apiKey) throw new Error('Config Firebase tidak lengkap.');
+
+        const existingApps = getApps();
+        for (const app of existingApps) {
+          await deleteApp(app);
         }
-        if (!silent) showToast(`Sinkronisasi selesai (${cloudItems.length} RAB dari cloud).`);
+
+        const app = initializeApp(cfg);
+        fbAuth = getAuth(app);
+        fbDb = getFirestore(app);
+        window._fbModules = { collection, doc, setDoc, getDocs, deleteDoc, onSnapshot, collectionGroup, query };
+
+        if (typeof fbUnsubAuth === 'function') {
+          fbUnsubAuth();
+          fbUnsubAuth = null;
+        }
+
+        fbUnsubAuth = onAuthStateChanged(fbAuth, (user) => {
+          stopCloudListener();
+          fbUser = user || null;
+          setAuthError('');
+          applyAuthGateUI();
+
+          if (!fbUser) {
+            rabDatabase = [];
+            const badge = document.getElementById('navRabCountBadge');
+            if (badge) badge.textContent = '0';
+            updateCloudStatusUI('Belum Login', 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-500');
+            return;
+          }
+
+          resetMemoryForUserSwitch();
+          updateCloudStatusUI(`Terhubung (${fbUser.email || fbUser.uid.slice(0, 6)})`, 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500');
+
+          try {
+            const qRef = isCurrentUserAdmin()
+              ? query(collectionGroup(fbDb, 'rab_docs'))
+              : collection(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs');
+
+            unsubSnapshot = onSnapshot(qRef, (snap) => {
+              const cloudDocs = [];
+              snap.forEach(d => cloudDocs.push({ id: d.id, ...d.data() }));
+              cloudDocs.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+              rabDatabase = cloudDocs;
+              saveDatabase();
+              if (currentPage === 'dashboard') renderDashboard();
+            }, (err) => {
+              console.error('Firestore snapshot error:', err);
+            });
+          } catch (err) {
+            console.error(err);
+          }
+        });
       } catch (err) {
-        if (!silent) showToast('Gagal tarik data cloud: ' + err.message);
+        console.error(err);
+        fbDb = null;
+        fbAuth = null;
+        setAuthError('Konfigurasi Firebase error: ' + (err?.message || err));
+        updateCloudStatusUI('Config Error', 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-500/15 text-red-500');
       }
     }
 
-    const _origSaveCurrentToDatabase = saveCurrentToDatabase;
-    saveCurrentToDatabase = async function () {
-      _origSaveCurrentToDatabase();
-      if (!fbDb || !fbUser || !window._fbModules) return;
+    window.loginWithGoogle = async function () {
+      if (isAuthBusy) return;
+      setAuthError('');
+      setAuthButtonsBusy(true);
       try {
-        const entry = rabDatabase.find(r => r.id === state.dbId);
-        if (!entry) return;
-        const { doc, setDoc } = window._fbModules;
-        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs', entry.id), entry);
+        if (!fbAuth) {
+          const saved = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
+          await initFirebase(saved ? JSON.parse(saved) : DEFAULT_FIREBASE_CONFIG);
+        }
+        if (!fbAuth) throw new Error('Konfigurasi Firebase belum siap.');
+
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const cred = await signInWithPopup(fbAuth, provider);
+        showToast(`Login berhasil: ${cred.user.displayName || cred.user.email}`);
       } catch (err) {
-        console.error('Cloud save error:', err);
+        console.error(err);
+        const code = err?.code || '';
+        let msg = err?.message || 'Gagal login Google.';
+        if (code === 'auth/popup-closed-by-user') msg = 'Popup login ditutup sebelum selesai.';
+        else if (code === 'auth/popup-blocked') msg = 'Popup login diblokir browser. Izinkan pop-up untuk situs ini.';
+        else if (code === 'auth/unauthorized-domain') msg = 'Domain ini belum terdaftar di Firebase Authentication > Authorized domains.';
+        setAuthError(msg);
+        showToast(msg);
+      } finally {
+        setAuthButtonsBusy(false);
       }
     };
 
-    const _origDeleteRabFromDatabase = deleteRabFromDatabase;
-    deleteRabFromDatabase = async function (id) {
-      _origDeleteRabFromDatabase(id);
-      if (!fbDb || !fbUser || !window._fbModules) return;
+    window.logoutGoogle = async function () {
+      if (isAuthBusy) return;
+      setAuthButtonsBusy(true);
+      stopCloudListener();
       try {
-        const { doc, deleteDoc } = window._fbModules;
-        await deleteDoc(doc(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs', id));
+        if (fbAuth) await signOut(fbAuth);
       } catch (err) {
-        console.error('Cloud delete error:', err);
+        console.error(err);
+      } finally {
+        fbUser = null;
+        rabDatabase = [];
+        setAuthError('');
+        applyAuthGateUI();
+        setAuthButtonsBusy(false);
+        showToast('Berhasil keluar dari akun Google.');
       }
     };
+
+    window.connectFirebaseFromUI = async function () {
+      const raw = (document.getElementById('firebaseConfigInput')?.value || '').trim();
+      if (!raw) return showToast('Tempelkan JSON firebaseConfig terlebih dahulu.');
+      try {
+        const parsed = JSON.parse(raw);
+        localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(parsed, null, 2));
+        await initFirebase(parsed);
+        setAuthError('');
+        showToast('Konfigurasi Firebase tersimpan. Silakan login Google.');
+      } catch (err) {
+        showToast('JSON firebaseConfig tidak valid: ' + err.message);
+      }
+    };
+
+    window.disconnectFirebase = async function () {
+      stopCloudListener();
+      if (fbAuth) { try { await signOut(fbAuth); } catch (_) {} }
+      localStorage.removeItem(FB_CONFIG_STORAGE_KEY);
+      fbDb = null; fbAuth = null; fbUser = null;
+      updateCloudStatusUI('Belum Terhubung');
+      applyAuthGateUI();
+      showToast('Koneksi Cloud diputus.');
+    };
+
+    window.syncDatabaseFromCloud = async function () {
+      if (!fbDb || !fbUser) return showToast('Login Google terlebih dahulu.');
+      try {
+        const qRef = isCurrentUserAdmin()
+          ? query(collectionGroup(fbDb, 'rab_docs'))
+          : collection(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs');
+        const snap = await getDocs(qRef);
+        const cloudDocs = [];
+        snap.forEach(d => cloudDocs.push({ id: d.id, ...d.data() }));
+        cloudDocs.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+        rabDatabase = cloudDocs;
+        saveDatabase();
+        if (currentPage === 'dashboard') renderDashboard();
+        showToast(`Sinkronisasi selesai (${cloudDocs.length} RAB).`);
+      } catch (err) {
+        showToast('Gagal tarik data cloud: ' + err.message);
+      }
+    };
+
+    const _origSwitchPage = window.switchPage;
+    if (typeof _origSwitchPage === 'function') {
+      window.switchPage = function (page) {
+        _origSwitchPage(page);
+        if (typeof window.applyAuthGateUI === 'function') window.applyAuthGateUI();
+      };
+    }
+
+    const origSaveDb = window.saveCurrentToDatabase;
+    window.saveCurrentToDatabase = async function () {
+      if (!fbUser) return showToast('Login Google terlebih dahulu untuk menyimpan.');
+      await origSaveDb();
+      if (fbDb && fbUser) {
+        const entry = rabDatabase.find(r => r.id === state.dbId);
+        if (entry) {
+          entry.ownerId = fbUser.uid;
+          entry.ownerEmail = fbUser.email || '';
+          try {
+            await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs', entry.id), entry);
+          } catch (err) { console.error(err); }
+        }
+      }
+    };
+
+    const origDeleteDb = window.deleteRabFromDatabase;
+    window.deleteRabFromDatabase = async function (id) {
+      const target = rabDatabase.find(r => r.id === id);
+      origDeleteDb(id);
+      if (fbDb && fbUser && target) {
+        const ownerUid = target.ownerId || fbUser.uid;
+        try { await deleteDoc(doc(fbDb, 'artifacts', APP_ID, 'users', ownerUid, 'rab_docs', id)); } catch (err) { console.error(err); }
+      }
+    };
+
+    applyAuthGateUI();
+    const savedCfg = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
+    if (savedCfg) {
+      try { await initFirebase(JSON.parse(savedCfg)); } catch (_) { await initFirebase(DEFAULT_FIREBASE_CONFIG); }
+    } else {
+      await initFirebase(DEFAULT_FIREBASE_CONFIG);
+    }
   </script>
 </body>
 </html>
