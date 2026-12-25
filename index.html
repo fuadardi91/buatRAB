@@ -3671,8 +3671,9 @@
       }
     };
 
-    // --- GLOBAL CLOUD SETTINGS (sama di semua user & otomatis gabungkan data lama) ---
+    // --- SHARED SETTINGS (artifacts/rab-studio/shared_settings/app - sama untuk semua user) ---
     let unsubGlobalSettings = null;
+    let isApplyingSharedSnapshot = false;
 
     function mergeUniqueStrings(lists) {
       const seen = new Set();
@@ -3721,8 +3722,9 @@
     }
 
     window.saveSettingsToCloud = async function () {
-      if (!fbDb || !fbUser) return;
+      if (!fbDb || !fbUser || isApplyingSharedSnapshot) return;
       try {
+        const sharedRef = doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app');
         const payload = {
           masterData,
           excelColors,
@@ -3730,7 +3732,7 @@
           updatedAt: new Date().toISOString(),
           updatedBy: fbUser.email || fbUser.uid
         };
-        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'global_settings', 'app'), payload, { merge: true });
+        await setDoc(sharedRef, payload, { merge: true });
       } catch (err) {
         console.error('saveSettingsToCloud error:', err);
       }
@@ -3742,59 +3744,64 @@
         unsubGlobalSettings = null;
       }
       if (!fbDb) return;
-      const globalRef = doc(fbDb, 'artifacts', APP_ID, 'global_settings', 'app');
-      unsubGlobalSettings = onSnapshot(globalRef, (snap) => {
+      const sharedRef = doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app');
+      unsubGlobalSettings = onSnapshot(sharedRef, (snap) => {
         if (!snap.exists()) return;
         const d = snap.data() || {};
-        if (d.masterData) {
-          masterData = { ...getDefaultMasterData(), ...d.masterData };
+        isApplyingSharedSnapshot = true;
+        try {
+          if (d.masterData) {
+            masterData = { ...getDefaultMasterData(), ...d.masterData };
+          }
+          if (d.excelColors) {
+            excelColors = { ...getDefaultExcelColors(), ...d.excelColors };
+          }
+          if (typeof d.geminiApiKey === 'string') {
+            window._cloudGeminiKey = d.geminiApiKey;
+          }
+          applySettingsToUI();
+        } finally {
+          isApplyingSharedSnapshot = false;
         }
-        if (d.excelColors) {
-          excelColors = { ...getDefaultExcelColors(), ...d.excelColors };
-        }
-        if (typeof d.geminiApiKey === 'string') {
-          window._cloudGeminiKey = d.geminiApiKey;
-        }
-        applySettingsToUI();
-      }, (err) => console.error('Global settings snapshot error:', err));
+      }, (err) => console.error('shared_settings/app snapshot error:', err));
     }
 
     async function loadSettingsFromCloud(uid) {
       if (!fbDb || !uid) return;
       try {
-        const globalRef = doc(fbDb, 'artifacts', APP_ID, 'global_settings', 'app');
-        const globalSnap = await getDoc(globalRef);
+        const sharedRef = doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app');
+        const sharedSnap = await getDoc(sharedRef);
         const userSnap = await getDoc(doc(fbDb, 'artifacts', APP_ID, 'users', uid, 'settings', 'app'));
 
-        const gData = globalSnap.exists() ? (globalSnap.data() || {}) : {};
+        const sData = sharedSnap.exists() ? (sharedSnap.data() || {}) : {};
         const uData = userSnap.exists() ? (userSnap.data() || {}) : {};
 
-        // Gabungkan data global + data lama milik user ini (jika ada) agar tidak ada yang hilang
-        const gm = gData.masterData || getDefaultMasterData();
+        // Gabungkan shared_settings/app + data lama milik user ini (jika ada) agar tidak ada yang hilang
+        const sm = sData.masterData || getDefaultMasterData();
         const um = uData.masterData || {};
 
         const mergedMaster = {
-          categorySuggestions: mergeUniqueStrings([gm.categorySuggestions, um.categorySuggestions, masterData.categorySuggestions]),
-          subjectSuggestions: mergeUniqueStrings([gm.subjectSuggestions, um.subjectSuggestions, masterData.subjectSuggestions]),
-          noteSuggestions: mergeUniqueStrings([gm.noteSuggestions, um.noteSuggestions, masterData.noteSuggestions]),
-          unitSuggestions: mergeUniqueStrings([gm.unitSuggestions, um.unitSuggestions, masterData.unitSuggestions]),
-          templates: mergeTemplates([gm.templates, um.templates, masterData.templates])
+          categorySuggestions: mergeUniqueStrings([sm.categorySuggestions, um.categorySuggestions, masterData.categorySuggestions]),
+          subjectSuggestions: mergeUniqueStrings([sm.subjectSuggestions, um.subjectSuggestions, masterData.subjectSuggestions]),
+          noteSuggestions: mergeUniqueStrings([sm.noteSuggestions, um.noteSuggestions, masterData.noteSuggestions]),
+          unitSuggestions: mergeUniqueStrings([sm.unitSuggestions, um.unitSuggestions, masterData.unitSuggestions]),
+          templates: mergeTemplates([sm.templates, um.templates, masterData.templates])
         };
 
         const mergedColors = {
           ...getDefaultExcelColors(),
           ...(uData.excelColors || {}),
-          ...(gData.excelColors || {})
+          ...(sData.excelColors || {})
         };
-        const mergedApiKey = gData.geminiApiKey || uData.geminiApiKey || window._cloudGeminiKey || '';
+        const mergedApiKey = sData.geminiApiKey || uData.geminiApiKey || window._cloudGeminiKey || '';
 
         masterData = mergedMaster;
         excelColors = mergedColors;
         window._cloudGeminiKey = mergedApiKey;
 
-        // Simpan hasil gabungan ke global_settings hanya jika belum ada atau user punya data lama yang baru digabung
-        if (!globalSnap.exists() || userSnap.exists()) {
-          await setDoc(globalRef, {
+        // Seed / migrasi ke shared_settings/app hanya jika belum ada atau ada data lama dari user
+        if (!sharedSnap.exists() || userSnap.exists()) {
+          await setDoc(sharedRef, {
             masterData: mergedMaster,
             excelColors: mergedColors,
             geminiApiKey: mergedApiKey,
@@ -3817,7 +3824,7 @@
                 if (otherSnap.exists()) {
                   const od = otherSnap.data() || {};
                   if (od.masterData) allMasters.push(od.masterData);
-                  if (!gData.excelColors && od.excelColors) latestColors = { ...latestColors, ...od.excelColors };
+                  if (!sData.excelColors && od.excelColors) latestColors = { ...latestColors, ...od.excelColors };
                   if (!latestKey && od.geminiApiKey) latestKey = od.geminiApiKey;
                 }
               } catch (_) {}
@@ -3832,7 +3839,7 @@
               };
               excelColors = latestColors;
               window._cloudGeminiKey = latestKey;
-              await setDoc(globalRef, {
+              await setDoc(sharedRef, {
                 masterData,
                 excelColors,
                 geminiApiKey: window._cloudGeminiKey,
