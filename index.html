@@ -2849,8 +2849,10 @@
         const wb = new ExcelJS.Workbook();
         let sharedLogoId = null;
         if (logoDataUrl) {
-          const ext = logoDataUrl.includes('image/png') ? 'png' : 'jpeg';
-          sharedLogoId = wb.addImage({ base64: logoDataUrl, extension: ext });
+          const isPng = logoDataUrl.includes('image/png');
+          const ext = isPng ? 'png' : 'jpeg';
+          const base64Clean = String(logoDataUrl).replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+          sharedLogoId = wb.addImage({ base64: base64Clean, extension: ext });
         }
 
         const thinBorder = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
@@ -2866,7 +2868,10 @@
             { key: 'I', width: 15.5 }, { key: 'J', width: 16.3 }, { key: 'K', width: 24.3 }
           ];
           if (sharedLogoId !== null) {
-            ws.addImage(sharedLogoId, { tl: { col: 0, row: 0 }, br: { col: 3, row: 4 } });
+            ws.addImage(sharedLogoId, {
+              tl: { col: 0.1, row: 0.2 },
+              ext: { width: 185, height: 68 }
+            });
           }
           ws.mergeCells('C6:K6');
           const tc = ws.getCell('C6');
@@ -2888,6 +2893,7 @@
 
           let row = 12;
           const catTotalCells = [];
+          let sheetSubTotalVal = 0;
           (sh.categories || []).forEach((cat, catIdx) => {
             const catRow = row;
             ws.mergeCells(`B${catRow}:C${catRow}`);
@@ -2900,22 +2906,34 @@
               cell.border = thinBorder;
             }
             row++; const startItemRow = row;
+            let catSumVal = 0;
             (cat.items || []).forEach((item, itemIdx) => {
+              const qVal = Number(item.qty) || 0;
+              const fVal = Number(item.freq) || 0;
+              const pVal = Number(item.unitPrice) || 0;
+              const itemSubVal = qVal * fVal * pVal;
+              catSumVal += itemSubVal;
+
               ws.getCell(`B${row}`).value = itemIdx + 1; ws.getCell(`B${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
               ws.getCell(`C${row}`).value = item.subject || ''; ws.getCell(`D${row}`).value = item.notes || '';
-              ws.getCell(`E${row}`).value = Number(item.qty) || 0; ws.getCell(`F${row}`).value = item.unitQty || '';
-              ws.getCell(`G${row}`).value = Number(item.freq) || 0; ws.getCell(`H${row}`).value = item.unitFreq || '';
-              ws.getCell(`I${row}`).value = Number(item.unitPrice) || 0; ws.getCell(`I${row}`).numFmt = rpFmt;
-              ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}` }; ws.getCell(`J${row}`).numFmt = rpFmt;
+              ws.getCell(`E${row}`).value = qVal; ws.getCell(`F${row}`).value = item.unitQty || '';
+              ws.getCell(`G${row}`).value = fVal; ws.getCell(`H${row}`).value = item.unitFreq || '';
+              ws.getCell(`I${row}`).value = pVal; ws.getCell(`I${row}`).numFmt = rpFmt;
+              ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: itemSubVal }; ws.getCell(`J${row}`).numFmt = rpFmt;
               for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
               row++;
               (item.children || []).forEach(ch => {
+                const cqVal = Number(ch.qty) || 0;
                 ws.getCell(`D${row}`).value = ch.notes || '';
                 ws.getCell(`E${row}`).value = Number(ch.qty) || ''; ws.getCell(`F${row}`).value = ch.unitQty || '';
                 if (!ch.isSpecOnly) {
-                  ws.getCell(`G${row}`).value = Number(ch.freq) || 0; ws.getCell(`H${row}`).value = ch.unitFreq || '';
-                  ws.getCell(`I${row}`).value = Number(ch.unitPrice) || 0; ws.getCell(`I${row}`).numFmt = rpFmt;
-                  ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}` }; ws.getCell(`J${row}`).numFmt = rpFmt;
+                  const cfVal = Number(ch.freq) || 0;
+                  const cpVal = Number(ch.unitPrice) || 0;
+                  const chSubVal = cqVal * cfVal * cpVal;
+                  catSumVal += chSubVal;
+                  ws.getCell(`G${row}`).value = cfVal; ws.getCell(`H${row}`).value = ch.unitFreq || '';
+                  ws.getCell(`I${row}`).value = cpVal; ws.getCell(`I${row}`).numFmt = rpFmt;
+                  ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: chSubVal }; ws.getCell(`J${row}`).numFmt = rpFmt;
                 }
                 for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
                 row++;
@@ -2923,28 +2941,32 @@
             });
             const endItemRow = row - 1;
             const totalCell = ws.getCell(`K${catRow}`);
-            totalCell.value = endItemRow >= startItemRow ? { formula: `SUM(J${startItemRow}:J${endItemRow})` } : 0;
+            totalCell.value = endItemRow >= startItemRow ? { formula: `SUM(J${startItemRow}:J${endItemRow})`, result: catSumVal } : 0;
             totalCell.numFmt = rpFmt;
             catTotalCells.push(`K${catRow}`);
+            sheetSubTotalVal += catSumVal;
             row++;
           });
 
           const usePpn = m.includePpn !== false;
+          const ppnPct = Number(m.ppnPercent) || 0;
+          const ppnVal = usePpn ? Math.round(sheetSubTotalVal * (ppnPct / 100)) : 0;
+          const grandVal = sheetSubTotalVal + ppnVal;
           const subRow = row;
           const ppnRow = usePpn ? row + 1 : null;
           const grandRow = usePpn ? row + 2 : row + 1;
 
           ws.mergeCells(`I${subRow}:J${subRow}`);
           ws.getCell(`I${subRow}`).value = 'SUB TOTAL';
-          ws.getCell(`K${subRow}`).value = { formula: catTotalCells.length ? catTotalCells.join('+') : '0' };
+          ws.getCell(`K${subRow}`).value = { formula: catTotalCells.length ? catTotalCells.join('+') : '0', result: sheetSubTotalVal };
           if (usePpn) {
             ws.mergeCells(`I${ppnRow}:J${ppnRow}`);
-            ws.getCell(`I${ppnRow}`).value = `PPN (${m.ppnPercent ?? 11}%)`;
-            ws.getCell(`K${ppnRow}`).value = { formula: `K${subRow}*${(Number(m.ppnPercent) || 0) / 100}` };
+            ws.getCell(`I${ppnRow}`).value = `PPN (${ppnPct}%)`;
+            ws.getCell(`K${ppnRow}`).value = { formula: `K${subRow}*${ppnPct / 100}`, result: ppnVal };
           }
           ws.mergeCells(`I${grandRow}:J${grandRow}`);
           ws.getCell(`I${grandRow}`).value = 'TOTAL';
-          ws.getCell(`K${grandRow}`).value = { formula: usePpn ? `K${subRow}+K${ppnRow}` : `K${subRow}` };
+          ws.getCell(`K${grandRow}`).value = { formula: usePpn ? `K${subRow}+K${ppnRow}` : `K${subRow}`, result: grandVal };
 
           const rowsToStyle = usePpn ? [subRow, ppnRow, grandRow] : [subRow, grandRow];
           rowsToStyle.forEach(r => {
@@ -2969,7 +2991,7 @@
         showToast(`Berhasil export ${exportBase}.xlsx (${state.sheets.length} sheet)!`);
       } catch (err) {
         console.error(err);
-        showToast('Gagal export XLSX: ' + err.message);
+        showToast('Gagal export Excel: ' + err.message);
       }
     }
 
