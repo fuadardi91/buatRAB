@@ -1715,8 +1715,6 @@
                 <td style="font-weight:600; padding-bottom:6px;">Date</td>
                 <td colspan="11" style="padding-bottom:6px;">: ${escapeAttr(m.date || '-')}</td>
               </tr>
-            </tbody>
-            <thead>
               <tr style="background:${c.headerBg}; color:${c.headerText}; font-size:9.5px; font-weight:700; text-align:center;">
                 <th style="border:1px solid #000; padding:5px 2px;">No</th>
                 <th colspan="2" style="border:1px solid #000; padding:5px 3px;">Subject</th>
@@ -1730,8 +1728,6 @@
                 <th style="border:1px solid #000; padding:5px 3px;">Total Lama</th>
                 <th style="border:1px solid #000; padding:5px 3px;">Total Baru</th>
               </tr>
-            </thead>
-            <tbody>
               ${rowsHtml}
               <tr style="background:${c.subTotalBg}; color:${c.subTotalText}; font-weight:700; font-size:10.5px;">
                 <td colspan="10" style="border:none; background:#fff;"></td>
@@ -2451,6 +2447,25 @@
 
       areaEl.innerHTML = `
         <div style="font-family:Calibri, Arial, sans-serif; color:#000; background:#fff; width:100%;">
+          <!-- Header Document (Di luar table agar tidak tertukar dengan thead saat Preview/PDF) -->
+          <div style="margin-bottom:10px;">
+            <div style="min-height:58px; display:flex; align-items:center; margin-bottom:10px;">
+              ${logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo" style="max-height:58px; max-width:185px; object-fit:contain; display:block;" />` : ''}
+            </div>
+            <div style="padding-left:7%;">
+              <div style="font-size:15px; font-weight:700; color:${c.titleText}; margin-bottom:4px; text-align:left;">${escapeAttr(m.title || '')}</div>
+              <table style="border-collapse:collapse; font-size:11px; width:auto;">
+                <tr>
+                  <td style="padding:1px 16px 1px 0; font-weight:600; vertical-align:top;">Venue</td>
+                  <td style="padding:1px 0; vertical-align:top;">: ${escapeAttr(m.venue || '-')}</td>
+                </tr>
+                <tr>
+                  <td style="padding:1px 16px 1px 0; font-weight:600; vertical-align:top;">Date</td>
+                  <td style="padding:1px 0; vertical-align:top;">: ${escapeAttr(m.date || '-')}</td>
+                </tr>
+              </table>
+            </div>
+          </div>
           <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
             <colgroup>
               <col style="width:3.5%;" />
@@ -2465,34 +2480,6 @@
               <col style="width:9.5%;" />
               <col style="width:10%;" />
             </colgroup>
-            <tbody>
-              <!-- Logo Row (A1:D4 style) -->
-              <tr style="height:62px;">
-                <td colspan="4" style="vertical-align:middle; padding:2px 0;">
-                  ${logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo" style="max-height:58px; max-width:185px; object-fit:contain; display:block;" />` : ''}
-                </td>
-                <td colspan="7"></td>
-              </tr>
-              <!-- Spacer Row 5 -->
-              <tr style="height:10px;"><td colspan="11"></td></tr>
-              <!-- Title Row 6 (C6:K6) -->
-              <tr>
-                <td colspan="2"></td>
-                <td colspan="9" style="font-size:15px; font-weight:700; color:${c.titleText}; padding:2px 0 4px 0; text-align:left;">${escapeAttr(m.title || '')}</td>
-              </tr>
-              <!-- Venue Row 7 -->
-              <tr style="font-size:11px;">
-                <td colspan="2"></td>
-                <td style="padding:1px 0; font-weight:600;">Venue</td>
-                <td colspan="8" style="padding:1px 0;">: ${escapeAttr(m.venue || '-')}</td>
-              </tr>
-              <!-- Date Row 8 -->
-              <tr style="font-size:11px;">
-                <td colspan="2"></td>
-                <td style="padding:1px 0 8px 0; font-weight:600;">Date</td>
-                <td colspan="8" style="padding:1px 0 8px 0;">: ${escapeAttr(m.date || '-')}</td>
-              </tr>
-            </tbody>
             <thead>
               <tr style="background:${c.headerBg}; color:${c.headerText}; font-size:11px; font-weight:700; text-align:center;">
                 <th style="border:1px solid #000; padding:7px 2px;">No</th>
@@ -3015,6 +3002,14 @@
       showToast('Master data direset ke default.');
     }
 
+    let expandedTemplateIds = new Set();
+
+    function toggleTemplateAccordion(tplId) {
+      if (expandedTemplateIds.has(tplId)) expandedTemplateIds.delete(tplId);
+      else expandedTemplateIds.add(tplId);
+      renderTemplatesManager();
+    }
+
     function renderTemplatesManager() {
       const el = document.getElementById('templatesList');
       if (!el) return;
@@ -3023,37 +3018,73 @@
         el.innerHTML = `<div class="text-xs text-zinc-500 text-center py-4">Belum ada template. Klik "+ Template Baru" untuk menambahkan.</div>`;
         return;
       }
-      el.innerHTML = tpls.map((t, ti) => `
-        <div class="bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-1">
-              <input type="text" value="${escapeAttr(t.subject)}" placeholder="Subject" onchange="masterData.templates[${ti}].subject=this.value; saveMasterData();" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-900 dark:text-white" />
-              <input type="text" value="${escapeAttr(t.notes)}" placeholder="Varian / Notes (mis. 3000 Watt)" onchange="masterData.templates[${ti}].notes=this.value; saveMasterData();" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
-              <input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(t.unitPrice))}" placeholder="Harga Paket" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); masterData.templates[${ti}].unitPrice=num; saveMasterData();" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-xs text-right tabular-nums text-zinc-900 dark:text-white" />
-            </div>
-            <button onclick="masterData.templates.splice(${ti},1); saveMasterData(); renderTemplatesManager();" class="px-2.5 py-1 rounded-lg text-xs text-red-500 hover:bg-red-500/10">Hapus</button>
-          </div>
-          <div class="space-y-1.5 pl-3 border-l-2 border-orange-500/30">
-            ${(t.specs || []).map((sp, si) => `
-              <div class="flex items-center gap-2 text-xs">
-                <input type="text" value="${escapeAttr(sp.notes)}" placeholder="Nama Spec" onchange="masterData.templates[${ti}].specs[${si}].notes=this.value; saveMasterData();" class="flex-1 px-2 py-1 rounded bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white" />
-                <input type="number" value="${escapeAttr(sp.qty)}" placeholder="Qty" onchange="masterData.templates[${ti}].specs[${si}].qty=Number(this.value)||0; saveMasterData();" class="w-16 px-2 py-1 rounded bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-center text-zinc-900 dark:text-white" />
-                <input type="text" value="${escapeAttr(sp.unitQty)}" placeholder="Satuan" onchange="masterData.templates[${ti}].specs[${si}].unitQty=this.value; saveMasterData();" class="w-20 px-2 py-1 rounded bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white" />
-                <button onclick="masterData.templates[${ti}].specs.splice(${si},1); saveMasterData(); renderTemplatesManager();" class="text-zinc-400 hover:text-red-500 px-1">✕</button>
+      el.innerHTML = tpls.map((t, ti) => {
+        const tplId = t.id || String(ti);
+        t.id = tplId;
+        const isOpen = expandedTemplateIds.has(tplId);
+        const specCount = (t.specs || []).length;
+        return `
+        <div class="bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden transition">
+          <div onclick="toggleTemplateAccordion('${tplId}')" class="px-4 py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60 select-none transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-zinc-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-orange-500' : ''}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-bold text-zinc-900 dark:text-white truncate">${escapeAttr(t.subject || 'Tanpa Subject')}</span>
+                  ${t.notes ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">${escapeAttr(t.notes)}</span>` : ''}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-orange-500/15 text-orange-500">${specCount} Spec</span>
+                </div>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Harga Paket: <span class="font-semibold text-zinc-700 dark:text-zinc-200">${formatRp(t.unitPrice)}</span> • ${t.qty || 1} ${escapeAttr(t.unitQty || 'paket')} × ${t.freq || 1} ${escapeAttr(t.unitFreq || 'hari')}</p>
               </div>
-            `).join('')}
-            <button onclick="masterData.templates[${ti}].specs.push({notes:'',qty:1,unitQty:'unit'}); saveMasterData(); renderTemplatesManager();" class="text-[11px] font-semibold text-orange-500 hover:underline pt-1">+ Tambah Spec</button>
+            </div>
+            <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation();">
+              <button onclick="toggleTemplateAccordion('${tplId}')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:border-orange-500 transition">${isOpen ? 'Tutup' : 'Edit'}</button>
+              <button onclick="expandedTemplateIds.delete('${tplId}'); masterData.templates.splice(${ti},1); saveMasterData(); renderTemplatesManager();" class="px-2.5 py-1 rounded-lg text-xs text-red-500 hover:bg-red-500/10 transition">Hapus</button>
+            </div>
+          </div>
+
+          <div class="${isOpen ? '' : 'hidden'} px-4 pb-4 pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-4 bg-white/60 dark:bg-[#111113]/60">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Subject</label>
+                <input type="text" value="${escapeAttr(t.subject)}" placeholder="Subject" onchange="masterData.templates[${ti}].subject=this.value; saveMasterData();" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Varian / Notes</label>
+                <input type="text" value="${escapeAttr(t.notes)}" placeholder="Contoh: 3000 Watt" onchange="masterData.templates[${ti}].notes=this.value; saveMasterData();" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Harga Paket</label>
+                <input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(t.unitPrice))}" placeholder="Harga Paket" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); masterData.templates[${ti}].unitPrice=num; saveMasterData();" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-xs text-right tabular-nums font-semibold text-orange-500 focus:outline-none focus:border-orange-500" />
+              </div>
+            </div>
+
+            <div class="space-y-2 pl-3 border-l-2 border-orange-500/40">
+              <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">Daftar Spesifikasi Otomatis</p>
+              ${(t.specs || []).map((sp, si) => `
+                <div class="flex items-center gap-2 text-xs">
+                  <input type="text" value="${escapeAttr(sp.notes)}" placeholder="Nama Spec" onchange="masterData.templates[${ti}].specs[${si}].notes=this.value; saveMasterData();" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
+                  <input type="number" value="${escapeAttr(sp.qty)}" placeholder="Qty" onchange="masterData.templates[${ti}].specs[${si}].qty=Number(this.value)||0; saveMasterData();" class="w-16 px-2 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-center text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
+                  <input type="text" value="${escapeAttr(sp.unitQty)}" placeholder="Satuan" onchange="masterData.templates[${ti}].specs[${si}].unitQty=this.value; saveMasterData();" class="w-24 px-2 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
+                  <button onclick="masterData.templates[${ti}].specs.splice(${si},1); saveMasterData(); renderTemplatesManager();" class="text-zinc-400 hover:text-red-500 px-1.5 py-1">✕</button>
+                </div>
+              `).join('')}
+              <button onclick="masterData.templates[${ti}].specs.push({notes:'',qty:1,unitQty:'unit'}); saveMasterData(); renderTemplatesManager();" class="text-xs font-semibold text-orange-500 hover:underline pt-1">+ Tambah Spec</button>
+            </div>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function addNewTemplate() {
       if (!Array.isArray(masterData.templates)) masterData.templates = [];
-      masterData.templates.unshift({
+      const newTpl = {
         id: uid(), subject: 'Paket Baru', notes: 'Varian', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0,
         specs: [{ notes: 'Item Spec 1', qty: 1, unitQty: 'unit' }]
-      });
+      };
+      masterData.templates.unshift(newTpl);
+      expandedTemplateIds.add(newTpl.id);
       saveMasterData();
       renderTemplatesManager();
     }
