@@ -3872,46 +3872,82 @@ ${rows.join('\n')}`;
       return Array.from(map.values());
     }
 
-    // --- SHARED CLOUD SETTINGS (milik bersama seluruh admin & crew, realtime sync) ---
-    window.saveSettingsToCloud = async function () {
-      if (!fbDb || !fbUser || currentUserRole === 'blocked') return;
+    // --- SHARED CLOUD SETTINGS (milik bersama seluruh admin & crew, realtime sync + debounce) ---
+    let _settingsSaveTimer = null;
+    let _isApplyingCloudSettings = false;
+
+    function normalizeMasterDataForSync(raw = {}) {
+      const def = getDefaultMasterData();
+      const normStrings = (arr) => {
+        const seen = new Set();
+        const out = [];
+        (Array.isArray(arr) ? arr : []).forEach(v => {
+          const s = String(v || '').trim();
+          if (!s) return;
+          const k = s.toLowerCase();
+          if (!seen.has(k)) { seen.add(k); out.push(s); }
+        });
+        return out;
+      };
+      const normTemplates = (arr) => {
+        const seen = new Set();
+        const out = [];
+        (Array.isArray(arr) ? arr : []).forEach(t => {
+          if (!t) return;
+          const id = t.id || uid();
+          if (seen.has(id)) return;
+          seen.add(id);
+          out.push({
+            ...t,
+            id,
+            specs: Array.isArray(t.specs) ? t.specs : []
+          });
+        });
+        return out;
+      };
+      return {
+        categorySuggestions: Array.isArray(raw.categorySuggestions) ? normStrings(raw.categorySuggestions) : def.categorySuggestions,
+        subjectSuggestions: Array.isArray(raw.subjectSuggestions) ? normStrings(raw.subjectSuggestions) : def.subjectSuggestions,
+        noteSuggestions: Array.isArray(raw.noteSuggestions) ? normStrings(raw.noteSuggestions) : def.noteSuggestions,
+        unitSuggestions: Array.isArray(raw.unitSuggestions) ? normStrings(raw.unitSuggestions) : def.unitSuggestions,
+        templates: Array.isArray(raw.templates) ? normTemplates(raw.templates) : def.templates
+      };
+    }
+
+    async function flushSettingsToCloud() {
+      if (!fbDb || !fbUser || currentUserRole === 'blocked' || _isApplyingCloudSettings) return;
       try {
         const settingsRef = doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app');
         const cleanName = (fbUser.displayName || '').trim() || (fbUser.email ? fbUser.email.split('@')[0] : 'User');
-
-        // Ambil data cloud terbaru terlebih dahulu agar tambahan dari user lain tidak tertimpa
-        let latestCloud = {};
-        try {
-          const snap = await getDoc(settingsRef);
-          if (snap.exists()) latestCloud = snap.data() || {};
-        } catch (_) {}
-
-        const cm = latestCloud.masterData || {};
-        const mergedMaster = {
-          categorySuggestions: mergeUniqueStrings(masterData.categorySuggestions, cm.categorySuggestions),
-          subjectSuggestions: mergeUniqueStrings(masterData.subjectSuggestions, cm.subjectSuggestions),
-          noteSuggestions: mergeUniqueStrings(masterData.noteSuggestions, cm.noteSuggestions),
-          unitSuggestions: mergeUniqueStrings(masterData.unitSuggestions, cm.unitSuggestions),
-          templates: mergeTemplates(masterData.templates, cm.templates)
-        };
-
-        masterData = mergedMaster;
+        const normalizedMaster = normalizeMasterDataForSync(masterData);
+        masterData = normalizedMaster;
         try { localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(masterData)); } catch (_) {}
 
         const payload = {
-          masterData: mergedMaster,
+          masterData: normalizedMaster,
           excelColors,
-          geminiApiKey: window._cloudGeminiKey || latestCloud.geminiApiKey || '',
+          geminiApiKey: window._cloudGeminiKey || '',
           updatedAt: new Date().toISOString(),
           updatedBy: cleanName,
           updatedByEmail: fbUser.email || '',
           updatedByUid: fbUser.uid
         };
-        await setDoc(settingsRef, payload, { merge: true });
+        await setDoc(settingsRef, payload);
       } catch (err) {
         console.error('saveSettingsToCloud error:', err);
         showToast('Gagal sinkron pengaturan ke cloud: ' + (err?.message || err));
       }
+    }
+
+    window.saveSettingsToCloud = function (immediate = false) {
+      if (!fbDb || !fbUser || currentUserRole === 'blocked' || _isApplyingCloudSettings) return;
+      clearTimeout(_settingsSaveTimer);
+      if (immediate) {
+        return flushSettingsToCloud();
+      }
+      _settingsSaveTimer = setTimeout(() => {
+        flushSettingsToCloud();
+      }, 350);
     };
 
     function subscribeSharedSettings() {
@@ -3922,34 +3958,34 @@ ${rows.join('\n')}`;
       unsubSettings = onSnapshot(settingsRef, (snap) => {
         if (!snap.exists()) {
           // Jika dokumen shared_settings belum ada di Firestore, otomatis inisialisasi dari data saat ini
-          window.saveSettingsToCloud();
+          flushSettingsToCloud();
           return;
         }
         const d = snap.data() || {};
-        if (d.masterData) {
-          const def = getDefaultMasterData();
-          masterData = {
-            ...def,
-            ...d.masterData,
-            categorySuggestions: mergeUniqueStrings(masterData.categorySuggestions, d.masterData.categorySuggestions || def.categorySuggestions),
-            subjectSuggestions: mergeUniqueStrings(masterData.subjectSuggestions, d.masterData.subjectSuggestions || def.subjectSuggestions),
-            noteSuggestions: mergeUniqueStrings(masterData.noteSuggestions, d.masterData.noteSuggestions || def.noteSuggestions),
-            unitSuggestions: mergeUniqueStrings(masterData.unitSuggestions, d.masterData.unitSuggestions || def.unitSuggestions),
-            templates: mergeTemplates(masterData.templates, d.masterData.templates || def.templates)
-          };
-          try { localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(masterData)); } catch (_) {}
-        }
-        if (d.excelColors) {
-          excelColors = { ...getDefaultExcelColors(), ...d.excelColors };
-          try { localStorage.setItem(COLORS_STORAGE_KEY, JSON.stringify(excelColors)); } catch (_) {}
-        }
-        if (typeof d.geminiApiKey === 'string') {
-          window._cloudGeminiKey = d.geminiApiKey;
+        _isApplyingCloudSettings = true;
+        try {
+          if (d.masterData) {
+            masterData = normalizeMasterDataForSync(d.masterData);
+            try { localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(masterData)); } catch (_) {}
+          }
+          if (d.excelColors) {
+            excelColors = { ...getDefaultExcelColors(), ...d.excelColors };
+            try { localStorage.setItem(COLORS_STORAGE_KEY, JSON.stringify(excelColors)); } catch (_) {}
+          }
+          if (typeof d.geminiApiKey === 'string') {
+            window._cloudGeminiKey = d.geminiApiKey;
+          }
+        } finally {
+          _isApplyingCloudSettings = false;
         }
 
         if (currentPage === 'settings') {
+          const activeTag = document.activeElement?.tagName;
+          const activeInsideTemplates = document.activeElement?.closest('#templatesList');
           renderCategorySuggestionsManager();
-          renderTemplatesManager();
+          if (!(activeTag === 'INPUT' && activeInsideTemplates)) {
+            renderTemplatesManager();
+          }
           renderSimpleSuggestionsManager('subjectSuggestions', 'subjectSuggestionsList');
           renderSimpleSuggestionsManager('noteSuggestions', 'noteSuggestionsList');
           renderSimpleSuggestionsManager('unitSuggestions', 'unitSuggestionsList');
@@ -4181,6 +4217,8 @@ ${rows.join('\n')}`;
     };
 
     function resetMemoryForUserSwitch() {
+      masterData = getDefaultMasterData();
+      excelColors = getDefaultExcelColors();
       undoStack = [];
       redoStack = [];
       updateHistoryButtons();
@@ -4327,7 +4365,12 @@ ${rows.join('\n')}`;
           localStorage.removeItem(DB_STORAGE_KEY);
           localStorage.removeItem(STORAGE_KEY);
           localStorage.removeItem(ADJ_STORAGE_KEY);
+          localStorage.removeItem(MASTER_STORAGE_KEY);
+          localStorage.removeItem(COLORS_STORAGE_KEY);
         } catch (_) {}
+        masterData = getDefaultMasterData();
+        excelColors = getDefaultExcelColors();
+        window._cloudGeminiKey = '';
         const badge = document.getElementById('navRabCountBadge');
         if (badge) badge.textContent = '0';
         setAuthError('');
