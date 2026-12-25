@@ -746,6 +746,27 @@
     </div>
   </div>
 
+  <!-- SHARE TO USER MODAL (PEOPLE ICON) -->
+  <div id="sharePeopleModal" onclick="if (event.target === this) closeSharePeopleModal();" class="fixed inset-0 z-[85] hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-zinc-900 dark:text-white">Share RAB ke User Lain</h3>
+          <p id="sharePeopleRabTitle" class="text-xs text-zinc-500 dark:text-zinc-400 truncate">-</p>
+        </div>
+        <button onclick="closeSharePeopleModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
+      </div>
+      <div class="p-5 space-y-3 max-h-[60vh] overflow-y-auto">
+        <p class="text-xs text-zinc-500 dark:text-zinc-400">Pilih user yang boleh melihat file RAB ini di dashboard mereka:</p>
+        <div id="sharePeopleUserList" class="space-y-2"></div>
+      </div>
+      <div class="px-5 py-3.5 bg-zinc-50 dark:bg-[#18181b] border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-end gap-2">
+        <button onclick="closeSharePeopleModal()" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 transition">Tutup</button>
+        <button onclick="saveSharePeople()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">Simpan Akses Share</button>
+      </div>
+    </div>
+  </div>
+
   <!-- SHARE EXPORT MODAL (EXCEL / PDF / EXCEL BY WA) -->
   <div id="shareExportModal" onclick="if (event.target === this) closeShareExportModal();" class="fixed inset-0 z-[85] hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
@@ -2146,12 +2167,31 @@
       state.dbId = entry.id;
       if (entry.fileName) state.fileName = entry.fileName;
 
-        saveState();
-  renderSheetTabs(); renderMeta(); renderCategories();
-  switchPage('editor');
-  showToast(`Membuka "${entry.fileName || entry.title}"`);
-}
+      // Simpan jejak asal jika dokumen milik user lain (hasil share) atau salinan editan share
+      const isForeignDoc = typeof fbUser !== 'undefined' && fbUser && entry.ownerId && entry.ownerId !== fbUser.uid;
+      if (isForeignDoc) {
+        state.shareOrigin = {
+          docId: entry.originDocId || entry.id,
+          ownerId: entry.originOwnerId || entry.ownerId,
+          ownerName: entry.originOwnerName || entry.ownerName || '',
+          ownerEmail: entry.originOwnerEmail || entry.ownerEmail || ''
+        };
+      } else if (entry.originDocId && entry.originOwnerId) {
+        state.shareOrigin = {
+          docId: entry.originDocId,
+          ownerId: entry.originOwnerId,
+          ownerName: entry.originOwnerName || '',
+          ownerEmail: entry.originOwnerEmail || ''
+        };
+      } else {
+        state.shareOrigin = null;
+      }
 
+      saveState();
+      renderSheetTabs(); renderMeta(); renderCategories();
+      switchPage('editor');
+      showToast(`Membuka "${entry.fileName || entry.title}"`);
+    }
 
     function duplicateRabInDatabase(id) {
       const entry = rabDatabase.find(r => r.id === id);
@@ -2262,16 +2302,19 @@
                         const crewLabel = rawOwnerName && !rawOwnerName.includes('@')
                           ? rawOwnerName
                           : (r.ownerEmail ? r.ownerEmail.split('@')[0] : '');
-                        const ownerBadge = (typeof isCurrentUserAdmin === 'function' && isCurrentUserAdmin() && crewLabel)
-                          ? `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400 align-middle">👤 ${escapeAttr(crewLabel)}</span>`
-                          : '';
+                        const ownerBadge = crewLabel ? `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400 align-middle">👤 ${escapeAttr(crewLabel)}</span>` : '';
+                        const isSharedToMe = fbUser && r.ownerId && r.ownerId !== fbUser.uid && Array.isArray(r.sharedWith) && r.sharedWith.includes(fbUser.uid);
+                        const sharedBadge = isSharedToMe ? `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/15 text-violet-500 align-middle">Shared</span>` : '';
                         return `
                         <div class="px-4 py-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200/70 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 hover:border-orange-500/40 transition">
                           <div class="min-w-0 cursor-pointer group" onclick="openRabFromDatabase('${r.id}')" title="Klik untuk membuka file RAB">
-                            <p class="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-orange-500 truncate transition">${escapeAttr(r.fileName || r.title)}${badge}${ownerBadge}</p>
+                            <p class="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-orange-500 truncate transition">${escapeAttr(r.fileName || r.title)}${badge}${ownerBadge}${sharedBadge}</p>
                             <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate"><span class="text-orange-500/90 font-medium">${escapeAttr(r.title || '-')}</span> • ${escapeAttr(r.venue || '-')} • ${(r.sheetCount || 1)} Sheet • Diperbarui ${new Date(r.updatedAt).toLocaleDateString('id-ID')}</p>
                           </div>
                           <div class="flex flex-wrap items-center gap-1.5">
+                            <button onclick="openSharePeopleModal('${r.id}')" title="Share ke user lain" class="p-1.5 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 transition">
+                              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            </button>
                             <button onclick="openShareExportModal('${r.id}')" title="Share / Export (Excel, PDF, WA)" class="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 transition">
                               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
                             </button>
@@ -3534,6 +3577,7 @@
 
     let fbUnsubAuth = null;
     let unsubSnapshot = null;
+    let unsubSettings = null;
     let isAuthBusy = false;
     let currentUserRole = 'crew'; // 'admin' | 'crew' | 'blocked'
     let allUsersCache = [];
@@ -3571,11 +3615,19 @@
       if (mobBtn && !fbUser) mobBtn.textContent = busy ? '...' : 'Login';
     }
 
+    function stopSettingsListener() {
+      if (typeof unsubSettings === 'function') {
+        unsubSettings();
+        unsubSettings = null;
+      }
+    }
+
     function stopCloudListener() {
       if (typeof unsubSnapshot === 'function') {
         unsubSnapshot();
         unsubSnapshot = null;
       }
+      stopSettingsListener();
     }
 
     window.updateCloudStatusUI = function (text, cls) {
@@ -3664,46 +3716,51 @@
       }
     };
 
-    // --- CLOUD SETTINGS (semua tab pengaturan disimpan ke Firestore, bukan localStorage) ---
+    // --- SHARED CLOUD SETTINGS (milik bersama seluruh admin & crew, realtime sync) ---
     window.saveSettingsToCloud = async function () {
-      if (!fbDb || !fbUser) return;
+      if (!fbDb || !fbUser || currentUserRole === 'blocked') return;
       try {
+        const cleanName = (fbUser.displayName || '').trim() || (fbUser.email ? fbUser.email.split('@')[0] : 'User');
         const payload = {
           masterData,
           excelColors,
           geminiApiKey: window._cloudGeminiKey || '',
           updatedAt: new Date().toISOString(),
-          updatedBy: fbUser.email || fbUser.uid
+          updatedBy: cleanName,
+          updatedByEmail: fbUser.email || '',
+          updatedByUid: fbUser.uid
         };
-        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'settings', 'app'), payload, { merge: true });
+        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app'), payload, { merge: true });
       } catch (err) {
         console.error('saveSettingsToCloud error:', err);
       }
     };
 
-    async function loadSettingsFromCloud(uid) {
-      if (!fbDb || !uid) return;
-      try {
-        const snap = await getDoc(doc(fbDb, 'artifacts', APP_ID, 'users', uid, 'settings', 'app'));
-        if (snap.exists()) {
-          const d = snap.data() || {};
-          if (d.masterData) masterData = { ...getDefaultMasterData(), ...d.masterData };
-          if (d.excelColors) excelColors = { ...getDefaultExcelColors(), ...d.excelColors };
-          if (typeof d.geminiApiKey === 'string') window._cloudGeminiKey = d.geminiApiKey;
-          if (currentPage === 'settings') {
-            renderCategorySuggestionsManager();
-            renderTemplatesManager();
-            renderSimpleSuggestionsManager('subjectSuggestions', 'subjectSuggestionsList');
-            renderSimpleSuggestionsManager('noteSuggestions', 'noteSuggestionsList');
-            renderSimpleSuggestionsManager('unitSuggestions', 'unitSuggestionsList');
-            renderExcelColorsManager();
-            const k = document.getElementById('geminiApiKeyInput');
-            if (k) k.value = window._cloudGeminiKey || '';
-          }
+    function subscribeSharedSettings() {
+      stopSettingsListener();
+      if (!fbDb || !fbUser) return;
+
+      const settingsRef = doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app');
+      unsubSettings = onSnapshot(settingsRef, (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data() || {};
+        if (d.masterData) masterData = { ...getDefaultMasterData(), ...d.masterData };
+        if (d.excelColors) excelColors = { ...getDefaultExcelColors(), ...d.excelColors };
+        if (typeof d.geminiApiKey === 'string') window._cloudGeminiKey = d.geminiApiKey;
+
+        if (currentPage === 'settings') {
+          renderCategorySuggestionsManager();
+          renderTemplatesManager();
+          renderSimpleSuggestionsManager('subjectSuggestions', 'subjectSuggestionsList');
+          renderSimpleSuggestionsManager('noteSuggestions', 'noteSuggestionsList');
+          renderSimpleSuggestionsManager('unitSuggestions', 'unitSuggestionsList');
+          renderExcelColorsManager();
+          const k = document.getElementById('geminiApiKeyInput');
+          if (k) k.value = window._cloudGeminiKey || '';
         }
-      } catch (err) {
-        console.error('loadSettingsFromCloud error:', err);
-      }
+      }, (err) => {
+        console.error('subscribeSharedSettings error:', err);
+      });
     }
 
     // --- REGISTER USER & FIRST-USER-IS-ADMIN LOGIC ---
@@ -3805,6 +3862,63 @@
       }
     };
 
+    // --- SHARE TO USER (PEOPLE ICON) ---
+    window.openSharePeopleModal = async function (rabId) {
+      const target = rabDatabase.find(r => r.id === rabId);
+      if (!target || !fbDb || !fbUser) return showToast('Login Google terlebih dahulu.');
+      activeSharePeopleRabId = rabId;
+      document.getElementById('sharePeopleRabTitle').textContent = target.fileName || target.title || 'RAB';
+      const listEl = document.getElementById('sharePeopleUserList');
+      listEl.innerHTML = `<div class="text-xs text-zinc-400">Memuat daftar user...</div>`;
+      document.getElementById('sharePeopleModal')?.classList.remove('hidden');
+
+      try {
+        const snap = await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users_directory'));
+        const sharedSet = new Set(Array.isArray(target.sharedWith) ? target.sharedWith : []);
+        const rows = [];
+        snap.forEach(d => {
+          const u = { uid: d.id, ...d.data() };
+          if (u.uid === fbUser.uid || u.uid === target.ownerId) return;
+          const cleanShareName = (u.displayName || '').trim() && !(u.displayName || '').includes('@')
+            ? u.displayName.trim()
+            : (u.email ? u.email.split('@')[0] : 'User');
+          rows.push(`
+            <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 cursor-pointer hover:border-blue-500/40 transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <input type="checkbox" class="share-user-checkbox w-4 h-4 accent-blue-600" value="${u.uid}" ${sharedSet.has(u.uid) ? 'checked' : ''} />
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold text-zinc-900 dark:text-white truncate">${escapeAttr(cleanShareName)}</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-amber-500/15 text-amber-500' : 'bg-blue-500/15 text-blue-500'}">${escapeAttr(u.role || 'crew')}</span>
+            </label>
+          `);
+        });
+        listEl.innerHTML = rows.length ? rows.join('') : `<div class="text-xs text-zinc-500 text-center py-3">Belum ada user lain terdaftar.</div>`;
+      } catch (err) {
+        listEl.innerHTML = `<div class="text-xs text-red-500">${escapeAttr(err.message)}</div>`;
+      }
+    };
+    window.closeSharePeopleModal = function () {
+      document.getElementById('sharePeopleModal')?.classList.add('hidden');
+      activeSharePeopleRabId = '';
+    };
+    window.saveSharePeople = async function () {
+      const target = rabDatabase.find(r => r.id === activeSharePeopleRabId);
+      if (!target || !fbDb) return;
+      const checked = Array.from(document.querySelectorAll('.share-user-checkbox:checked')).map(el => el.value);
+      const ownerUid = target.ownerId || fbUser.uid;
+      try {
+        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', ownerUid, 'rab_docs', target.id), { sharedWith: checked }, { merge: true });
+        target.sharedWith = checked;
+        showToast(`RAB dibagikan ke ${checked.length} user.`);
+        closeSharePeopleModal();
+        if (currentPage === 'dashboard') renderDashboard();
+      } catch (err) {
+        showToast('Gagal menyimpan share: ' + err.message);
+      }
+    };
+
     // --- SHARE / EXPORT MODAL (EXCEL / PDF / EXCEL BY WA) ---
     window.openShareExportModal = function (rabId) {
       const target = rabDatabase.find(r => r.id === rabId);
@@ -3878,11 +3992,10 @@
       if (currentPage === 'dashboard') renderDashboard();
     }
 
-    // --- LOAD RAB DOCS (ADMIN: SEMUA, CREW: MILIK SENDIRI + SHARED + HASIL EDIT BALIK) ---
+    // --- LOAD RAB DOCS (ADMIN: SEMUA, CREW: MILIK SENDIRI + SHARED) ---
     function subscribeRabDocs() {
       stopCloudListener();
       if (!fbDb || !fbUser) return;
-
       if (isCurrentUserAdmin()) {
         const qRef = query(collectionGroup(fbDb, 'rab_docs'));
         unsubSnapshot = onSnapshot(qRef, (snap) => {
@@ -3895,16 +4008,27 @@
           if (currentPage === 'dashboard') renderDashboard();
         }, (err) => console.error('Admin snapshot error:', err));
       } else {
+        // Crew: gabungkan RAB milik sendiri + RAB yang di-share ke uid-nya
         const ownRef = collection(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs');
-        unsubSnapshot = onSnapshot(ownRef, (snap) => {
-          const ownDocs = [];
-          snap.forEach(d => ownDocs.push({ id: d.id, ...d.data() }));
-          ownDocs.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-          rabDatabase = ownDocs;
+        const sharedRef = query(collectionGroup(fbDb, 'rab_docs'), where('sharedWith', 'array-contains', fbUser.uid));
+        let ownDocs = [];
+        let sharedDocs = [];
+        const mergeAndRender = () => {
+          const map = new Map();
+          ownDocs.forEach(d => map.set(d.id, d));
+          sharedDocs.forEach(d => map.set(d.id, d));
+          rabDatabase = Array.from(map.values()).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
           const badge = document.getElementById('navRabCountBadge');
           if (badge) badge.textContent = rabDatabase.length;
           if (currentPage === 'dashboard') renderDashboard();
-        }, (err) => console.error('Own docs snapshot error:', err));
+        };
+        const u1 = onSnapshot(ownRef, (snap) => {
+          ownDocs = []; snap.forEach(d => ownDocs.push({ id: d.id, ...d.data() })); mergeAndRender();
+        });
+        const u2 = onSnapshot(sharedRef, (snap) => {
+          sharedDocs = []; snap.forEach(d => sharedDocs.push({ id: d.id, ...d.data() })); mergeAndRender();
+        }, () => {});
+        unsubSnapshot = () => { u1(); u2(); };
       }
     }
 
@@ -3947,7 +4071,7 @@
           applyAuthGateUI();
           if (currentUserRole === 'blocked') return;
 
-          await loadSettingsFromCloud(fbUser.uid);
+          subscribeSharedSettings();
           resetMemoryForUserSwitch();
           updateCloudStatusUI(`Terhubung (${fbUser.email}) • ${currentUserRole.toUpperCase()}`, 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500');
           subscribeRabDocs();
@@ -4054,24 +4178,18 @@
 
     let isSavingToDb = false;
     const origSaveDb = window.saveCurrentToDatabase;
-
     window.saveCurrentToDatabase = async function () {
-      if (!fbUser || currentUserRole === 'blocked') {
-        return showToast('Login Google terlebih dahulu untuk menyimpan.');
-      }
+      if (!fbUser || currentUserRole === 'blocked') return showToast('Login Google terlebih dahulu untuk menyimpan.');
       if (isSavingToDb) return;
       isSavingToDb = true;
-
       try {
-        const cleanDisplayName = (fbUser.displayName || '').trim() || (fbUser.email ? fbUser.email.split('@')[0] : 'User');
         const prevId = state.dbId;
         const prevEntry = rabDatabase.find(r => r.id === prevId);
-
-        // Deteksi apakah dokumen yang sedang diedit adalah dokumen share milik user lain
         const isSharedForeignEdit = !!(
           prevEntry &&
           prevEntry.ownerId &&
-          prevEntry.ownerId !== fbUser.uid
+          prevEntry.ownerId !== fbUser.uid &&
+          !isCurrentUserAdmin()
         );
 
         const originMeta = isSharedForeignEdit
@@ -4090,45 +4208,39 @@
                 }
               : null);
 
+        const cleanDisplayName = (fbUser.displayName || '').trim() || (fbUser.email ? fbUser.email.split('@')[0] : 'User');
+        let targetDocId = prevId;
         let isNewEditCopy = false;
+
+        // Jika mengedit data share milik user lain, buat dokumen baru agar data asal TIDAK terhapus/tertimpa
         if (isSharedForeignEdit) {
           const baseOriginId = prevEntry.originDocId || prevEntry.id;
+          const deterministicCopyId = `edit_${fbUser.uid}_${baseOriginId}`;
           const existingCopy = rabDatabase.find(
-            r => r.ownerId === fbUser.uid && r.originDocId === baseOriginId
+            r => r.id === deterministicCopyId || (r.ownerId === fbUser.uid && r.originDocId === baseOriginId)
           );
           if (existingCopy) {
-            state.dbId = existingCopy.id;
+            targetDocId = existingCopy.id;
           } else {
-            state.dbId = `edit_${fbUser.uid}_${baseOriginId}`;
+            targetDocId = deterministicCopyId;
             isNewEditCopy = true;
-            const baseFileName = (state.fileName || prevEntry.fileName || 'RAB').replace(/\s*\(Edit .*\)$/i, '');
-            state.fileName = `${baseFileName} (Edit ${cleanDisplayName})`;
+            state.fileName = `${state.fileName || prevEntry.fileName || 'RAB'} (Edit ${cleanDisplayName})`;
           }
-          // Pertahankan origin untuk edit-edit berikutnya
-          state.shareOrigin = {
-            docId: originMeta.originDocId,
-            ownerId: originMeta.originOwnerId,
-            ownerName: originMeta.originOwnerName,
-            ownerEmail: originMeta.originOwnerEmail
-          };
+          state.dbId = targetDocId;
         }
 
-        // Simpan ke local state & rabDatabase dengan ID baru (dokumen asal tidak tersentuh)
         await origSaveDb();
 
         if (!fbDb || !fbUser) return;
         const entry = rabDatabase.find(r => r.id === state.dbId);
         if (!entry) return;
 
-        const { doc, setDoc } = window._fbModules;
-
+        // 1. Simpan dokumen milik user yang sedang mengedit
         entry.id = state.dbId;
         entry.data.dbId = state.dbId;
         entry.ownerId = isSharedForeignEdit ? fbUser.uid : (entry.ownerId || fbUser.uid);
         entry.ownerEmail = isSharedForeignEdit ? (fbUser.email || '') : (entry.ownerEmail || fbUser.email || '');
-        entry.ownerName = isSharedForeignEdit
-          ? cleanDisplayName
-          : ((entry.ownerName && !entry.ownerName.includes('@')) ? entry.ownerName : cleanDisplayName);
+        entry.ownerName = isSharedForeignEdit ? cleanDisplayName : ((entry.ownerName && !entry.ownerName.includes('@')) ? entry.ownerName : cleanDisplayName);
 
         if (originMeta) {
           entry.originDocId = originMeta.originDocId;
@@ -4140,67 +4252,66 @@
 
         entry.sharedWith = Array.from(new Set([
           ...(Array.isArray(entry.sharedWith) ? entry.sharedWith : []),
-          ...(originMeta?.originOwnerId && originMeta.originOwnerId !== fbUser.uid ? [originMeta.originOwnerId] : [])
+          ...(originMeta?.originOwnerId ? [originMeta.originOwnerId] : [])
         ]));
         entry.updatedAt = new Date().toISOString();
 
-        // 1. Simpan salinan milik user yang mengedit
-        await setDoc(
-          doc(fbDb, 'artifacts', APP_ID, 'users', entry.ownerId, 'rab_docs', entry.id),
-          entry,
-          { merge: true }
-        );
+        try {
+          await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', entry.ownerId, 'rab_docs', entry.id), entry, { merge: true });
 
-        // 2. Auto-share balik ke user asal sebagai dokumen terpisah (tidak menimpa dokumen asli)
-        if (originMeta && originMeta.originOwnerId && originMeta.originOwnerId !== fbUser.uid) {
-          const returnDocId = `return_${originMeta.originDocId}_${fbUser.uid}`;
-          const returnEntry = {
-            ...JSON.parse(JSON.stringify(entry)),
-            id: returnDocId,
-            data: { ...JSON.parse(JSON.stringify(entry.data)), dbId: returnDocId },
-            fileName: `${entry.fileName} — dari ${cleanDisplayName}`,
-            ownerId: originMeta.originOwnerId,
-            editorId: fbUser.uid,
-            editorName: cleanDisplayName,
-            editorEmail: fbUser.email || '',
-            isReturnedEdit: true,
-            isEditedFromShare: true,
-            sourceCopyId: entry.id,
-            sharedWith: [fbUser.uid],
-            updatedAt: new Date().toISOString()
-          };
+          // 2. Auto-share balik ke user asal sebagai dokumen baru terpisah (tidak menimpa data asli)
+          if (originMeta && originMeta.originOwnerId && originMeta.originOwnerId !== fbUser.uid) {
+            const returnDocId = `return_${originMeta.originDocId}_${fbUser.uid}`;
+            const returnEntry = {
+              ...JSON.parse(JSON.stringify(entry)),
+              id: returnDocId,
+              data: { ...JSON.parse(JSON.stringify(entry.data)), dbId: returnDocId },
+              fileName: `${entry.fileName} — dari ${cleanDisplayName}`,
+              ownerId: originMeta.originOwnerId,
+              editorId: fbUser.uid,
+              editorName: cleanDisplayName,
+              editorEmail: fbUser.email || '',
+              isReturnedEdit: true,
+              sourceCopyId: entry.id,
+              sharedWith: [fbUser.uid],
+              updatedAt: new Date().toISOString()
+            };
 
-          await setDoc(
-            doc(fbDb, 'artifacts', APP_ID, 'users', originMeta.originOwnerId, 'rab_docs', returnDocId),
-            returnEntry,
-            { merge: true }
-          );
-
-          showToast(isNewEditCopy
-            ? 'Disimpan sebagai data baru & otomatis di-share balik ke user asal.'
-            : 'Perubahan tersimpan & otomatis tersinkron ke user asal.');
+            await setDoc(
+              doc(fbDb, 'artifacts', APP_ID, 'users', originMeta.originOwnerId, 'rab_docs', returnDocId),
+              returnEntry,
+              { merge: true }
+            );
+            showToast(isNewEditCopy
+              ? 'Disimpan sebagai data baru & otomatis di-share balik ke user asal.'
+              : 'Perubahan tersimpan & otomatis tersinkron ke user asal.');
+          }
+        } catch (err) {
+          console.error('Firestore save error:', err);
+          showToast('Gagal simpan ke Firestore: ' + (err?.message || err));
         }
-
-        if (currentPage === 'dashboard') renderDashboard();
-        renderMeta();
-      } catch (err) {
-        console.error('Firestore save/auto-share error:', err);
-        showToast('Gagal simpan/auto-share: ' + (err?.message || err));
       } finally {
         isSavingToDb = false;
       }
     };
 
-    // AUTO-INIT Firebase saat halaman pertama kali dibuka agar sesi login langsung aktif
-    (async () => {
-      try {
-        const saved = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
-        await initFirebase(saved ? JSON.parse(saved) : DEFAULT_FIREBASE_CONFIG);
-      } catch (err) {
-        console.error('Auto initFirebase error:', err);
+    const origDeleteDb = window.deleteRabFromDatabase;
+    window.deleteRabFromDatabase = async function (id) {
+      const target = rabDatabase.find(r => r.id === id);
+      origDeleteDb(id);
+      if (fbDb && fbUser && target) {
+        const ownerUid = target.ownerId || fbUser.uid;
+        try { await deleteDoc(doc(fbDb, 'artifacts', APP_ID, 'users', ownerUid, 'rab_docs', id)); } catch (err) { console.error(err); }
       }
-    })();
+    };
 
+    applyAuthGateUI();
+    const savedCfg = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
+    if (savedCfg) {
+      try { await initFirebase(JSON.parse(savedCfg)); } catch (_) { await initFirebase(DEFAULT_FIREBASE_CONFIG); }
+    } else {
+      await initFirebase(DEFAULT_FIREBASE_CONFIG);
+    }
   </script>
 </body>
 </html>
