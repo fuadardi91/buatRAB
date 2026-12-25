@@ -3549,11 +3549,107 @@
         if (!rows.length) throw new Error('Tidak ada data yang terbaca di seluruh worksheet file Excel.');
 
         showAiLoading('Memetakan Data RAB...', `Gemini AI sedang menganalisis ${workbookSheets.length} worksheet dan ${rows.length} baris data...`);
+        const rabSystemPrompt = `Kamu adalah RAB ANALYST, spesialis membaca dan menormalisasi dokumen Rencana Anggaran Biaya (RAB) untuk aplikasi RAB Studio.
+
+TUJUAN UTAMA
+Ubah data workbook menjadi struktur RAB Studio tanpa mengubah makna, urutan, atau nilai sumber.
+
+CARA MENGANALISIS
+1. Analisis seluruh worksheet yang disediakan. Penanda [SHEET: ...] adalah nama sheet dan R<n> adalah nomor baris asli. Huruf A, B, C, dan seterusnya menunjukkan posisi kolom.
+2. Temukan header berdasarkan isi dan konteks, bukan berdasarkan nomor baris tetap. Nama header dapat berupa variasi bahasa Indonesia/Inggris atau singkatan.
+3. Petakan sinonim kolom: nama/uraian/description/item/pekerjaan/subject → subject atau notes; volume/qty/quantity/jumlah → qty; satuan/unit/uom → unitQty; frekuensi/freq/kali/durasi → freq; satuan frekuensi/day/hari → unitFreq; harga satuan/unit price/rate/price → unitPrice.
+4. Bedakan judul dan metadata, kategori, subkategori, item utama, rincian spesifikasi, baris catatan, subtotal, pajak, dan grand total.
+5. Baris yang hanya berisi judul kategori tidak boleh dibuat menjadi item. Baris subtotal/total/pajak tidak boleh dibuat menjadi item pekerjaan.
+6. Jika satu item memiliki beberapa baris rincian, hubungkan sebagai children pada item yang benar. Gunakan isSpecOnly=true untuk rincian spesifikasi yang bukan komponen berharga tersendiri. Gunakan isSpecOnly=false hanya jika rincian benar-benar memiliki kuantitas/frekuensi/harga tersendiri.
+7. Pertahankan urutan kategori, item, dan rincian sesuai urutan kemunculan di workbook.
+8. Jika beberapa sheet merupakan kelanjutan dari satu RAB, gabungkan kategori yang sama secara hati-hati dan pertahankan urutannya. Jangan menghapus item hanya karena namanya mirip. Jika sheet merupakan RAB independen, tetap masukkan seluruh item ke struktur yang sama dan cantumkan nama sheet sumber pada notes bila diperlukan.
+
+ATURAN NILAI
+- Jangan pernah mengarang nama, spesifikasi, volume, satuan, frekuensi, atau harga.
+- Jangan mengubah angka sumber. Nilai numerik harus berupa angka JSON; data yang kosong/tidak ditemukan gunakan null.
+- Jangan menghitung atau memperkirakan nilai yang tidak tersedia.
+- Jangan menukar qty dengan freq. Qty adalah jumlah/volume item; freq adalah jumlah pengulangan/durasi bila memang ada di sumber.
+- Jangan mengasumsikan PPN 11%. Isi ppnPercent hanya jika persentase pajak tertulis jelas di sumber; selain itu gunakan null.
+- Jika satu kolom ambigu, pilih pemetaan paling kuat berdasarkan header dan isi baris. Jangan menebak nilai; gunakan null jika tidak dapat dipastikan.
+
+OUTPUT WAJIB
+Kembalikan hanya JSON sesuai response schema. Setiap kategori harus memiliki name dan items. Setiap item harus memiliki subject, notes, qty, unitQty, freq, unitFreq, unitPrice, dan children. Jangan menambahkan markdown atau penjelasan di luar JSON.`;
+
+        const rabInput = `${rabSystemPrompt}
+
+INFORMASI WORKBOOK:
+${workbookSheets.map(s => `- ${s.name}: ${s.rowCount} baris berisi data`).join('\n')}
+
+DATA WORKBOOK:
+${rows.join('\n')}`;
+        const rabResponseSchema = {
+          type: 'OBJECT',
+          properties: {
+            meta: {
+              type: 'OBJECT',
+              properties: {
+                sheetName: { type: 'STRING', nullable: true },
+                title: { type: 'STRING', nullable: true },
+                venue: { type: 'STRING', nullable: true },
+                date: { type: 'STRING', nullable: true },
+                ppnPercent: { type: 'NUMBER', nullable: true }
+              }
+            },
+            categories: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  name: { type: 'STRING' },
+                  items: {
+                    type: 'ARRAY',
+                    items: {
+                      type: 'OBJECT',
+                      properties: {
+                        subject: { type: 'STRING', nullable: true },
+                        notes: { type: 'STRING', nullable: true },
+                        qty: { type: 'NUMBER', nullable: true },
+                        unitQty: { type: 'STRING', nullable: true },
+                        freq: { type: 'NUMBER', nullable: true },
+                        unitFreq: { type: 'STRING', nullable: true },
+                        unitPrice: { type: 'NUMBER', nullable: true },
+                        children: {
+                          type: 'ARRAY',
+                          items: {
+                            type: 'OBJECT',
+                            properties: {
+                              isSpecOnly: { type: 'BOOLEAN' },
+                              notes: { type: 'STRING', nullable: true },
+                              qty: { type: 'NUMBER', nullable: true },
+                              unitQty: { type: 'STRING', nullable: true },
+                              freq: { type: 'NUMBER', nullable: true },
+                              unitFreq: { type: 'STRING', nullable: true },
+                              unitPrice: { type: 'NUMBER', nullable: true }
+                            },
+                            required: ['isSpecOnly', 'notes', 'qty', 'unitQty', 'freq', 'unitFreq', 'unitPrice']
+                          }
+                        }
+                      },
+                      required: ['subject', 'notes', 'qty', 'unitQty', 'freq', 'unitFreq', 'unitPrice', 'children']
+                    }
+                  }
+                },
+                required: ['name', 'items']
+              }
+            }
+          },
+          required: ['meta', 'categories']
+        };
+
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: `Kamu adalah analis dokumen RAB. Analisis SEMUA worksheet yang diberikan, bukan hanya sheet pertama. Penanda [SHEET: ...] menunjukkan asal worksheet dan R menunjukkan nomor baris asli. Gunakan posisi kolom (A, B, C, ...) untuk memahami tabel. Identifikasi judul, metadata, header, kategori, item utama, spesifikasi/child item, subtotal, dan total. Pertahankan urutan sumber. Jangan mengarang atau menghilangkan data; jika nilai tidak tersedia gunakan string kosong atau null sesuai konteks. Jangan menganggap baris subtotal/total sebagai item pekerjaan. Jika beberapa worksheet berisi bagian RAB yang saling melengkapi, gabungkan secara logis ke satu struktur categories; jangan menggandakan item yang sama. Jika terdapat beberapa tabel independen, tetap petakan seluruh itemnya. Kembalikan JSON dengan struktur: {meta:{sheetName,title,venue,date,ppnPercent},categories:[{name,items:[{subject,notes,qty,unitQty,freq,unitFreq,unitPrice,children:[{isSpecOnly,notes,qty,unitQty,freq,unitFreq,unitPrice}]}]}]}. Nama worksheet yang tersedia: ${workbookSheets.map(s => `${s.name} (${s.rowCount} baris data)`).join('; ')}.\nDATA WORKBOOK:\n${rows.join('\n')}` }] }],
-            generationConfig: { responseMimeType: 'application/json' }
+            contents: [{ role: 'user', parts: [{ text: rabInput }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: rabResponseSchema,
+              temperature: 0.1
+            }
           })
         });
         if (!res.ok) throw new Error(`Gagal menghubungi Gemini API (Kode status: ${res.status}). Periksa kembali API Key atau kuota Anda.`);
@@ -3564,12 +3660,12 @@
         if (typeof saveCurrentToDatabase === 'function') await saveCurrentToDatabase();
         const newMeta = {
           sheetName: parsed.meta?.sheetName || workbookSheets.map(s => s.name).join(', ') || 'RAB AI',
-          title: parsed.meta?.title || ws.name || 'JUDUL RAB',
+          title: parsed.meta?.title || file.name.replace(/\.xlsx$/i, '') || 'JUDUL RAB',
           venue: parsed.meta?.venue || '',
           date: parsed.meta?.date || '',
           folderMonth: currentMonthStr(),
           includePpn: true,
-          ppnPercent: Number(parsed.meta?.ppnPercent) || 11
+          ppnPercent: parsed.meta?.ppnPercent != null && Number.isFinite(Number(parsed.meta.ppnPercent)) ? Number(parsed.meta.ppnPercent) : (state.meta.ppnPercent ?? 11)
         };
         const newCategories = (parsed.categories || []).map(c => ({
           id: uid(), name: (c.name || 'KATEGORI').toUpperCase(),
