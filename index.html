@@ -62,10 +62,6 @@
       z-index: 60;
       pointer-events: none;
     }
-    html:not(.dark) #sidebar.collapsed .sb-item:hover::after {
-      background: #18181b;
-      color: #ffffff;
-    }
 
     /* Drag & Drop styles */
     .drag-handle { cursor: grab; user-select: none; }
@@ -196,7 +192,7 @@
       </div>
 
       <div class="px-3 py-2 mt-auto">
-        <button onclick="openSettingsModal()" data-tooltip="Pengaturan" class="sb-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+        <button onclick="switchPage('settings')" id="nav-settings" data-tooltip="Pengaturan" class="sb-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -208,7 +204,6 @@
 
     <!-- BOTTOM: THEME TOGGLE & PROFILE -->
     <div class="p-3 border-t border-zinc-200 dark:border-zinc-800 space-y-3">
-      <!-- Expanded Theme Switch -->
       <div class="sb-theme-full grid grid-cols-2 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-800/90 text-xs font-medium">
         <button onclick="setTheme('light')" id="themeBtnLight" class="flex items-center justify-center gap-1.5 py-1.5 rounded-lg transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
@@ -219,12 +214,10 @@
           Dark
         </button>
       </div>
-      <!-- Compact Theme Button -->
       <button onclick="toggleTheme()" class="sb-theme-compact hidden w-full items-center justify-center py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200" title="Ubah Light / Dark Mode">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
       </button>
 
-      <!-- Status Sync -->
       <div class="sb-profile-wrap flex items-center gap-2.5 px-1">
         <div class="w-8 h-8 rounded-full bg-orange-500/15 text-orange-500 font-bold text-xs flex items-center justify-center shrink-0">RS</div>
         <div class="sb-profile-text min-w-0 flex-1">
@@ -259,7 +252,6 @@
         </div>
       </div>
 
-      <!-- 3 Summary Columns -->
       <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm">
           <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Total RAB Tersimpan</p>
@@ -278,13 +270,11 @@
         </div>
       </section>
 
-      <!-- Foldered Database List -->
       <section id="dashboardFoldersContainer" class="space-y-4"></section>
     </main>
 
     <!-- PAGE: EDITOR RAB -->
     <main id="page-editor" class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
-      <!-- Top Action Bar -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white">Editor RAB</h2>
@@ -328,14 +318,10 @@
         </div>
       </div>
 
-      <!-- MULTI-SHEET TAB BAR -->
       <div id="sheetTabsBar" class="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-zinc-200 dark:border-zinc-800"></div>
 
-      <!-- TOP ROW: LOGO + META (LEFT) & TOTAL/PPN BOX (RIGHT) -->
       <section class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
-        <!-- Logo + Meta Card -->
         <div class="xl:col-span-8 bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center shadow-sm">
-          <!-- Logo Upload -->
           <div class="md:col-span-4 flex items-center gap-3">
             <div id="logoPreviewBox" class="w-28 h-16 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#18181b] flex items-center justify-center overflow-hidden shrink-0">
               <span id="logoPlaceholder" class="text-[10px] text-zinc-400 text-center px-2">Belum ada logo</span>
@@ -351,7 +337,6 @@
             </div>
           </div>
 
-          <!-- Meta Inputs -->
           <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Nama File (Database & Export)</label>
@@ -380,7 +365,6 @@
           </div>
         </div>
 
-        <!-- RINGKASAN TOTAL / PPN / GRAND TOTAL (KANAN ATAS) -->
         <div class="xl:col-span-4 bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 flex flex-col justify-between shadow-sm space-y-3">
           <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-200 dark:border-zinc-800">
             <span class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Ringkasan Total</span>
@@ -413,10 +397,8 @@
         </div>
       </section>
 
-      <!-- CATEGORIES CONTAINER -->
       <div id="categoriesContainer" class="space-y-5"></div>
 
-      <!-- ADD CATEGORY BUTTON -->
       <div class="flex justify-center pt-1 pb-6">
         <button onclick="addCategory()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 hover:border-orange-500 bg-white dark:bg-[#111113] hover:bg-orange-500/10 text-zinc-600 dark:text-zinc-300 hover:text-orange-500 text-sm font-semibold transition">
           + Tambah Kategori Baru
@@ -435,7 +417,7 @@
           <p id="adjPageSubtitle" class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">Import RAB dari folder, sesuaikan Unit Price baru, bandingkan Sub Total hingga Grand Total, lalu simpan atau export.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="openAdjImportModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">📂 Import RAB</button>
+          <button onclick="openAdjImportModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">📂 Ganti RAB</button>
           <button onclick="saveAdjToDatabase()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">💾 Simpan ke DB</button>
           <button onclick="openAdjPreviewModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition">👁 Preview</button>
           <button onclick="exportAdjXlsx()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white shadow-lg shadow-orange-500/20 transition">📊 Export XLSX</button>
@@ -443,10 +425,8 @@
         </div>
       </div>
 
-      <!-- Adj Sheet Tabs -->
       <div id="adjSheetTabsBar" class="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-zinc-200 dark:border-zinc-800"></div>
 
-      <!-- Meta + % Global + Comparison Summary -->
       <section class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
         <div class="xl:col-span-6 bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 shadow-sm">
           <div>
@@ -463,7 +443,7 @@
               <input id="adjGlobalPercent" type="number" step="0.5" placeholder="Contoh: 15 atau -10" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
             </div>
             <button onclick="applyGlobalPercentToAdj()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white transition">Terapkan %</button>
-            <button onclick="resetAdjPricesToSource()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 transition">Reset ke RAB</button>
+            <button onclick="resetAdjPricesToSource()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200 transition">Reset ke RAB</button>
           </div>
         </div>
 
@@ -495,18 +475,130 @@
         </div>
       </section>
 
-      <!-- Adj Categories Container -->
       <div id="adjCategoriesContainer" class="space-y-5"></div>
+    </main>
+
+    <!-- PAGE: PENGATURAN (FULL WORKSPACE PAGE, NO BLUR) -->
+    <main id="page-settings" class="hidden flex-1 w-full px-4 sm:px-8 py-6 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white">Pengaturan & Master Data</h2>
+          <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">Kelola suggestion, template auto-spec, warna Excel, API Key Gemini, dan Cloud Sync.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="resetMasterData()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">Reset Master</button>
+          <button onclick="switchPage('editor')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white transition">Kembali ke Editor</button>
+        </div>
+      </div>
+
+      <section class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-sm">
+        <div class="flex items-center overflow-x-auto bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 px-3">
+          <button id="tabBtnCategories" onclick="switchSettingsTab('categories')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-orange-500 text-orange-500 transition shrink-0">Kategori</button>
+          <button id="tabBtnTemplates" onclick="switchSettingsTab('templates')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Template Auto-Spec</button>
+          <button id="tabBtnSubjects" onclick="switchSettingsTab('subjects')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Subject</button>
+          <button id="tabBtnNotes" onclick="switchSettingsTab('notes')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Notes</button>
+          <button id="tabBtnUnits" onclick="switchSettingsTab('units')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Satuan</button>
+          <button id="tabBtnColors" onclick="switchSettingsTab('colors')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Warna Excel</button>
+          <button id="tabBtnAi" onclick="switchSettingsTab('ai')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">AI Import</button>
+          <button id="tabBtnCloud" onclick="switchSettingsTab('cloud')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Cloud Sync</button>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-4">
+          <div id="settingsTabCategories" class="space-y-3">
+            <div class="flex gap-2">
+              <input id="newCatSuggestionInput" type="text" placeholder="Tambah suggestion kategori baru..." class="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
+              <button onclick="addCategorySuggestion()" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs sm:text-sm font-semibold text-white transition">Tambah</button>
+            </div>
+            <div id="catSuggestionsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+          </div>
+
+          <div id="settingsTabTemplates" class="hidden space-y-3">
+            <div class="flex items-center justify-between">
+              <p class="text-xs text-zinc-500 dark:text-zinc-400">Saat dipilih di kolom Subject/Notes, harga & semua baris spesifikasi otomatis terisi.</p>
+              <button onclick="addNewTemplate()" class="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs font-semibold text-white transition">+ Template Baru</button>
+            </div>
+            <div id="templatesList" class="space-y-3"></div>
+          </div>
+
+          <div id="settingsTabSubjects" class="hidden space-y-3">
+            <div class="flex gap-2">
+              <input id="newSubjectSuggestionInput" type="text" placeholder="Tambah suggestion subject..." class="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
+              <button onclick="addSimpleSuggestion('subjectSuggestions','newSubjectSuggestionInput')" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs sm:text-sm font-semibold text-white transition">Tambah</button>
+            </div>
+            <div id="subjectSuggestionsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+          </div>
+
+          <div id="settingsTabNotes" class="hidden space-y-3">
+            <div class="flex gap-2">
+              <input id="newNoteSuggestionInput" type="text" placeholder="Tambah suggestion notes / spesifikasi..." class="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
+              <button onclick="addSimpleSuggestion('noteSuggestions','newNoteSuggestionInput')" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs sm:text-sm font-semibold text-white transition">Tambah</button>
+            </div>
+            <div id="noteSuggestionsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+          </div>
+
+          <div id="settingsTabUnits" class="hidden space-y-3">
+            <div class="flex gap-2">
+              <input id="newUnitSuggestionInput" type="text" placeholder="Tambah suggestion satuan..." class="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
+              <button onclick="addSimpleSuggestion('unitSuggestions','newUnitSuggestionInput')" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs sm:text-sm font-semibold text-white transition">Tambah</button>
+            </div>
+            <div id="unitSuggestionsList" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-2"></div>
+          </div>
+
+          <div id="settingsTabColors" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4">
+              <div>
+                <p class="text-sm font-semibold text-zinc-900 dark:text-white">Kustomisasi Warna Blok Excel (.xlsx)</p>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400">Otomatis diterapkan saat Export XLSX.</p>
+              </div>
+              <button onclick="resetExcelColors()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-200 transition">Reset Warna Default</button>
+            </div>
+            <div id="excelColorsForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+
+          <div id="settingsTabAi" class="hidden space-y-4">
+            <div class="bg-indigo-500/10 border border-indigo-500/30 rounded-2xl p-4 space-y-2">
+              <p class="text-sm font-semibold text-indigo-600 dark:text-indigo-300">Konfigurasi Gemini API Key (Import AI)</p>
+              <p class="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">Masukkan Gemini API Key dari Google AI Studio agar fitur <strong>Import AI</strong> bisa memetakan berbagai format Excel secara otomatis.</p>
+            </div>
+            <div class="flex gap-2 max-w-2xl">
+              <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy..." oninput="saveGeminiApiKey(this.value)" class="flex-1 px-3 py-2.5 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-indigo-500" />
+              <button onclick="clearGeminiApiKey()" class="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-medium text-red-500 transition">Hapus Key</button>
+            </div>
+          </div>
+
+          <div id="settingsTabCloud" class="hidden space-y-4 max-w-3xl">
+            <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-sm font-semibold text-emerald-600 dark:text-emerald-400">Koneksi Cloud Database (Firestore)</p>
+                <span id="cloudStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">Belum Terhubung</span>
+              </div>
+              <p class="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">Tempel objek JSON <strong>firebaseConfig</strong> dari Project Settings Firebase kamu agar Database RAB otomatis tersinkron ke cloud.</p>
+            </div>
+            <div class="space-y-2">
+              <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">Firebase Config (JSON)</label>
+              <textarea id="firebaseConfigInput" rows="7" class="w-full px-3 py-2.5 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500"></textarea>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="connectFirebaseFromUI()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Simpan & Hubungkan</button>
+              <button onclick="syncDatabaseFromCloud()" class="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-semibold transition">Tarik Data dari Cloud</button>
+              <button onclick="disconnectFirebase()" class="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-medium text-red-500 transition">Putuskan Koneksi</button>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
+  <!-- FLOATING SUGGESTION DROPDOWN -->
+  <div id="suggestionDropdown" class="hidden fixed z-[70] bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-2xl overflow-y-auto"></div>
+
   <!-- TOAST -->
-  <div id="toast" class="fixed top-6 right-6 z-50 hidden">
+  <div id="toast" class="fixed top-6 right-6 z-[80] hidden">
     <div id="toastInner" class="px-4 py-2.5 rounded-xl bg-zinc-900 text-white border border-zinc-700 text-xs sm:text-sm font-medium shadow-2xl"></div>
   </div>
 
   <!-- NEW RAB CONFIRM MODAL -->
-  <div id="newRabModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="newRabModal" onclick="if (event.target === this) closeNewRabModal();" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
       <div class="px-5 py-4 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
         <h3 class="text-base font-bold text-zinc-900 dark:text-white">Buat RAB Baru?</h3>
@@ -524,36 +616,53 @@
     </div>
   </div>
 
-  <!-- SUGGESTION DROPDOWN -->
-  <div id="suggestionDropdown" class="fixed z-50 hidden bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-2xl max-h-64 overflow-y-auto min-w-[220px]"></div>
-
   <!-- SAVE AS MODAL -->
-  <div id="saveAsModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="saveAsModal" onclick="if (event.target === this) closeSaveAsModal();" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
       <div class="px-5 py-4 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
-        <h3 class="text-base font-bold text-zinc-900 dark:text-white">Save As (Simpan Sebagai Baru)</h3>
+        <h3 class="text-base font-bold text-zinc-900 dark:text-white">Simpan Sebagai File Baru</h3>
         <button onclick="closeSaveAsModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
       </div>
-      <div class="p-5 space-y-4">
-        <p class="text-xs text-zinc-500 dark:text-zinc-400">Menyimpan salinan RAB saat ini sebagai file baru di Database tanpa mengubah file lama.</p>
+      <div class="p-5 space-y-3">
         <div>
           <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">Nama File Baru</label>
+          <input id="saveAsTitleInput" type="text" placeholder="Contoh: RAB_Migas_Revisi_2" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-sm font-semibold text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">Folder Bulan / Tahun</label>
+          <input id="saveAsFolderInput" type="month" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-zinc-50 dark:bg-[#18181b] border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-end gap-2">
+        <button onclick="closeSaveAsModal()" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 transition">Batal</button>
+        <button onclick="confirmSaveAs()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">Simpan Baru</button>
+      </div>
+    </div>
+  </div>
+
   <!-- IMPORT RAB FOLDER MODAL (FOR MARK UP & RAP) -->
-  <div id="adjImportModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="adjImportModal" onclick="if (event.target === this) closeAdjImportModal();" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="px-5 py-4 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
         <div>
-          <h3 id="adjImportModalTitle" class="text-base font-bold text-zinc-900 dark:text-white">Import RAB dari Folder</h3>
-          <p class="text-xs text-zinc-500 dark:text-zinc-400">Pilih file RAB tersimpan untuk disalin ke workspace.</p>
+          <h3 id="adjImportModalTitle" class="text-base font-bold text-zinc-900 dark:text-white">Pilih Folder RAB</h3>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">Pilih file RAB tersimpan lalu klik tombol Import.</p>
         </div>
         <button onclick="closeAdjImportModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
       </div>
       <div id="adjImportFolderList" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <div class="px-5 py-3.5 bg-zinc-50 dark:bg-[#18181b] border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+        <span id="adjSelectedRabLabel" class="text-xs text-zinc-500 dark:text-zinc-400 truncate">Belum ada RAB dipilih</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="closeAdjImportModal()" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 transition">Batal</button>
+          <button id="adjConfirmImportBtn" onclick="confirmImportSelectedRab()" disabled class="px-4 py-2 rounded-xl text-xs font-semibold bg-orange-500 hover:bg-orange-600 disabled:opacity-40 disabled:cursor-not-allowed text-white transition">Import</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- PREVIEW & PDF MODAL -->
-  <div id="previewModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+  <div id="previewModal" onclick="if (event.target === this) closePreviewModal();" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
     <div class="bg-zinc-100 dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-[1200px] max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="no-print px-4 sm:px-5 py-3 bg-white dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-3">
@@ -568,118 +677,6 @@
       </div>
       <div class="flex-1 overflow-auto p-3 sm:p-6">
         <div id="printArea" class="bg-white text-black rounded-lg shadow-lg p-4 sm:p-6 mx-auto max-w-[1100px]"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SETTINGS / MASTER MODAL -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="px-5 py-4 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
-        <div>
-          <h3 class="text-base font-bold text-zinc-900 dark:text-white">Pengaturan & Master Data</h3>
-          <p class="text-xs text-zinc-500 dark:text-zinc-400">Kelola suggestion, template auto-spec, warna Excel, dan API Key Gemini</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="resetMasterData()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 transition">Reset Master</button>
-          <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
-        </div>
-      </div>
-
-      <!-- Tabs -->
-      <div class="flex items-center overflow-x-auto bg-zinc-100/70 dark:bg-[#18181b]/60 border-b border-zinc-200 dark:border-zinc-800 px-3">
-        <button id="tabBtnCategories" onclick="switchSettingsTab('categories')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-orange-500 text-orange-500 transition shrink-0">Kategori</button>
-        <button id="tabBtnTemplates" onclick="switchSettingsTab('templates')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Template Auto-Spec</button>
-        <button id="tabBtnSubjects" onclick="switchSettingsTab('subjects')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Subject</button>
-        <button id="tabBtnNotes" onclick="switchSettingsTab('notes')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Notes</button>
-        <button id="tabBtnUnits" onclick="switchSettingsTab('units')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Satuan</button>
-        <button id="tabBtnColors" onclick="switchSettingsTab('colors')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Warna Excel</button>
-        <button id="tabBtnAi" onclick="switchSettingsTab('ai')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">AI Import</button>
-        <button id="tabBtnCloud" onclick="switchSettingsTab('cloud')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Cloud Sync</button>
-      </div>
-
-      <!-- Tab Content -->
-      <div class="flex-1 overflow-y-auto p-5 space-y-4">
-        <div id="settingsTabCategories" class="space-y-3">
-          <div class="flex gap-2">
-            <input id="newCatSuggestionInput" type="text" placeholder="Tambah suggestion kategori baru..." class="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
-            <button onclick="addCategorySuggestion()" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs sm:text-sm font-semibold text-white transition">Tambah</button>
-          </div>
-          <div id="catSuggestionsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-        </div>
-
-        <div id="settingsTabTemplates" class="hidden space-y-3">
-          <div class="flex items-center justify-between">
-            <p class="text-xs text-zinc-500 dark:text-zinc-400">Saat dipilih di kolom Subject/Notes, harga & semua baris spesifikasi otomatis terisi.</p>
-            <button onclick="addNewTemplate()" class="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs font-semibold text-white transition">+ Template Baru</button>
-          </div>
-          <div id="templatesList" class="space-y-3"></div>
-        </div>
-
-        <div id="settingsTabSubjects" class="hidden space-y-3">
-          <div class="flex gap-2">
-            <input id="newSubjectSuggestionInput" type="text" placeholder="Tambah suggestion subject..." class="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
-            <button onclick="addSimpleSuggestion('subjectSuggestions','newSubjectSuggestionInput')" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs sm:text-sm font-semibold text-white transition">Tambah</button>
-          </div>
-          <div id="subjectSuggestionsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-        </div>
-
-        <div id="settingsTabNotes" class="hidden space-y-3">
-          <div class="flex gap-2">
-            <input id="newNoteSuggestionInput" type="text" placeholder="Tambah suggestion notes / spesifikasi..." class="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
-            <button onclick="addSimpleSuggestion('noteSuggestions','newNoteSuggestionInput')" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs sm:text-sm font-semibold text-white transition">Tambah</button>
-          </div>
-          <div id="noteSuggestionsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-        </div>
-
-        <div id="settingsTabUnits" class="hidden space-y-3">
-          <div class="flex gap-2">
-            <input id="newUnitSuggestionInput" type="text" placeholder="Tambah suggestion satuan..." class="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
-            <button onclick="addSimpleSuggestion('unitSuggestions','newUnitSuggestionInput')" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs sm:text-sm font-semibold text-white transition">Tambah</button>
-          </div>
-          <div id="unitSuggestionsList" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
-        </div>
-
-        <div id="settingsTabColors" class="hidden space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4">
-            <div>
-              <p class="text-sm font-semibold text-zinc-900 dark:text-white">Kustomisasi Warna Blok Excel (.xlsx)</p>
-              <p class="text-xs text-zinc-500 dark:text-zinc-400">Otomatis diterapkan saat Export XLSX.</p>
-            </div>
-            <button onclick="resetExcelColors()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-200 transition">Reset Warna Default</button>
-          </div>
-          <div id="excelColorsForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-        </div>
-
-        <div id="settingsTabAi" class="hidden space-y-4">
-          <div class="bg-indigo-500/10 border border-indigo-500/30 rounded-2xl p-4 space-y-2">
-            <p class="text-sm font-semibold text-indigo-600 dark:text-indigo-300">Konfigurasi Gemini API Key (Import AI)</p>
-            <p class="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">Masukkan Gemini API Key dari Google AI Studio agar fitur <strong>Import AI</strong> bisa memetakan berbagai format Excel secara otomatis.</p>
-          </div>
-          <div class="flex gap-2">
-            <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy..." oninput="saveGeminiApiKey(this.value)" class="flex-1 px-3 py-2.5 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-indigo-500" />
-            <button onclick="clearGeminiApiKey()" class="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-medium text-red-500 transition">Hapus Key</button>
-          </div>
-        </div>
-
-        <div id="settingsTabCloud" class="hidden space-y-4">
-          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <p class="text-sm font-semibold text-emerald-600 dark:text-emerald-400">Koneksi Cloud Database (Firestore)</p>
-              <span id="cloudStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">Belum Terhubung</span>
-            </div>
-            <p class="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">Tempel objek JSON <strong>firebaseConfig</strong> dari Project Settings Firebase kamu agar Database RAB otomatis tersinkron ke cloud dan aman saat di-upload ke GitHub Pages.</p>
-          </div>
-          <div class="space-y-2">
-            <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">Firebase Config (JSON)</label>
-            <textarea id="firebaseConfigInput" rows="7" placeholder='{\n  "apiKey": "...",\n  "authDomain": "...",\n  "projectId": "...",\n  "storageBucket": "...",\n  "messagingSenderId": "...",\n  "appId": "..."\n}' class="w-full px-3 py-2.5 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500"></textarea>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="connectFirebaseFromUI()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Simpan & Hubungkan</button>
-            <button onclick="syncDatabaseFromCloud()" class="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-semibold transition">Tarik Data dari Cloud</button>
-            <button onclick="disconnectFirebase()" class="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-medium text-red-500 transition">Putuskan Koneksi</button>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -750,8 +747,9 @@
       document.getElementById('page-dashboard')?.classList.toggle('hidden', page !== 'dashboard');
       document.getElementById('page-editor')?.classList.toggle('hidden', page !== 'editor');
       document.getElementById('page-adj')?.classList.toggle('hidden', !isAdj);
+      document.getElementById('page-settings')?.classList.toggle('hidden', page !== 'settings');
 
-      ['dashboard', 'editor', 'markup', 'rap'].forEach(p => {
+      ['dashboard', 'editor', 'markup', 'rap', 'settings'].forEach(p => {
         const nav = document.getElementById(`nav-${p}`);
         if (nav) {
           const justifyClass = p === 'dashboard' ? 'justify-between' : 'justify-start';
@@ -767,12 +765,37 @@
       if (sub) sub.classList.toggle('hidden', page !== 'editor');
       if (chev) chev.style.transform = page === 'editor' ? 'rotate(0deg)' : 'rotate(-90deg)';
       if (page === 'dashboard') renderDashboard();
+      if (page === 'settings') initSettingsPage('categories');
       if (isAdj) {
         adjState.mode = page;
         saveAdjState();
         renderAdjWorkspace();
+        const hasLoadedSheet = Array.isArray(adjState.sheets) && adjState.sheets.length > 0;
+        if (!hasLoadedSheet) {
+          openAdjImportModal();
+        }
       }
       toggleMobileSidebar(false);
+    }
+
+    function openSettingsModal(tab = 'categories') {
+      switchPage('settings');
+      initSettingsPage(tab);
+    }
+
+    function initSettingsPage(tab = 'categories') {
+      renderCategorySuggestionsManager();
+      renderTemplatesManager();
+      renderSimpleSuggestionsManager('subjectSuggestions', 'subjectSuggestionsList');
+      renderSimpleSuggestionsManager('noteSuggestions', 'noteSuggestionsList');
+      renderSimpleSuggestionsManager('unitSuggestions', 'unitSuggestionsList');
+      renderExcelColorsManager();
+      const k = document.getElementById('geminiApiKeyInput');
+      if (k) k.value = getGeminiApiKey();
+      const fc = document.getElementById('firebaseConfigInput');
+      if (fc) fc.value = localStorage.getItem(FB_CONFIG_STORAGE_KEY) || JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+      if (typeof updateCloudStatusUI === 'function') updateCloudStatusUI();
+      switchSettingsTab(tab);
     }
 
     function handleSidebarSearch(val) {
@@ -1073,13 +1096,24 @@
       return getDefaultAdjState('markup');
     }
     let adjState = loadAdjState();
+    let selectedAdjRabId = '';
     function saveAdjState() {
       try { localStorage.setItem(ADJ_STORAGE_KEY, JSON.stringify(adjState)); } catch (e) {}
     }
 
+    function selectAdjRabCandidate(rabId) {
+      selectedAdjRabId = rabId;
+      openAdjImportModal();
+    }
+
+    function confirmImportSelectedRab() {
+      if (!selectedAdjRabId) return showToast('Pilih file RAB terlebih dahulu.');
+      importRabIntoAdj(selectedAdjRabId);
+    }
+
     function openAdjImportModal() {
       const titleEl = document.getElementById('adjImportModalTitle');
-      if (titleEl) titleEl.textContent = adjState.mode === 'rap' ? 'Import RAB untuk Buat RAP' : 'Import RAB untuk Mark Up RAB';
+      if (titleEl) titleEl.textContent = adjState.mode === 'rap' ? 'Pilih Folder RAB untuk Buat RAP' : 'Pilih Folder RAB untuk Mark Up RAB';
       const listEl = document.getElementById('adjImportFolderList');
       if (!listEl) return;
 
@@ -1100,22 +1134,33 @@
               <span class="text-[10px] text-zinc-400">${groups[ym].length} file</span>
             </div>
             <div class="divide-y divide-zinc-200/70 dark:divide-zinc-800">
-              ${groups[ym].map(r => `
-                <div class="px-4 py-2.5 flex items-center justify-between gap-3 bg-white dark:bg-[#111113]">
-                  <div class="min-w-0">
-                    <p class="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white truncate">${escapeAttr(r.fileName || r.title)}</p>
-                    <p class="text-[11px] text-zinc-500 truncate">${escapeAttr(r.title || '-')} • ${escapeAttr(r.venue || '-')}</p>
+              ${groups[ym].map(r => {
+                const isSelected = r.id === selectedAdjRabId;
+                return `
+                  <div onclick="selectAdjRabCandidate('${r.id}')" class="px-4 py-2.5 flex items-center justify-between gap-3 cursor-pointer transition ${isSelected ? 'bg-orange-500/15 border-l-4 border-orange-500' : 'bg-white dark:bg-[#111113] hover:bg-zinc-50 dark:hover:bg-zinc-900/60'}">
+                    <div class="min-w-0">
+                      <p class="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white truncate">${escapeAttr(r.fileName || r.title)}</p>
+                      <p class="text-[11px] text-zinc-500 truncate">${escapeAttr(r.title || '-')} • ${escapeAttr(r.venue || '-')}</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 ${isSelected ? 'bg-orange-500 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'}">${isSelected ? 'Dipilih' : 'Pilih'}</span>
                   </div>
-                  <button onclick="importRabIntoAdj('${r.id}')" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold shrink-0 transition">Import</button>
-                </div>
-              `).join('')}
+                `;
+              }).join('')}
             </div>
           </div>
         `).join('');
       }
+      const chosen = rabDatabase.find(r => r.id === selectedAdjRabId);
+      const lbl = document.getElementById('adjSelectedRabLabel');
+      const btn = document.getElementById('adjConfirmImportBtn');
+      if (lbl) lbl.textContent = chosen ? `Dipilih: ${chosen.fileName || chosen.title}` : 'Belum ada RAB dipilih';
+      if (btn) btn.disabled = !chosen;
       document.getElementById('adjImportModal')?.classList.remove('hidden');
     }
-    function closeAdjImportModal() { document.getElementById('adjImportModal')?.classList.add('hidden'); }
+    function closeAdjImportModal() {
+      selectedAdjRabId = '';
+      document.getElementById('adjImportModal')?.classList.add('hidden');
+    }
 
     function importRabIntoAdj(rabId) {
       const entry = rabDatabase.find(r => r.id === rabId);
@@ -1163,6 +1208,7 @@
           }))
         }))
       };
+      selectedAdjRabId = '';
       saveAdjState();
       closeAdjImportModal();
       renderAdjWorkspace();
@@ -1276,6 +1322,13 @@
       if (['qty', 'freq', 'unitPrice'].includes(field)) renderAdjSummaryOnly();
     }
 
+    function getRapSubTotalColorClass(mode, newSub, baseSub) {
+      if (mode !== 'rap') return 'text-orange-500';
+      if (newSub > baseSub) return 'text-red-500';
+      if (newSub < baseSub) return 'text-emerald-500';
+      return 'text-amber-400';
+    }
+
     function renderAdjSummaryOnly() {
       const sh = adjState.sheets[adjState.activeSheetIndex];
       if (!sh) return;
@@ -1314,13 +1367,6 @@
       }
     }
 
-    function getRapSubTotalColorClass(mode, newSub, baseSub) {
-      if (mode !== 'rap') return 'text-orange-500';
-      if (newSub > baseSub) return 'text-red-500';
-      if (newSub < baseSub) return 'text-emerald-500';
-      return 'text-amber-400';
-    }
-
     function renderAdjWorkspace() {
       const isRap = adjState.mode === 'rap';
       document.getElementById('adjPageTitle').textContent = isRap ? 'Buat RAP' : 'MARK UP RAB';
@@ -1350,7 +1396,7 @@
       if (!sh || !(sh.categories || []).length) {
         container.innerHTML = `<div class="bg-white dark:bg-[#111113] border border-dashed border-zinc-300 dark:border-zinc-700 rounded-2xl p-10 text-center space-y-3">
           <p class="text-sm text-zinc-500">Belum ada RAB yang diimport ke ${isRap ? 'Buat RAP' : 'MARK UP RAB'}.</p>
-          <button onclick="openAdjImportModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">📂 Pilih / Import RAB</button>
+          <button onclick="openAdjImportModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">📂 Pilih Folder RAB</button>
         </div>`;
         renderAdjSummaryOnly();
         return;
@@ -1497,27 +1543,6 @@
       setTimeout(() => window.print(), 150);
     }
 
-    // Hook badge di Dashboard untuk MARK UP & RAP
-    const _origRenderDashboard = renderDashboard;
-    renderDashboard = function () {
-      _origRenderDashboard();
-      const container = document.getElementById('dashboardFoldersContainer');
-      if (!container) return;
-      (rabDatabase || []).forEach(r => {
-        if (!r.docType) return;
-        const safeName = (r.fileName || r.title || '').replace(/"/g, '&quot;');
-        const p = container.querySelector(`p[title="Klik untuk membuka file RAB"]`);
-        container.querySelectorAll('p').forEach(el => {
-          if (el.textContent === (r.fileName || r.title) && !el.querySelector('.doc-badge')) {
-            const tag = r.docType === 'rap'
-              ? '<span class="doc-badge ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-500 align-middle">RAP</span>'
-              : '<span class="doc-badge ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-500 align-middle">MARK UP</span>';
-            el.insertAdjacentHTML('beforeend', tag);
-          }
-        });
-      });
-    };
-
     // DASHBOARD & DATABASE
     function saveCurrentToDatabase() {
       const id = state.dbId || uid();
@@ -1662,10 +1687,14 @@
                       <span class="text-[11px] font-medium text-zinc-400">${list.length} RAB</span>
                     </button>
                     <div id="body-${monthKey}" class="space-y-1.5 pl-3">
-                      ${list.map(r => `
+                      ${list.map(r => {
+                        const badge = r.docType === 'rap'
+                          ? '<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-500 align-middle">RAP</span>'
+                          : (r.docType === 'markup' ? '<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-500 align-middle">MARK UP</span>' : '');
+                        return `
                         <div class="px-4 py-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200/70 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 hover:border-orange-500/40 transition">
                           <div class="min-w-0 cursor-pointer group" onclick="openRabFromDatabase('${r.id}')" title="Klik untuk membuka file RAB">
-                            <p class="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-orange-500 truncate transition">${escapeAttr(r.fileName || r.title)}</p>
+                            <p class="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-orange-500 truncate transition">${escapeAttr(r.fileName || r.title)}${badge}</p>
                             <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate"><span class="text-orange-500/90 font-medium">${escapeAttr(r.title || '-')}</span> • ${escapeAttr(r.venue || '-')} • ${(r.sheetCount || 1)} Sheet • Diperbarui ${new Date(r.updatedAt).toLocaleDateString('id-ID')}</p>
                           </div>
                           <div class="flex items-center gap-2">
@@ -1674,7 +1703,8 @@
                             <button onclick="deleteRabFromDatabase('${r.id}')" class="px-2.5 py-1.5 rounded-lg text-red-500 hover:bg-red-500/10 text-xs font-medium transition">Hapus</button>
                           </div>
                         </div>
-                      `).join('')}
+                      `;
+                      }).join('')}
                     </div>
                   </div>
                 `;
@@ -2429,27 +2459,13 @@
       saveState(); renderCategories(); hideSuggestions(); showToast(`Template "${tpl.subject}" diterapkan!`);
     }
 
-    // SETTINGS MODAL
-    function openSettingsModal(tab = 'categories') {
-      document.getElementById('settingsModal').classList.remove('hidden');
-      renderCategorySuggestionsManager(); renderTemplatesManager();
-      renderSimpleSuggestionsManager('subjectSuggestions', 'subjectSuggestionsList');
-      renderSimpleSuggestionsManager('noteSuggestions', 'noteSuggestionsList');
-      renderSimpleSuggestionsManager('unitSuggestions', 'unitSuggestionsList');
-      renderExcelColorsManager();
-      const k = document.getElementById('geminiApiKeyInput'); if (k) k.value = getGeminiApiKey();
-      const fc = document.getElementById('firebaseConfigInput');
-      if (fc) fc.value = localStorage.getItem(FB_CONFIG_STORAGE_KEY) || JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
-      updateCloudStatusUI();
-      switchSettingsTab(tab);
-    }
-    function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
+    // SETTINGS TABS & MANAGERS
     function switchSettingsTab(tab) {
       ['categories','templates','subjects','notes','units','colors','ai','cloud'].forEach(k => {
         const cap = k.charAt(0).toUpperCase() + k.slice(1);
         document.getElementById('settingsTab' + cap)?.classList.toggle('hidden', k !== tab);
         const btn = document.getElementById('tabBtn' + cap);
-        if (btn) btn.className = `px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 transition shrink-0 ${k === tab ? 'border-orange-500 text-orange-500' : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'}`;
+        if (btn) btn.className = `px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 transition shrink-0 ${k === tab ? 'border-orange-500 text-orange-500' : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'}`;
       });
     }
     function renderExcelColorsManager() {
@@ -2494,11 +2510,7 @@
     function resetMasterData() {
       masterData = getDefaultMasterData();
       saveMasterData();
-      renderCategorySuggestionsManager();
-      renderTemplatesManager();
-      renderSimpleSuggestionsManager('subjectSuggestions', 'subjectSuggestionsList');
-      renderSimpleSuggestionsManager('noteSuggestions', 'noteSuggestionsList');
-      renderSimpleSuggestionsManager('unitSuggestions', 'unitSuggestionsList');
+      initSettingsPage('categories');
       showToast('Master data direset ke default.');
     }
 
