@@ -1639,6 +1639,11 @@
                 </tbody>
               </table>
             </div>
+            <div class="px-4 py-2.5 bg-zinc-50/60 dark:bg-[#18181b]/60 border-t border-zinc-200 dark:border-zinc-800">
+              <button onclick="addItem('${cat.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 hover:border-orange-500 bg-white dark:bg-[#111113] hover:bg-orange-500/10 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-orange-500 transition">
+                + Tambah Item
+              </button>
+            </div>
           </section>
         `;
       }).join('');
@@ -2313,7 +2318,7 @@
     // CALCULATION & TOAST
     function calcItemSubTotal(item) { return (Number(item.qty) || 0) * (Number(item.freq) || 0) * (Number(item.unitPrice) || 0); }
     function calcCategoryTotal(cat) {
-      return (cat.items || []).reduce((sum, item) => sum + calcItemSubTotal(item) + (item.children || []).reduce((cs, ch) => cs + (ch.isSpecOnly ? 0 : calcItemSubTotal(ch)), 0), 0);
+      return (cat.items || []).reduce((sum, item) => sum + calcItemSubTotal(item) + (item.children || []).reduce((cs, ch) => cs + ((Number(ch.unitPrice) || 0) > 0 ? calcItemSubTotal(ch) : 0), 0), 0);
     }
     let toastTimer = null;
     function showToast(msg) {
@@ -2515,7 +2520,8 @@
         const itemRows = (cat.items || []).map((item, ii) => {
           const itemSub = calcItemSubTotal(item);
           const childRows = (item.children || []).map(ch => {
-            const chSub = ch.isSpecOnly ? 0 : calcItemSubTotal(ch);
+            const chHasPrice = (Number(ch.unitPrice) || 0) > 0;
+            const chSub = chHasPrice ? calcItemSubTotal(ch) : 0;
             return `
               <tr style="font-size:10px; line-height:1.25;">
                 <td style="border:1px solid #000; padding:3px 4px;"></td>
@@ -2524,10 +2530,10 @@
                 <td style="border:1px solid #000; padding:3px 6px;">${escapeAttr(ch.notes || '')}</td>
                 <td style="border:1px solid #000; padding:3px 3px; text-align:center;">${ch.qty !== '' && ch.qty !== undefined ? ch.qty : ''}</td>
                 <td style="border:1px solid #000; padding:3px 4px; text-align:left;">${escapeAttr(ch.unitQty || '')}</td>
-                <td style="border:1px solid #000; padding:3px 3px; text-align:center;">${ch.isSpecOnly ? '' : (ch.freq || '')}</td>
-                <td style="border:1px solid #000; padding:3px 4px; text-align:left;">${ch.isSpecOnly ? '' : escapeAttr(ch.unitFreq || '')}</td>
-                <td style="border:1px solid #000; padding:3px 5px; text-align:right; white-space:nowrap;">${ch.isSpecOnly ? '' : formatRp(ch.unitPrice)}</td>
-                <td style="border:1px solid #000; padding:3px 5px; text-align:right; white-space:nowrap;">${ch.isSpecOnly ? '' : formatRp(chSub)}</td>
+                <td style="border:1px solid #000; padding:3px 3px; text-align:center;">${ch.freq !== '' && ch.freq !== undefined ? ch.freq : ''}</td>
+                <td style="border:1px solid #000; padding:3px 4px; text-align:left;">${escapeAttr(ch.unitFreq || '')}</td>
+                <td style="border:1px solid #000; padding:3px 5px; text-align:right; white-space:nowrap;">${chHasPrice ? formatRp(ch.unitPrice) : ''}</td>
+                <td style="border:1px solid #000; padding:3px 5px; text-align:right; white-space:nowrap;">${chHasPrice ? formatRp(chSub) : ''}</td>
                 <td style="border:1px solid #000; padding:3px 5px;"></td>
               </tr>
             `;
@@ -2740,7 +2746,10 @@
                   ${cat.items.map((item, idx) => {
                     const itemSub = calcItemSubTotal(item);
                     const childrenHtml = (item.children || []).map(ch => {
-                      const chSub = ch.isSpecOnly ? 0 : calcItemSubTotal(ch);
+                      const chPriceNum = Number(ch.unitPrice) || 0;
+                      const chHasPrice = chPriceNum > 0;
+                      const chSub = chHasPrice ? calcItemSubTotal(ch) : 0;
+                      const chDisplayPrice = chHasPrice ? formatThousands(chPriceNum) : '';
                       return `
                         <tr class="border-b border-zinc-100 dark:border-zinc-800/50 bg-zinc-50/70 dark:bg-zinc-900/20"
                           ondragover="onChildDragOver(event)"
@@ -2750,21 +2759,30 @@
                             <span draggable="true" ondragstart="onChildDragStart(event, '${cat.id}', '${item.id}', '${ch.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan spec" class="drag-handle inline-block mr-0.5 text-zinc-400 hover:text-orange-500">⋮⋮</span>↳
                           </td>
                           <td class="px-2 py-1">
-                            <button onclick="toggleChildSpec('${cat.id}','${item.id}','${ch.id}')" class="px-2 py-0.5 rounded text-[10px] font-semibold border transition ${ch.isSpecOnly ? 'bg-zinc-200 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300' : 'bg-orange-500/15 border-orange-500/30 text-orange-500'}">
-                              ${ch.isSpecOnly ? 'Spec' : 'Harga'}
-                            </button>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-semibold border transition ${chHasPrice ? 'bg-orange-500/15 border-orange-500/30 text-orange-500' : 'bg-zinc-200 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300'}" id="chBadge_${ch.id}">
+                              ${chHasPrice ? 'Harga' : 'Spec'}
+                            </span>
                           </td>
-                          <td class="px-2 py-1"><input type="text" value="${escapeAttr(ch.notes)}" onfocus="showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','notes',this.value); showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')" onchange="autoLearnSuggestion('noteSuggestions', this.value)" placeholder="Spesifikasi..." class="cell-input text-xs text-zinc-700 dark:text-zinc-300" /></td>
+                          <td class="px-2 py-1"><input type="text" value="${escapeAttr(ch.notes)}" onfocus="showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','notes',this.value); showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')" onchange="autoLearnSuggestion('noteSuggestions', this.value)" placeholder="Spesifikasi / notes..." class="cell-input text-xs text-zinc-700 dark:text-zinc-300" /></td>
                           <td class="px-1 py-1"><input type="number" value="${escapeAttr(ch.qty)}" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','qty',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
                           <td class="px-1 py-1"><input type="text" value="${escapeAttr(ch.unitQty)}" onfocus="showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitQty','${ch.id}')" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitQty',this.value); showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitQty','${ch.id}')" onchange="autoLearnSuggestion('unitSuggestions', this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
-                          <td class="px-1 py-1">${ch.isSpecOnly ? `<div class="text-center text-[11px] text-zinc-400">—</div>` : `<input type="number" value="${escapeAttr(ch.freq)}" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','freq',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" />`}</td>
-                          <td class="px-1 py-1">${ch.isSpecOnly ? `<div class="text-center text-[11px] text-zinc-400">—</div>` : `<input type="text" value="${escapeAttr(ch.unitFreq)}" onfocus="showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitFreq',this.value); showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')" onchange="autoLearnSuggestion('unitSuggestions', this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" />`}</td>
-                          <td class="px-2 py-1">${ch.isSpecOnly ? `<div class="text-right text-[11px] text-zinc-400">—</div>` : `<input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(ch.unitPrice))}" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); updateChildField('${cat.id}','${item.id}','${ch.id}','unitPrice',num);" class="cell-input text-xs text-right tabular-nums text-zinc-800 dark:text-zinc-200" />`}</td>
-                          <td class="px-3 py-1 text-right text-xs font-medium ${ch.isSpecOnly ? 'text-zinc-400' : 'text-zinc-700 dark:text-zinc-300'}" id="chSub_${ch.id}">${ch.isSpecOnly ? '—' : formatRp(chSub)}</td>
+                          <td class="px-1 py-1"><input type="number" value="${escapeAttr(ch.freq ?? '')}" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','freq',this.value === '' ? '' : Number(this.value))" placeholder="-" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
+                          <td class="px-1 py-1"><input type="text" value="${escapeAttr(ch.unitFreq ?? '')}" onfocus="showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitFreq',this.value); showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')" onchange="autoLearnSuggestion('unitSuggestions', this.value)" placeholder="hari" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
+                          <td class="px-2 py-1"><input type="text" inputmode="numeric" value="${escapeAttr(chDisplayPrice)}" placeholder="Opsional" oninput="const num = parseThousands(this.value); this.value = num === 0 ? '' : formatThousands(num); updateChildField('${cat.id}','${item.id}','${ch.id}','unitPrice', num === 0 ? '' : num);" class="cell-input text-xs text-right tabular-nums text-zinc-800 dark:text-zinc-200" /></td>
+                          <td class="px-3 py-1 text-right text-xs font-medium ${chHasPrice ? 'text-zinc-700 dark:text-zinc-300' : 'text-zinc-400'}" id="chSub_${ch.id}">${chHasPrice ? formatRp(chSub) : '—'}</td>
                           <td class="px-2 py-1 text-center"><button onclick="deleteChild('${cat.id}','${item.id}','${ch.id}')" class="p-1 text-zinc-400 hover:text-red-500">✕</button></td>
                         </tr>
                       `;
                     }).join('');
+                    const addSpecFooterRow = `
+                      <tr class="border-b border-zinc-200 dark:border-zinc-800/70 bg-zinc-50/40 dark:bg-zinc-900/10">
+                        <td colspan="10" class="px-3 py-1.5 pl-10">
+                          <button onclick="addChild('${cat.id}','${item.id}',true)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 hover:border-orange-500 bg-transparent hover:bg-orange-500/10 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition">
+                            + Tambah Notes / Spec
+                          </button>
+                        </td>
+                      </tr>
+                    `;
 
                     return `
                       <tr class="border-b border-zinc-200 dark:border-zinc-800/80 hover:bg-zinc-50 dark:hover:bg-zinc-900/30 transition"
@@ -2789,6 +2807,7 @@
                         </td>
                       </tr>
                       ${childrenHtml}
+                      ${addSpecFooterRow}
                     `;
                   }).join('')}
                 </tbody>
@@ -2865,9 +2884,23 @@
       const ch = item?.children.find(x => x.id === childId); if (!ch) return;
       const prev = snapshotState();
       ch[field] = val;
+      if (field === 'unitPrice') {
+        const num = Number(val) || 0;
+        ch.isSpecOnly = !(num > 0);
+        const badgeEl = document.getElementById(`chBadge_${ch.id}`);
+        if (badgeEl) {
+          badgeEl.textContent = ch.isSpecOnly ? 'Spec' : 'Harga';
+          badgeEl.className = `px-2 py-0.5 rounded text-[10px] font-semibold border transition ${!ch.isSpecOnly ? 'bg-orange-500/15 border-orange-500/30 text-orange-500' : 'bg-zinc-200 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300'}`;
+        }
+      }
       saveState(); pushHistory(prev);
-      if (['qty','freq','unitPrice'].includes(field) && !ch.isSpecOnly) {
-        const subEl = document.getElementById(`chSub_${ch.id}`); if (subEl) subEl.textContent = formatRp(calcItemSubTotal(ch));
+      if (['qty','freq','unitPrice'].includes(field)) {
+        const hasPrice = (Number(ch.unitPrice) || 0) > 0;
+        const subEl = document.getElementById(`chSub_${ch.id}`);
+        if (subEl) {
+          subEl.textContent = hasPrice ? formatRp(calcItemSubTotal(ch)) : '—';
+          subEl.className = `px-3 py-1 text-right text-xs font-medium ${hasPrice ? 'text-zinc-700 dark:text-zinc-300' : 'text-zinc-400'}`;
+        }
         const catEl = document.getElementById(`catTotal_${cat.id}`); if (catEl) catEl.textContent = formatRp(calcCategoryTotal(cat));
         renderSummary();
       }
@@ -3293,14 +3326,18 @@
               row++;
               (item.children || []).forEach(ch => {
                 const cqVal = Number(ch.qty) || 0;
+                const cfRaw = ch.freq;
+                const cfVal = Number(cfRaw) || 0;
+                const cpVal = Number(ch.unitPrice) || 0;
+                const hasPrice = cpVal > 0;
                 ws.getCell(`D${row}`).value = ch.notes || '';
-                ws.getCell(`E${row}`).value = Number(ch.qty) || ''; ws.getCell(`F${row}`).value = ch.unitQty || '';
-                if (!ch.isSpecOnly) {
-                  const cfVal = Number(ch.freq) || 0;
-                  const cpVal = Number(ch.unitPrice) || 0;
+                ws.getCell(`E${row}`).value = ch.qty !== '' && ch.qty !== undefined ? Number(ch.qty) : '';
+                ws.getCell(`F${row}`).value = ch.unitQty || '';
+                ws.getCell(`G${row}`).value = cfRaw !== '' && cfRaw !== undefined ? Number(cfRaw) : '';
+                ws.getCell(`H${row}`).value = ch.unitFreq || '';
+                if (hasPrice) {
                   const chSubVal = cqVal * cfVal * cpVal;
                   catSumVal += chSubVal;
-                  ws.getCell(`G${row}`).value = cfVal; ws.getCell(`H${row}`).value = ch.unitFreq || '';
                   ws.getCell(`I${row}`).value = cpVal; ws.getCell(`I${row}`).numFmt = rpFmt;
                   ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: chSubVal }; ws.getCell(`J${row}`).numFmt = rpFmt;
                 }
