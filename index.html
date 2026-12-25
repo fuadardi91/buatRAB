@@ -168,9 +168,9 @@
               <span class="sb-label truncate">Import AI (Gemini)</span>
             </button>
 
-            <button onclick="exportXlsx()" data-tooltip="Export XLSX" class="sb-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-left text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+            <button onclick="exportXlsx()" data-tooltip="Export Excel" class="sb-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-left text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-              <span class="sb-label truncate">Export XLSX</span>
+              <span class="sb-label truncate">Export Excel</span>
             </button>
 
             <button onclick="openNewRabModal()" data-tooltip="Buat RAB Baru" class="sb-item w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-left text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
@@ -420,7 +420,7 @@
           <button onclick="openAdjImportModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">📂 Ganti RAB</button>
           <button onclick="saveAdjToDatabase()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">💾 Simpan ke DB</button>
           <button onclick="openAdjPreviewModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition">👁 Preview</button>
-          <button onclick="exportAdjXlsx()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white shadow-lg shadow-orange-500/20 transition">📊 Export XLSX</button>
+          <button onclick="exportAdjXlsx()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white shadow-lg shadow-orange-500/20 transition">📊 Export Excel</button>
           <button onclick="exportAdjPdf()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-600 dark:text-amber-400 transition">📄 Export PDF</button>
         </div>
       </div>
@@ -670,7 +670,7 @@
           <div id="previewSheetTabs" class="flex items-center gap-1 overflow-x-auto"></div>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="exportXlsx()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">📊 Export XLSX</button>
+          <button onclick="exportXlsx()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">📊 Export Excel</button>
           <button onclick="exportPdf()" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold transition">📄 Export PDF</button>
           <button onclick="closePreviewModal()" class="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
         </div>
