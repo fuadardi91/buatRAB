@@ -1938,13 +1938,17 @@
         updateCloudStatusUI();
         return true;
       } catch (err) {
-        console.error('Firebase init error:', err);
-        fbDb = null; fbUser = null;
-        updateCloudStatusUI();
-        if (String(err.message || '').includes('auth/configuration-not-found')) {
-          showToast('Aktifkan Authentication → Sign-in method → Anonymous di Firebase Console (bikin-rab).');
+        const msg = String(err?.message || err || '');
+        if (msg.includes('auth/configuration-not-found')) {
+          console.warn('Firebase Auth belum diaktifkan di project ini. Aktifkan Build → Authentication → Sign-in method → Anonymous di Firebase Console.');
+          fbUser = null;
+          updateCloudStatusUI();
+          showToast('Aktifkan Authentication → Anonymous di Firebase Console (bikin-rab) untuk Cloud Sync.');
         } else {
-          showToast('Gagal koneksi Firebase: ' + err.message);
+          console.error('Firebase init error:', err);
+          fbDb = null; fbUser = null;
+          updateCloudStatusUI();
+          showToast('Gagal koneksi Firebase: ' + msg);
         }
         return false;
       }
