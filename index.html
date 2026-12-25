@@ -1817,9 +1817,35 @@
       positionDropdown(inputEl);
     }
     function showTemplateSuggestions(inputEl, catId, itemId, fieldType) {
-      const q = (inputEl.value || '').toLowerCase();
-      const tpls = (masterData.templates || []).filter(t => !q || t.subject.toLowerCase().includes(q) || t.notes.toLowerCase().includes(q));
+      const q = (inputEl.value || '').trim().toLowerCase();
+      if (!q) return hideSuggestions();
+      const tpls = (masterData.templates || []).filter(t => t.subject.toLowerCase().includes(q) || t.notes.toLowerCase().includes(q));
       const dd = document.getElementById('suggestionDropdown');
+      if (!dd) return;
+
+      if (fieldType === 'subject') {
+        const tplHtml = tpls.map(t => `<button type="button" onmousedown="applyTemplateToItem('${catId}','${itemId}','${t.id}')" class="w-full text-left px-3 py-2 hover:bg-orange-500/15 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">
+          <div class="flex justify-between gap-2 text-xs font-semibold text-zinc-900 dark:text-white"><span>${escapeAttr(t.subject)} — ${escapeAttr(t.notes)}</span><span class="text-orange-500">${formatRp(t.unitPrice)}</span></div>
+          <div class="text-[10px] text-zinc-500">${(t.specs || []).length} spesifikasi otomatis</div>
+        </button>`).join('');
+
+        const tplSubjectSet = new Set(tpls.map(t => String(t.subject || '').toLowerCase()));
+        const subjectMatches = (masterData.subjectSuggestions || []).filter(s => {
+          const sl = String(s || '').toLowerCase();
+          return sl.includes(q) && !tplSubjectSet.has(sl);
+        });
+        const subjHtml = subjectMatches.map(s => {
+          const safe = escapeAttr(String(s));
+          return `<button type="button" data-val="${safe}" onmousedown="updateItemField('${catId}','${itemId}','subject',this.dataset.val); renderCategories(); hideSuggestions();" class="w-full text-left px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${safe}</button>`;
+        }).join('');
+
+        const combined = tplHtml + subjHtml;
+        if (!combined) return hideSuggestions();
+        dd.innerHTML = combined;
+        positionDropdown(inputEl);
+        return;
+      }
+
       if (!tpls.length) {
         if (fieldType === 'notes') return showNoteSuggestions(inputEl, 'item', catId, itemId);
         return hideSuggestions();
