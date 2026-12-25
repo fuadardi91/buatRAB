@@ -2181,9 +2181,14 @@
         });
 
         if (importedSheets.length) {
-          state = normalizeState({ dbId: state.dbId || uid(), activeSheetIndex: 0, sheets: importedSheets });
+          // Simpan dulu RAB yang sedang aktif agar tidak hilang
+          if (typeof saveCurrentToDatabase === 'function') {
+            await saveCurrentToDatabase();
+          }
+          // Buat ID baru agar hasil import menjadi file RAB baru (tidak menimpa yang lama)
+          state = normalizeState({ dbId: uid(), activeSheetIndex: 0, sheets: importedSheets });
           saveState(); renderSheetTabs(); renderMeta(); renderCategories(); switchPage('editor');
-          showToast(`Berhasil import ${importedSheets.length} sheet!`);
+          showToast(`RAB sebelumnya tersimpan. Berhasil import ${importedSheets.length} sheet sebagai file baru!`);
         } else showToast('Format berbeda. Coba tombol Import AI.');
       } catch (err) { showToast('Gagal import: ' + err.message); }
       finally { e.target.value = ''; }
@@ -2214,8 +2219,20 @@
         const data = await res.json();
         const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
         const parsed = JSON.parse(raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
-        if (parsed.meta) state.meta = { ...state.meta, ...parsed.meta };
-        state.categories = (parsed.categories || []).map(c => ({
+        // Simpan dulu RAB yang sedang aktif agar tidak hilang
+        if (typeof saveCurrentToDatabase === 'function') {
+          await saveCurrentToDatabase();
+        }
+        const newMeta = {
+          sheetName: parsed.meta?.sheetName || ws.name || 'RAB AI',
+          title: parsed.meta?.title || ws.name || 'JUDUL RAB',
+          venue: parsed.meta?.venue || '',
+          date: parsed.meta?.date || '',
+          folderMonth: currentMonthStr(),
+          includePpn: true,
+          ppnPercent: Number(parsed.meta?.ppnPercent) || 11
+        };
+        const newCategories = (parsed.categories || []).map(c => ({
           id: uid(), name: (c.name || 'KATEGORI').toUpperCase(),
           items: (c.items || []).map(it => ({
             id: uid(), subject: it.subject || '', notes: it.notes || '', qty: Number(it.qty) || 0, unitQty: it.unitQty || 'paket',
@@ -2223,7 +2240,9 @@
             children: (it.children || []).map(ch => ({ id: uid(), isSpecOnly: !!ch.isSpecOnly, notes: ch.notes || '', qty: Number(ch.qty) || '', unitQty: ch.unitQty || 'unit', freq: ch.isSpecOnly ? '' : (Number(ch.freq) || 1), unitFreq: ch.isSpecOnly ? '' : (ch.unitFreq || 'hari'), unitPrice: ch.isSpecOnly ? '' : (Number(ch.unitPrice) || 0) }))
           }))
         }));
-        saveState(); renderMeta(); renderCategories(); switchPage('editor'); showToast('Import AI berhasil!');
+        // Buat ID baru agar hasil Import AI menjadi file RAB baru
+        state = normalizeState({ dbId: uid(), activeSheetIndex: 0, sheets: [{ id: uid(), meta: newMeta, categories: newCategories }] });
+        saveState(); renderSheetTabs(); renderMeta(); renderCategories(); switchPage('editor'); showToast('RAB sebelumnya tersimpan. Import AI berhasil sebagai file baru!');
       } catch (err) { showToast('Import AI gagal: ' + err.message); }
       finally { e.target.value = ''; }
     }
