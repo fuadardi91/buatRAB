@@ -1052,6 +1052,10 @@
     function openRabFromDatabase(id) {
       const entry = rabDatabase.find(r => r.id === id);
       if (!entry) return;
+      // Simpan otomatis RAB yang sedang aktif sebelum membuka RAB lain
+      if (state && state.dbId !== id) {
+        saveCurrentToDatabase();
+      }
       state = normalizeState(JSON.parse(JSON.stringify(entry.data)));
       state.dbId = entry.id;
       if (entry.fileName) state.fileName = entry.fileName;
