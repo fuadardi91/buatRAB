@@ -1429,6 +1429,7 @@
                     <th class="px-1 py-2.5 text-center w-14">Freq</th>
                     <th class="px-2 py-2.5 text-right w-28">Unit RAB</th>
                     <th class="px-2 py-2.5 text-right w-32">Unit Baru</th>
+                    <th class="px-3 py-2.5 text-right w-32">Sub Total Lama</th>
                     <th class="px-3 py-2.5 text-right w-32">Sub Total Baru</th>
                     <th class="px-2 py-2.5 text-center w-16">Aksi</th>
                   </tr>
@@ -1448,6 +1449,7 @@
                         <td class="px-1 py-1.5"><input type="number" value="${escapeAttr(it.freq)}" oninput="updateAdjItemField('${cat.id}','${it.id}','freq',Number(this.value)||0)" class="cell-input text-xs text-center" /></td>
                         <td class="px-2 py-1.5 text-right text-xs text-zinc-400 tabular-nums">${it.isLockedSource ? formatRp(it.baseUnitPrice) : '—'}</td>
                         <td class="px-2 py-1.5"><input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(it.unitPrice))}" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); updateAdjItemField('${cat.id}','${it.id}','unitPrice',num);" class="cell-input text-xs text-right tabular-nums font-semibold text-orange-500" /></td>
+                        <td class="px-3 py-1.5 text-right text-xs text-zinc-400 tabular-nums">${it.isLockedSource ? formatRp(baseSub) : '—'}</td>
                         <td class="px-3 py-1.5 text-right text-xs font-bold tabular-nums ${itemColor}">${formatRp(newSub)}</td>
                         <td class="px-2 py-1.5 text-center">${canDelete ? `<button onclick="deleteAdjItem('${cat.id}','${it.id}')" class="p-1 text-zinc-400 hover:text-red-500">✕</button>` : `<span class="text-[10px] text-zinc-400" title="Subject lama tidak bisa dihapus di Buat RAP">🔒</span>`}</td>
                       </tr>
@@ -1469,18 +1471,20 @@
       const folderMonth = adjState.folderMonth || currentMonthStr();
       const sheets = (adjState.sheets || []).map(sh => ({
         id: sh.id || uid(),
-        meta: { ...sh.meta, folderMonth },
+        meta: { ...sh.meta, folderMonth, adjMode: mode },
         categories: (sh.categories || []).map(cat => ({
           id: cat.id || uid(),
           name: cat.name,
           items: (cat.items || []).map(it => ({
             id: it.id || uid(),
+            isLockedSource: !!it.isLockedSource,
             subject: it.subject,
             notes: it.notes,
             qty: Number(it.qty) || 0,
             unitQty: it.unitQty || '',
             freq: Number(it.freq) || 0,
             unitFreq: it.unitFreq || '',
+            baseUnitPrice: it.isLockedSource ? (Number(it.baseUnitPrice) || 0) : 0,
             unitPrice: Number(it.unitPrice) || 0,
             children: (it.children || []).map(ch => ({
               id: ch.id || uid(),
@@ -1490,6 +1494,7 @@
               unitQty: ch.unitQty || '',
               freq: ch.freq,
               unitFreq: ch.unitFreq || '',
+              baseUnitPrice: ch.isSpecOnly ? '' : (Number(ch.baseUnitPrice) || 0),
               unitPrice: ch.isSpecOnly ? '' : (Number(ch.unitPrice) || 0)
             }))
           }))
@@ -1526,17 +1531,237 @@
       showToast(`"${entry.fileName}" tersimpan ke Dashboard (${mode.toUpperCase()}).`);
     }
 
-    function openAdjPreviewModal() {
-      const backup = state;
-      state = normalizeState(buildAdjStateForExport());
-      openPreviewModal();
-      state = backup;
+    function renderAdjPrintArea(areaEl, sh) {
+      const m = sh.meta || {};
+      const mode = m.adjMode || adjState.mode || 'markup';
+      const isRap = mode === 'rap';
+      const usePpn = m.includePpn !== false;
+      const ppnPct = Number(m.ppnPercent) || 0;
+      let totalOld = 0, totalNew = 0;
+
+      const rowsHtml = (sh.categories || []).map((cat, ci) => {
+        const t = calcAdjCategoryTotals(cat);
+        totalOld += t.baseSub;
+        totalNew += t.newSub;
+        const catColor = isRap ? (t.newSub > t.baseSub ? '#dc2626' : (t.newSub < t.baseSub ? '#16a34a' : '#ca8a04')) : '#000';
+        const itemsHtml = (cat.items || []).map((it, ii) => {
+          const oldSub = it.isLockedSource ? (Number(it.qty) || 0) * (Number(it.freq) || 0) * (Number(it.baseUnitPrice) || 0) : 0;
+          const newSub = calcItemSubTotal(it);
+          const itemColor = isRap ? (newSub > oldSub ? '#dc2626' : (newSub < oldSub ? '#16a34a' : '#ca8a04')) : '#000';
+          return `
+            <tr style="font-size:10px;">
+              <td style="border:1px solid #000; padding:3px 4px; text-align:center;">${ii + 1}</td>
+              <td style="border:1px solid #000; padding:3px 6px;">${escapeAttr(it.subject || '')}</td>
+              <td style="border:1px solid #000; padding:3px 6px;">${escapeAttr(it.notes || '')}</td>
+              <td style="border:1px solid #000; padding:3px 4px; text-align:center;">${it.qty || 0} ${escapeAttr(it.unitQty || '')}</td>
+              <td style="border:1px solid #000; padding:3px 4px; text-align:center;">${it.freq || 0} ${escapeAttr(it.unitFreq || '')}</td>
+              <td style="border:1px solid #000; padding:3px 6px; text-align:right;">${it.isLockedSource ? formatRp(it.baseUnitPrice) : '—'}</td>
+              <td style="border:1px solid #000; padding:3px 6px; text-align:right;">${formatRp(it.unitPrice)}</td>
+              <td style="border:1px solid #000; padding:3px 6px; text-align:right;">${it.isLockedSource ? formatRp(oldSub) : '—'}</td>
+              <td style="border:1px solid #000; padding:3px 6px; text-align:right; font-weight:700; color:${itemColor};">${formatRp(newSub)}</td>
+            </tr>
+          `;
+        }).join('');
+        return `
+          <tr style="background:#ededed; font-weight:700; font-size:11px;">
+            <td style="border:1px solid #000; padding:4px; text-align:center;">${ci + 1}</td>
+            <td colspan="6" style="border:1px solid #000; padding:4px 6px;">${escapeAttr(cat.name || '')}</td>
+            <td style="border:1px solid #000; padding:4px 6px; text-align:right;">${formatRp(t.baseSub)}</td>
+            <td style="border:1px solid #000; padding:4px 6px; text-align:right; color:${catColor};">${formatRp(t.newSub)}</td>
+          </tr>
+          ${itemsHtml}
+        `;
+      }).join('');
+
+      const ppnOld = usePpn ? Math.round(totalOld * (ppnPct / 100)) : 0;
+      const ppnNew = usePpn ? Math.round(totalNew * (ppnPct / 100)) : 0;
+      const grandOld = totalOld + ppnOld;
+      const grandNew = totalNew + ppnNew;
+      const grandColor = isRap ? (grandNew > grandOld ? '#dc2626' : (grandNew < grandOld ? '#16a34a' : '#ca8a04')) : '#000';
+
+      areaEl.innerHTML = `
+        <div style="font-family:Calibri, Arial, sans-serif; color:#000;">
+          <div style="font-size:16px; font-weight:700; margin-bottom:4px;">${escapeAttr(adjState.fileName || (isRap ? 'RAP' : 'MARK UP RAB'))}</div>
+          <div style="font-size:11px; margin-bottom:10px;">${escapeAttr(m.title || '')} • ${escapeAttr(m.venue || '')}</div>
+          <table style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr style="background:#d9e1f2; font-size:10px; font-weight:700; text-align:center;">
+                <th style="border:1px solid #000; padding:5px;">No</th>
+                <th style="border:1px solid #000; padding:5px;">Subject</th>
+                <th style="border:1px solid #000; padding:5px;">Notes</th>
+                <th style="border:1px solid #000; padding:5px;">Qty</th>
+                <th style="border:1px solid #000; padding:5px;">Freq</th>
+                <th style="border:1px solid #000; padding:5px;">Unit Lama</th>
+                <th style="border:1px solid #000; padding:5px;">Unit Baru</th>
+                <th style="border:1px solid #000; padding:5px;">Sub Total Lama</th>
+                <th style="border:1px solid #000; padding:5px;">Sub Total Baru</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+              <tr style="background:#d9e1f2; font-weight:700; font-size:11px;">
+                <td colspan="7" style="border:1px solid #000; padding:5px; text-align:right;">SUB TOTAL</td>
+                <td style="border:1px solid #000; padding:5px; text-align:right;">${formatRp(totalOld)}</td>
+                <td style="border:1px solid #000; padding:5px; text-align:right;">${formatRp(totalNew)}</td>
+              </tr>
+              ${usePpn ? `
+                <tr style="background:#d9e1f2; font-weight:700; font-size:11px;">
+                  <td colspan="7" style="border:1px solid #000; padding:5px; text-align:right;">PPN (${ppnPct}%)</td>
+                  <td style="border:1px solid #000; padding:5px; text-align:right;">${formatRp(ppnOld)}</td>
+                  <td style="border:1px solid #000; padding:5px; text-align:right;">${formatRp(ppnNew)}</td>
+                </tr>
+              ` : ''}
+              <tr style="background:#ffe699; font-weight:700; font-size:12px;">
+                <td colspan="7" style="border:1px solid #000; padding:6px; text-align:right;">GRAND TOTAL</td>
+                <td style="border:1px solid #000; padding:6px; text-align:right;">${formatRp(grandOld)}</td>
+                <td style="border:1px solid #000; padding:6px; text-align:right; color:${grandColor};">${formatRp(grandNew)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
     }
+
+    function openAdjPreviewModal() {
+      const payload = buildAdjStateForExport();
+      const areaEl = document.getElementById('printArea');
+      const tabsEl = document.getElementById('previewSheetTabs');
+      if (tabsEl) {
+        tabsEl.innerHTML = payload.sheets.length > 1 ? payload.sheets.map((sh, i) => `
+          <button onclick="renderAdjPrintArea(document.getElementById('printArea'), buildAdjStateForExport().sheets[${i}]);" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-zinc-200 dark:bg-zinc-800">${escapeAttr(sh.meta?.sheetName || 'Sheet ' + (i + 1))}</button>
+        `).join('') : '';
+      }
+      if (areaEl && payload.sheets[0]) renderAdjPrintArea(areaEl, payload.sheets[0]);
+      document.getElementById('previewModal')?.classList.remove('hidden');
+    }
+
     async function exportAdjXlsx() {
-      const backup = state;
-      state = normalizeState(buildAdjStateForExport());
-      await exportXlsx();
-      state = backup;
+      try {
+        const payload = buildAdjStateForExport();
+        const mode = adjState.mode === 'rap' ? 'rap' : 'markup';
+        const isRap = mode === 'rap';
+        const wb = new ExcelJS.Workbook();
+        const thinBorder = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+        const rpFmt = '_("Rp"* #,##0_);_("Rp"* \\(#,##0\\);_("Rp"* "-"_);_(@_)';
+
+        payload.sheets.forEach((sh, shIdx) => {
+          const m = sh.meta || {};
+          const rawName = (m.sheetName || `${mode.toUpperCase()}_${shIdx + 1}`).replace(/[:\\\/\?\*\[\]]/g, '').slice(0, 31);
+          const ws = wb.addWorksheet(rawName || `Sheet_${shIdx + 1}`);
+          ws.columns = [
+            { width: 6 }, { width: 32 }, { width: 34 }, { width: 14 }, { width: 14 },
+            { width: 18 }, { width: 18 }, { width: 20 }, { width: 20 }
+          ];
+
+          ws.mergeCells('A1:I1');
+          ws.getCell('A1').value = `${payload.fileName} — ${m.title || ''}`;
+          ws.getCell('A1').font = { bold: true, size: 14 };
+
+          const headers = ['No', 'Subject', 'Notes', 'Qty', 'Freq', 'Unit Lama', 'Unit Baru', 'Sub Total Lama', 'Sub Total Baru'];
+          headers.forEach((h, i) => {
+            const c = ws.getCell(3, i + 1);
+            c.value = h;
+            c.font = { bold: true };
+            c.alignment = { horizontal: 'center', vertical: 'middle' };
+            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD9E1F2' } };
+            c.border = thinBorder;
+          });
+
+          let row = 4;
+          const catOldCells = [], catNewCells = [];
+          (sh.categories || []).forEach((cat, ci) => {
+            const catRow = row;
+            const t = calcAdjCategoryTotals(cat);
+            ws.mergeCells(`B${catRow}:G${catRow}`);
+            ws.getCell(`A${catRow}`).value = ci + 1;
+            ws.getCell(`B${catRow}`).value = cat.name || '';
+            for (let col = 1; col <= 9; col++) {
+              ws.getCell(catRow, col).font = { bold: true };
+              ws.getCell(catRow, col).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEDEDED' } };
+              ws.getCell(catRow, col).border = thinBorder;
+            }
+            row++;
+            const startRow = row;
+            (cat.items || []).forEach((it, ii) => {
+              const oldSub = it.isLockedSource ? (Number(it.qty) || 0) * (Number(it.freq) || 0) * (Number(it.baseUnitPrice) || 0) : 0;
+              const newSub = calcItemSubTotal(it);
+              ws.getCell(`A${row}`).value = ii + 1;
+              ws.getCell(`B${row}`).value = it.subject || '';
+              ws.getCell(`C${row}`).value = it.notes || '';
+              ws.getCell(`D${row}`).value = `${it.qty || 0} ${it.unitQty || ''}`.trim();
+              ws.getCell(`E${row}`).value = `${it.freq || 0} ${it.unitFreq || ''}`.trim();
+              ws.getCell(`F${row}`).value = it.isLockedSource ? (Number(it.baseUnitPrice) || 0) : null;
+              ws.getCell(`G${row}`).value = Number(it.unitPrice) || 0;
+              ws.getCell(`H${row}`).value = it.isLockedSource ? oldSub : null;
+              ws.getCell(`I${row}`).value = { formula: `(${Number(it.qty) || 0})*(${Number(it.freq) || 0})*G${row}` };
+              [6, 7, 8, 9].forEach(col => { ws.getCell(row, col).numFmt = rpFmt; });
+              if (isRap) {
+                const argb = newSub > oldSub ? 'FFDC2626' : (newSub < oldSub ? 'FF16A34A' : 'FFCA8A04');
+                ws.getCell(`I${row}`).font = { bold: true, color: { argb } };
+              }
+              for (let col = 1; col <= 9; col++) ws.getCell(row, col).border = thinBorder;
+              row++;
+            });
+            const endRow = row - 1;
+            ws.getCell(`H${catRow}`).value = endRow >= startRow ? { formula: `SUM(H${startRow}:H${endRow})` } : 0;
+            ws.getCell(`I${catRow}`).value = endRow >= startRow ? { formula: `SUM(I${startRow}:I${endRow})` } : 0;
+            ws.getCell(`H${catRow}`).numFmt = rpFmt;
+            ws.getCell(`I${catRow}`).numFmt = rpFmt;
+            if (isRap) {
+              const argb = t.newSub > t.baseSub ? 'FFDC2626' : (t.newSub < t.baseSub ? 'FF16A34A' : 'FFCA8A04');
+              ws.getCell(`I${catRow}`).font = { bold: true, color: { argb } };
+            }
+            catOldCells.push(`H${catRow}`);
+            catNewCells.push(`I${catRow}`);
+          });
+
+          const usePpn = m.includePpn !== false;
+          const ppnPct = Number(m.ppnPercent) || 0;
+          const subRow = row;
+          const ppnRow = usePpn ? row + 1 : null;
+          const grandRow = usePpn ? row + 2 : row + 1;
+
+          ws.mergeCells(`A${subRow}:G${subRow}`);
+          ws.getCell(`A${subRow}`).value = 'SUB TOTAL';
+          ws.getCell(`H${subRow}`).value = { formula: catOldCells.length ? catOldCells.join('+') : '0' };
+          ws.getCell(`I${subRow}`).value = { formula: catNewCells.length ? catNewCells.join('+') : '0' };
+
+          if (usePpn) {
+            ws.mergeCells(`A${ppnRow}:G${ppnRow}`);
+            ws.getCell(`A${ppnRow}`).value = `PPN (${ppnPct}%)`;
+            ws.getCell(`H${ppnRow}`).value = { formula: `H${subRow}*${ppnPct / 100}` };
+            ws.getCell(`I${ppnRow}`).value = { formula: `I${subRow}*${ppnPct / 100}` };
+          }
+
+          ws.mergeCells(`A${grandRow}:G${grandRow}`);
+          ws.getCell(`A${grandRow}`).value = 'GRAND TOTAL';
+          ws.getCell(`H${grandRow}`).value = { formula: usePpn ? `H${subRow}+H${ppnRow}` : `H${subRow}` };
+          ws.getCell(`I${grandRow}`).value = { formula: usePpn ? `I${subRow}+I${ppnRow}` : `I${subRow}` };
+
+          const sumRows = usePpn ? [subRow, ppnRow, grandRow] : [subRow, grandRow];
+          sumRows.forEach(r => {
+            const isGrand = r === grandRow;
+            for (let col = 1; col <= 9; col++) {
+              const c = ws.getCell(r, col);
+              c.font = { bold: true, size: isGrand ? 12 : 11 };
+              c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: isGrand ? 'FFFFE699' : 'FFD9E1F2' } };
+              c.border = thinBorder;
+              if (col >= 8) c.numFmt = rpFmt;
+            }
+          });
+        });
+
+        const buf = await wb.xlsx.writeBuffer();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+        const exportBase = (payload.fileName || 'RAB_ADJ').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
+        a.download = `${exportBase}.xlsx`;
+        a.click();
+        showToast(`Berhasil export ${exportBase}.xlsx!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal export XLSX: ' + err.message);
+      }
     }
     function exportAdjPdf() {
       openAdjPreviewModal();
