@@ -73,6 +73,26 @@
     .drag-over-top { box-shadow: inset 0 2px 0 0 #f97316 !important; }
     .drag-over-card { border-color: #f97316 !important; box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.25) !important; }
     .dragging { opacity: 0.45; }
+
+    /* Print / Export PDF styles */
+    @page { size: A4 landscape; margin: 10mm; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #printArea, #printArea * { visibility: visible !important; }
+      #printArea {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print { display: none !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex bg-zinc-100 text-zinc-900 dark:bg-[#09090b] dark:text-zinc-100 transition-colors duration-200">
@@ -269,7 +289,21 @@
           <button id="undoBtn" onclick="undoRab()" disabled title="Undo (Ctrl+Z)" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">↶ Undo</button>
           <button id="redoBtn" onclick="redoRab()" disabled title="Redo (Ctrl+Y)" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">↷ Redo</button>
           <button onclick="saveCurrentToDatabase()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 transition">Simpan ke DB</button>
-          <button onclick="exportXlsx()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white shadow-lg shadow-orange-500/20 transition">Export XLSX</button>
+          <button onclick="openPreviewModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-600 dark:text-blue-400 transition">👁 Preview</button>
+          <div class="relative inline-block">
+            <button id="exportDropdownBtn" onclick="toggleExportMenu(event)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white shadow-lg shadow-orange-500/20 inline-flex items-center gap-1.5 transition">
+              Export
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div id="exportDropdownMenu" class="hidden absolute right-0 mt-1.5 w-48 bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-2xl py-1 z-50">
+              <button onclick="closeExportMenu(); exportXlsx();" class="w-full text-left px-3.5 py-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/10 hover:text-orange-500 flex items-center gap-2 transition">
+                <span>📊</span> Export Excel (.xlsx)
+              </button>
+              <button onclick="closeExportMenu(); exportPdf();" class="w-full text-left px-3.5 py-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/10 hover:text-orange-500 flex items-center gap-2 transition">
+                <span>📄</span> Export PDF (.pdf)
+              </button>
+            </div>
+          </div>
           <button onclick="openNewRabModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">+ Buat RAB</button>
         </div>
       </div>
@@ -406,6 +440,26 @@
 
   <!-- SUGGESTION DROPDOWN -->
   <div id="suggestionDropdown" class="fixed z-50 hidden bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-2xl max-h-64 overflow-y-auto min-w-[220px]"></div>
+
+  <!-- PREVIEW & PDF MODAL -->
+  <div id="previewModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-zinc-100 dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-[1200px] max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="no-print px-4 sm:px-5 py-3 bg-white dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <h3 class="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">Preview Export RAB</h3>
+          <div id="previewSheetTabs" class="flex items-center gap-1 overflow-x-auto"></div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="exportXlsx()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">📊 Export XLSX</button>
+          <button onclick="exportPdf()" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold transition">📄 Export PDF</button>
+          <button onclick="closePreviewModal()" class="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
+        </div>
+      </div>
+      <div class="flex-1 overflow-auto p-3 sm:p-6">
+        <div id="printArea" class="bg-white text-black rounded-lg shadow-lg p-4 sm:p-6 mx-auto max-w-[1100px]"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- SETTINGS / MASTER MODAL -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1234,6 +1288,166 @@
       renderMeta();
       renderCategories();
       showToast('Sheet dihapus.');
+    }
+
+    // EXPORT DROPDOWN, PREVIEW & PDF
+    function toggleExportMenu(e) {
+      if (e) e.stopPropagation();
+      document.getElementById('exportDropdownMenu')?.classList.toggle('hidden');
+    }
+    function closeExportMenu() {
+      document.getElementById('exportDropdownMenu')?.classList.add('hidden');
+    }
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('exportDropdownMenu');
+      const btn = document.getElementById('exportDropdownBtn');
+      if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && !btn?.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    let previewSheetIdx = 0;
+    function openPreviewModal() {
+      previewSheetIdx = state.activeSheetIndex || 0;
+      renderPreviewSheet();
+      document.getElementById('previewModal')?.classList.remove('hidden');
+    }
+    function closePreviewModal() {
+      document.getElementById('previewModal')?.classList.add('hidden');
+    }
+    function renderPreviewSheet() {
+      const tabsEl = document.getElementById('previewSheetTabs');
+      const areaEl = document.getElementById('printArea');
+      if (!areaEl) return;
+
+      if (tabsEl) {
+        tabsEl.innerHTML = state.sheets.length > 1 ? state.sheets.map((sh, i) => `
+          <button onclick="previewSheetIdx=${i}; renderPreviewSheet();" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${i === previewSheetIdx ? 'bg-orange-500 text-white' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'}">${escapeAttr(sh.meta?.sheetName || 'Sheet ' + (i + 1))}</button>
+        `).join('') : '';
+      }
+
+      const sh = state.sheets[previewSheetIdx] || state.sheets[0];
+      const m = sh.meta || {};
+      const c = excelColors;
+      const cats = sh.categories || [];
+      let grandSub = 0;
+
+      const bodyRows = cats.map((cat, ci) => {
+        const catTotal = calcCategoryTotal(cat);
+        grandSub += catTotal;
+        const itemRows = (cat.items || []).map((item, ii) => {
+          const itemSub = calcItemSubTotal(item);
+          const childRows = (item.children || []).map(ch => {
+            const chSub = ch.isSpecOnly ? 0 : calcItemSubTotal(ch);
+            return `
+              <tr style="font-size:10px;">
+                <td style="border:1px solid #000; padding:3px 4px;"></td>
+                <td style="border:1px solid #000; padding:3px 4px;"></td>
+                <td style="border:1px solid #000; padding:3px 6px;"></td>
+                <td style="border:1px solid #000; padding:3px 6px;">${escapeAttr(ch.notes || '')}</td>
+                <td style="border:1px solid #000; padding:3px 4px; text-align:center;">${ch.qty || ''}</td>
+                <td style="border:1px solid #000; padding:3px 4px;">${escapeAttr(ch.unitQty || '')}</td>
+                <td style="border:1px solid #000; padding:3px 4px; text-align:center;">${ch.isSpecOnly ? '' : (ch.freq || '')}</td>
+                <td style="border:1px solid #000; padding:3px 4px;">${ch.isSpecOnly ? '' : escapeAttr(ch.unitFreq || '')}</td>
+                <td style="border:1px solid #000; padding:3px 6px; text-align:right;">${ch.isSpecOnly ? '' : formatRp(ch.unitPrice)}</td>
+                <td style="border:1px solid #000; padding:3px 6px; text-align:right;">${ch.isSpecOnly ? '' : formatRp(chSub)}</td>
+                <td style="border:1px solid #000; padding:3px 6px;"></td>
+              </tr>
+            `;
+          }).join('');
+          return `
+            <tr style="font-size:11px;">
+              <td style="border:1px solid #000; padding:4px;"></td>
+              <td style="border:1px solid #000; padding:4px; text-align:center;">${ii + 1}</td>
+              <td style="border:1px solid #000; padding:4px 6px; font-weight:500;">${escapeAttr(item.subject || '')}</td>
+              <td style="border:1px solid #000; padding:4px 6px;">${escapeAttr(item.notes || '')}</td>
+              <td style="border:1px solid #000; padding:4px; text-align:center;">${item.qty || 0}</td>
+              <td style="border:1px solid #000; padding:4px;">${escapeAttr(item.unitQty || '')}</td>
+              <td style="border:1px solid #000; padding:4px; text-align:center;">${item.freq || 0}</td>
+              <td style="border:1px solid #000; padding:4px;">${escapeAttr(item.unitFreq || '')}</td>
+              <td style="border:1px solid #000; padding:4px 6px; text-align:right;">${formatRp(item.unitPrice)}</td>
+              <td style="border:1px solid #000; padding:4px 6px; text-align:right;">${formatRp(itemSub)}</td>
+              <td style="border:1px solid #000; padding:4px 6px;"></td>
+            </tr>
+            ${childRows}
+          `;
+        }).join('');
+
+        return `
+          <tr style="background:${c.categoryBg}; color:${c.categoryText}; font-weight:700; font-size:12px;">
+            <td style="border:1px solid #000; padding:5px; text-align:center;">${ci + 1}</td>
+            <td colspan="2" style="border:1px solid #000; padding:5px 6px;">${escapeAttr(cat.name || '')}</td>
+            <td colspan="7" style="border:1px solid #000; padding:5px;"></td>
+            <td style="border:1px solid #000; padding:5px 6px; text-align:right;">${formatRp(catTotal)}</td>
+          </tr>
+          ${itemRows}
+        `;
+      }).join('');
+
+      const usePpn = m.includePpn !== false;
+      const ppnPct = Number(m.ppnPercent) || 0;
+      const ppnVal = usePpn ? Math.round(grandSub * (ppnPct / 100)) : 0;
+      const grandTotal = grandSub + ppnVal;
+
+      areaEl.innerHTML = `
+        <div style="font-family:Calibri, Arial, sans-serif; color:#000;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; gap:16px;">
+            <div style="min-height:52px; display:flex; align-items:center;">
+              ${logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo" style="max-height:60px; max-width:180px; object-fit:contain;" />` : ''}
+            </div>
+            <div style="font-size:12px; line-height:1.5; min-width:240px;">
+              <div><strong>Venue</strong> : ${escapeAttr(m.venue || '-')}</div>
+              <div><strong>Date</strong> : ${escapeAttr(m.date || '-')}</div>
+            </div>
+          </div>
+          <table style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th colspan="11" style="background:${c.titleBg}; color:${c.titleText}; border:1px solid #000; padding:8px; font-size:16px; font-weight:700; text-align:center;">${escapeAttr(m.title || '')}</th>
+              </tr>
+              <tr style="background:${c.headerBg}; color:${c.headerText}; font-size:11px; font-weight:700; text-align:center;">
+                <th style="border:1px solid #000; padding:6px; width:36px;">No</th>
+                <th colspan="2" style="border:1px solid #000; padding:6px;">Subject</th>
+                <th style="border:1px solid #000; padding:6px;">Notes</th>
+                <th colspan="2" style="border:1px solid #000; padding:6px; width:82px;">Qty</th>
+                <th colspan="2" style="border:1px solid #000; padding:6px; width:82px;">Freq</th>
+                <th style="border:1px solid #000; padding:6px; width:105px;">Unit</th>
+                <th style="border:1px solid #000; padding:6px; width:115px;">Sub Total</th>
+                <th style="border:1px solid #000; padding:6px; width:125px;">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${bodyRows}
+              <tr style="background:${c.subTotalBg}; color:${c.subTotalText}; font-weight:700; font-size:12px;">
+                <td colspan="8" style="border:none; background:#fff;"></td>
+                <td colspan="2" style="border:1px solid #000; padding:6px; text-align:center;">SUB TOTAL</td>
+                <td style="border:1px solid #000; padding:6px; text-align:right;">${formatRp(grandSub)}</td>
+              </tr>
+              ${usePpn ? `
+                <tr style="background:${c.subTotalBg}; color:${c.subTotalText}; font-weight:700; font-size:12px;">
+                  <td colspan="8" style="border:none; background:#fff;"></td>
+                  <td colspan="2" style="border:1px solid #000; padding:6px; text-align:center;">PPN (${ppnPct}%)</td>
+                  <td style="border:1px solid #000; padding:6px; text-align:right;">${formatRp(ppnVal)}</td>
+                </tr>
+              ` : ''}
+              <tr style="background:${c.grandTotalBg}; color:${c.grandTotalText}; font-weight:700; font-size:13px;">
+                <td colspan="8" style="border:none; background:#fff;"></td>
+                <td colspan="2" style="border:1px solid #000; padding:7px; text-align:center;">TOTAL</td>
+                <td style="border:1px solid #000; padding:7px; text-align:right;">${formatRp(grandTotal)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function exportPdf() {
+      const modal = document.getElementById('previewModal');
+      const wasHidden = modal?.classList.contains('hidden');
+      if (wasHidden) openPreviewModal();
+      setTimeout(() => {
+        window.print();
+      }, 150);
     }
     function resetToDefault() {
       const prev = snapshotState();
