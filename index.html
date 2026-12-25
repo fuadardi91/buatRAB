@@ -2768,8 +2768,9 @@
                             <input type="text" value="${escapeAttr(ch.notes)}"
                               onfocus="showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')"
                               oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','notes',this.value); showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')"
+                              onkeydown="handleRabEnterKey(event, 'child-notes', '${cat.id}', '${item.id}', '${ch.id}')"
                               onchange="autoLearnSuggestion('noteSuggestions', this.value)"
-                              placeholder="Spesifikasi / deskripsi..."
+                              placeholder="Spesifikasi / deskripsi..." data-cat="${cat.id}" data-item="${item.id}" data-child="${ch.id}" data-role="child-notes"
                               class="cell-input text-xs text-zinc-700 dark:text-zinc-300" />
                           </td>
                           <td class="px-1 py-1"><input type="number" value="${escapeAttr(ch.qty)}" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','qty',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
@@ -2807,10 +2808,10 @@
                         <td class="px-2 py-2 text-center text-xs font-semibold text-zinc-400 whitespace-nowrap">
                           <span draggable="true" ondragstart="onItemDragStart(event, '${cat.id}', '${item.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan item" class="drag-handle inline-block mr-1 text-zinc-400 hover:text-orange-500">⋮⋮</span>${idx + 1}
                         </td>
-                        <td class="px-2 py-1.5 min-w-[180px]"><input type="text" value="${escapeAttr(item.subject)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" oninput="updateItemField('${cat.id}','${item.id}','subject',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" onchange="autoLearnSuggestion('subjectSuggestions',this.value)" placeholder="Nama item / paket..." class="cell-input text-xs sm:text-sm font-medium text-zinc-900 dark:text-white" /></td>
+                        <td class="px-2 py-1.5 min-w-[180px]"><input type="text" value="${escapeAttr(item.subject)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" oninput="updateItemField('${cat.id}','${item.id}','subject',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" onkeydown="handleRabEnterKey(event, 'subject', '${cat.id}', '${item.id}')" onchange="autoLearnSuggestion('subjectSuggestions',this.value)" placeholder="Nama item / paket..." data-cat="${cat.id}" data-item="${item.id}" data-role="subject" class="cell-input text-xs sm:text-sm font-medium text-zinc-900 dark:text-white" /></td>
                         <td class="px-2 py-1.5 min-w-[230px]">
                           <div class="flex items-center gap-1.5">
-                            <input type="text" value="${escapeAttr(item.notes)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" oninput="updateItemField('${cat.id}','${item.id}','notes',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" onchange="autoLearnSuggestion('noteSuggestions',this.value)" placeholder="Notes / varian..." class="cell-input text-xs text-zinc-700 dark:text-zinc-300 flex-1 min-w-0" />
+                            <input type="text" value="${escapeAttr(item.notes)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" oninput="updateItemField('${cat.id}','${item.id}','notes',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" onkeydown="handleRabEnterKey(event, 'item-notes', '${cat.id}', '${item.id}')" onchange="autoLearnSuggestion('noteSuggestions',this.value)" placeholder="Notes / varian..." data-cat="${cat.id}" data-item="${item.id}" data-role="item-notes" class="cell-input text-xs text-zinc-700 dark:text-zinc-300 flex-1 min-w-0" />
                             <button type="button" onclick="addChild('${cat.id}','${item.id}',true)" title="Tambah Deskripsi / Spec (otomatis berharga jika isi Unit Price > 0)" class="px-2 py-1 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-orange-500/20 hover:text-orange-500 text-[10px] font-semibold text-zinc-700 dark:text-zinc-200 shrink-0 transition">+Desc</button>
                           </div>
                         </td>
@@ -2887,6 +2888,49 @@
       state.categories = state.categories.filter(c => c.id !== catId);
       saveState(); pushHistory(prev); renderCategories(); renderSummary();
     }
+    // SHORTCUT ENTER: Subject -> +Subject baru | Notes/Desc -> +Desc baru
+    function handleRabEnterKey(e, role, catId, itemId, childId = '') {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      hideSuggestions();
+
+      const cat = state.categories.find(c => c.id === catId);
+      if (!cat) return;
+
+      if (role === 'subject') {
+        autoLearnSuggestion('subjectSuggestions', e.target.value);
+        const prev = snapshotState();
+        const newItem = { id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, children: [] };
+        const idx = cat.items.findIndex(i => i.id === itemId);
+        if (idx >= 0) cat.items.splice(idx + 1, 0, newItem);
+        else cat.items.push(newItem);
+        saveState(); pushHistory(prev); renderCategories();
+        setTimeout(() => {
+          const el = document.querySelector(`input[data-role="subject"][data-item="${newItem.id}"]`);
+          if (el) el.focus();
+        }, 20);
+      } else if (role === 'item-notes' || role === 'child-notes') {
+        autoLearnSuggestion('noteSuggestions', e.target.value);
+        const item = cat.items.find(i => i.id === itemId);
+        if (!item) return;
+        const prev = snapshotState();
+        if (!Array.isArray(item.children)) item.children = [];
+        const newChild = { id: uid(), isSpecOnly: true, notes: '', qty: 1, unitQty: 'unit', freq: '', unitFreq: '', unitPrice: '' };
+        if (role === 'child-notes' && childId) {
+          const cIdx = item.children.findIndex(ch => ch.id === childId);
+          if (cIdx >= 0) item.children.splice(cIdx + 1, 0, newChild);
+          else item.children.push(newChild);
+        } else {
+          item.children.push(newChild);
+        }
+        saveState(); pushHistory(prev); renderCategories();
+        setTimeout(() => {
+          const el = document.querySelector(`input[data-role="child-notes"][data-child="${newChild.id}"]`);
+          if (el) el.focus();
+        }, 20);
+      }
+    }
+
     function addItem(catId) {
       const cat = state.categories.find(c => c.id === catId); if (!cat) return;
       const prev = snapshotState();
