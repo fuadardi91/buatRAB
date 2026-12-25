@@ -348,9 +348,13 @@
 
           <!-- Meta Inputs -->
           <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="sm:col-span-2">
-              <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Judul Blok (Row 9)</label>
-              <input id="metaTitle" type="text" oninput="updateMeta('title', this.value)" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Nama File (Database & Export)</label>
+              <input id="metaFileName" type="text" oninput="updateFileName(this.value)" placeholder="Contoh: RAB_Migas_2027" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-orange-500 focus:outline-none focus:border-orange-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Nama Event (Row 6)</label>
+              <input id="metaTitle" type="text" oninput="updateMeta('title', this.value)" placeholder="Contoh: ADDITIONAL LEISURE & OUTBOUND" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
             </div>
             <div>
               <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Sheet Name</label>
@@ -466,8 +470,8 @@
       <div class="p-5 space-y-4">
         <p class="text-xs text-zinc-500 dark:text-zinc-400">Menyimpan salinan RAB saat ini sebagai file baru di Database tanpa mengubah file lama.</p>
         <div>
-          <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">Judul / Nama RAB Baru</label>
-          <input id="saveAsTitleInput" type="text" placeholder="Contoh: RAB Migas - Revisi 2" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+          <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">Nama File Baru</label>
+          <input id="saveAsTitleInput" type="text" placeholder="Contoh: RAB_Migas_Revisi_2" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">Folder Bulan / Tahun</label>
@@ -808,6 +812,7 @@
     function getDefaultData() {
       return {
         dbId: 'rab_skk_migas_default',
+        fileName: 'RAB_SKK_Migas_Yogyakarta',
         activeSheetIndex: 0,
         sheets: [
           {
@@ -861,12 +866,16 @@
       if (Array.isArray(raw.sheets) && raw.sheets.length > 0) {
         const idx = Math.max(0, Math.min(raw.sheets.length - 1, Number(raw.activeSheetIndex) || 0));
         raw.activeSheetIndex = idx;
+        if (!raw.fileName) {
+          raw.fileName = raw.sheets[0]?.meta?.sheetName || raw.sheets[0]?.meta?.title || 'RAB_Tanpa_Nama';
+        }
         Object.defineProperty(raw, 'meta', { get() { return this.sheets[this.activeSheetIndex].meta; }, set(v) { this.sheets[this.activeSheetIndex].meta = v; }, configurable: true });
         Object.defineProperty(raw, 'categories', { get() { return this.sheets[this.activeSheetIndex].categories; }, set(v) { this.sheets[this.activeSheetIndex].categories = v; }, configurable: true });
         return raw;
       }
       const migrated = {
         dbId: raw.dbId || uid(),
+        fileName: raw.fileName || raw.meta?.sheetName || raw.meta?.title || 'RAB_Tanpa_Nama',
         activeSheetIndex: 0,
         sheets: [{ id: uid(), meta: raw.meta || getDefaultData().sheets[0].meta, categories: raw.categories || [] }]
       };
@@ -880,6 +889,7 @@
     function snapshotState() {
       return JSON.stringify({
         dbId: state.dbId,
+        fileName: state.fileName,
         activeSheetIndex: state.activeSheetIndex,
         sheets: state.sheets
       });
@@ -953,9 +963,21 @@
 
     function saveState() {
       try {
-        const plain = { dbId: state.dbId, activeSheetIndex: state.activeSheetIndex, sheets: state.sheets };
+        const plain = { dbId: state.dbId, fileName: state.fileName, activeSheetIndex: state.activeSheetIndex, sheets: state.sheets };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(plain));
       } catch (e) {}
+    }
+
+    function loadDatabase() {
+      try {
+        const s = localStorage.getItem(DB_STORAGE_KEY);
+        if (s) {
+          const parsed = JSON.parse(s);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      const def = normalizeState(getDefaultData());
+      return [{ id: def.dbId, fileName: def.fileName, title: def.meta.title, venue: def.meta.venue, folderMonth: def.meta.folderMonth, updatedAt: new Date().toISOString(), data: { dbId: def.dbId, fileName: def.fileName, activeSheetIndex: 0, sheets: def.sheets } }];
     }
 
     function loadDatabase() {
@@ -1005,10 +1027,13 @@
       state.dbId = id;
       const folderMonth = state.meta.folderMonth || currentMonthStr();
       state.meta.folderMonth = folderMonth;
-      const plainData = JSON.parse(JSON.stringify({ dbId: state.dbId, activeSheetIndex: state.activeSheetIndex, sheets: state.sheets }));
+      const fileName = (state.fileName || '').trim() || state.meta.sheetName || 'RAB_Tanpa_Nama';
+      state.fileName = fileName;
+      const plainData = JSON.parse(JSON.stringify({ dbId: state.dbId, fileName: state.fileName, activeSheetIndex: state.activeSheetIndex, sheets: state.sheets }));
       const entry = {
         id,
-        title: state.meta.title || state.meta.sheetName || 'RAB Tanpa Judul',
+        fileName,
+        title: state.meta.title || '-',
         venue: state.meta.venue || '-',
         folderMonth,
         sheetCount: state.sheets.length,
@@ -1021,7 +1046,7 @@
       saveState();
       saveDatabase();
       if (currentPage === 'dashboard') renderDashboard();
-      showToast('RAB tersimpan ke Database!');
+      showToast(`"${fileName}" tersimpan ke Database!`);
     }
 
     function openRabFromDatabase(id) {
@@ -1029,12 +1054,13 @@
       if (!entry) return;
       state = normalizeState(JSON.parse(JSON.stringify(entry.data)));
       state.dbId = entry.id;
+      if (entry.fileName) state.fileName = entry.fileName;
       saveState();
       renderSheetTabs();
       renderMeta();
       renderCategories();
       switchPage('editor');
-      showToast(`Membuka "${entry.title}"`);
+      showToast(`Membuka "${entry.fileName || entry.title}"`);
     }
 
     function duplicateRabInDatabase(id) {
@@ -1043,15 +1069,16 @@
       const newId = uid();
       const clonedData = normalizeState(JSON.parse(JSON.stringify(entry.data)));
       clonedData.dbId = newId;
-      clonedData.sheets[0].meta.title = (clonedData.sheets[0].meta.title || 'RAB') + ' (Copy)';
+      clonedData.fileName = (entry.fileName || clonedData.fileName || 'RAB') + ' (Copy)';
       rabDatabase.unshift({
         id: newId,
-        title: clonedData.sheets[0].meta.title,
+        fileName: clonedData.fileName,
+        title: clonedData.sheets[0].meta.title || '-',
         venue: clonedData.sheets[0].meta.venue || '-',
         folderMonth: entry.folderMonth || currentMonthStr(),
         sheetCount: clonedData.sheets.length,
         updatedAt: new Date().toISOString(),
-        data: { dbId: newId, activeSheetIndex: 0, sheets: clonedData.sheets }
+        data: { dbId: newId, fileName: clonedData.fileName, activeSheetIndex: 0, sheets: clonedData.sheets }
       });
       saveDatabase();
       renderDashboard();
@@ -1076,7 +1103,8 @@
       const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
       const filtered = rabDatabase.filter(r => {
         if (!sidebarSearchQuery) return true;
-        return (r.title || '').toLowerCase().includes(sidebarSearchQuery) ||
+        return (r.fileName || '').toLowerCase().includes(sidebarSearchQuery) ||
+               (r.title || '').toLowerCase().includes(sidebarSearchQuery) ||
                (r.venue || '').toLowerCase().includes(sidebarSearchQuery) ||
                formatFolderLabel(r.folderMonth).toLowerCase().includes(sidebarSearchQuery);
       });
@@ -1140,8 +1168,8 @@
                       ${list.map(r => `
                         <div class="px-4 py-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200/70 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 hover:border-orange-500/40 transition">
                           <div class="min-w-0">
-                            <p class="text-sm font-semibold text-zinc-900 dark:text-white truncate">${escapeAttr(r.title)}</p>
-                            <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate">${escapeAttr(r.venue || '-')} • ${(r.sheetCount || 1)} Sheet • Diperbarui ${new Date(r.updatedAt).toLocaleDateString('id-ID')}</p>
+                            <p class="text-sm font-bold text-zinc-900 dark:text-white truncate">${escapeAttr(r.fileName || r.title)}</p>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate"><span class="text-orange-500/90 font-medium">${escapeAttr(r.title || '-')}</span> • ${escapeAttr(r.venue || '-')} • ${(r.sheetCount || 1)} Sheet • Diperbarui ${new Date(r.updatedAt).toLocaleDateString('id-ID')}</p>
                           </div>
                           <div class="flex items-center gap-2">
                             <button onclick="openRabFromDatabase('${r.id}')" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold transition">Buka</button>
@@ -1231,6 +1259,7 @@
     function renderMeta() {
       const m = state.meta || {};
       const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal('metaFileName', state.fileName || '');
       setVal('metaTitle', m.title || '');
       setVal('metaSheetName', m.sheetName || '');
       setVal('metaFolder', m.folderMonth || currentMonthStr());
@@ -1241,6 +1270,12 @@
       if (chk) chk.checked = m.includePpn !== false;
       renderLogoPreview();
       renderSummary();
+    }
+    function updateFileName(val) {
+      const prev = snapshotState();
+      state.fileName = val;
+      saveState();
+      pushHistory(prev);
     }
     function updateMeta(field, val) {
       const prev = snapshotState();
@@ -1348,10 +1383,26 @@
     function openSaveAsModal() {
       const titleInput = document.getElementById('saveAsTitleInput');
       const folderInput = document.getElementById('saveAsFolderInput');
-      if (titleInput) titleInput.value = (state.meta.title || state.meta.sheetName || 'RAB Baru') + ' - Copy';
+      if (titleInput) titleInput.value = (state.fileName || state.meta.sheetName || 'RAB_Baru') + ' - Copy';
       if (folderInput) folderInput.value = state.meta.folderMonth || currentMonthStr();
       document.getElementById('saveAsModal')?.classList.remove('hidden');
       setTimeout(() => { titleInput?.focus(); titleInput?.select(); }, 50);
+    }
+    function closeSaveAsModal() {
+      document.getElementById('saveAsModal')?.classList.add('hidden');
+    }
+    async function confirmSaveAs() {
+      const newFileName = (document.getElementById('saveAsTitleInput')?.value || '').trim();
+      const newFolder = document.getElementById('saveAsFolderInput')?.value || currentMonthStr();
+      if (!newFileName) return showToast('Masukkan nama file baru terlebih dahulu.');
+      const newId = uid();
+      state.dbId = newId;
+      state.fileName = newFileName;
+      state.meta.folderMonth = newFolder;
+      closeSaveAsModal();
+      renderMeta();
+      await saveCurrentToDatabase();
+      showToast(`Tersimpan sebagai file baru: "${newFileName}"`);
     }
     function closeSaveAsModal() {
       document.getElementById('saveAsModal')?.classList.add('hidden');
@@ -1547,10 +1598,11 @@
       const prev = snapshotState();
       state = normalizeState({
         dbId: uid(),
+        fileName: 'RAB_Baru',
         activeSheetIndex: 0,
         sheets: [{
           id: uid(),
-          meta: { sheetName: 'RAB BARU', title: 'JUDUL RAB BARU', venue: '', date: '', folderMonth: currentMonthStr(), includePpn: true, ppnPercent: 11 },
+          meta: { sheetName: 'RAB BARU', title: 'NAMA EVENT BARU', venue: '', date: '', folderMonth: currentMonthStr(), includePpn: true, ppnPercent: 11 },
           categories: [{ id: uid(), name: 'KATEGORI 1', items: [{ id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, children: [] }] }]
         }]
       });
@@ -2202,9 +2254,10 @@
         const buf = await wb.xlsx.writeBuffer();
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-        a.download = `${(state.sheets[0]?.meta?.sheetName || 'RAB').replace(/\s+/g, '_')}.xlsx`;
+        const exportBase = (state.fileName || state.sheets[0]?.meta?.sheetName || 'RAB').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
+        a.download = `${exportBase}.xlsx`;
         a.click();
-        showToast(`Berhasil export ${state.sheets.length} sheet XLSX!`);
+        showToast(`Berhasil export ${exportBase}.xlsx (${state.sheets.length} sheet)!`);
       } catch (err) {
         console.error(err);
         showToast('Gagal export XLSX: ' + err.message);
@@ -2272,9 +2325,10 @@
             await saveCurrentToDatabase();
           }
           // Buat ID baru agar hasil import menjadi file RAB baru (tidak menimpa yang lama)
-          state = normalizeState({ dbId: uid(), activeSheetIndex: 0, sheets: importedSheets });
+          const importedFileName = file.name.replace(/\.xlsx$/i, '');
+          state = normalizeState({ dbId: uid(), fileName: importedFileName, activeSheetIndex: 0, sheets: importedSheets });
           saveState(); renderSheetTabs(); renderMeta(); renderCategories(); switchPage('editor');
-          showToast(`RAB sebelumnya tersimpan. Berhasil import ${importedSheets.length} sheet sebagai file baru!`);
+          showToast(`RAB sebelumnya tersimpan. Berhasil import "${importedFileName}" sebagai file baru!`);
         } else showToast('Format berbeda. Coba tombol Import AI.');
       } catch (err) { showToast('Gagal import: ' + err.message); }
       finally { e.target.value = ''; }
@@ -2327,8 +2381,9 @@
           }))
         }));
         // Buat ID baru agar hasil Import AI menjadi file RAB baru
-        state = normalizeState({ dbId: uid(), activeSheetIndex: 0, sheets: [{ id: uid(), meta: newMeta, categories: newCategories }] });
-        saveState(); renderSheetTabs(); renderMeta(); renderCategories(); switchPage('editor'); showToast('RAB sebelumnya tersimpan. Import AI berhasil sebagai file baru!');
+        const importedFileName = file.name.replace(/\.xlsx$/i, '');
+        state = normalizeState({ dbId: uid(), fileName: importedFileName, activeSheetIndex: 0, sheets: [{ id: uid(), meta: newMeta, categories: newCategories }] });
+        saveState(); renderSheetTabs(); renderMeta(); renderCategories(); switchPage('editor'); showToast(`RAB sebelumnya tersimpan. Import AI "${importedFileName}" berhasil sebagai file baru!`);
       } catch (err) { showToast('Import AI gagal: ' + err.message); }
       finally { e.target.value = ''; }
     }
