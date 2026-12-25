@@ -311,8 +311,6 @@
         <button id="gateLoginBtn" type="button" onclick="loginWithGoogle()" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-lg shadow-blue-600/20 transition flex items-center justify-center gap-2">
           <span id="gateLoginLabel">Masuk dengan Google</span>
         </button>
-
-
       </div>
     </div>
 
@@ -555,7 +553,7 @@
       <div id="adjCategoriesContainer" class="space-y-5"></div>
     </main>
 
-    <!-- PAGE: PENGATURAN (FULL WORKSPACE PAGE, NO BLUR) -->
+    <!-- PAGE: PENGATURAN -->
     <main id="page-settings" class="hidden flex-1 w-full px-4 sm:px-8 py-6 space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -726,7 +724,6 @@
     </div>
   </div>
 
-
   <!-- BLOCKED USER OVERLAY -->
   <div id="blockedUserOverlay" class="hidden fixed inset-0 z-[100] bg-zinc-100 dark:bg-[#09090b] flex items-center justify-center p-6">
     <div class="max-w-md w-full bg-white dark:bg-[#111113] border border-red-500/30 rounded-2xl p-7 text-center shadow-2xl space-y-4">
@@ -760,11 +757,11 @@
         <button onclick="doShareExport('pdf')" class="w-full py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
           <span>📄</span> Export PDF (.pdf)
         </button>
-        <button onclick="doShareExport('wa_excel')" class="w-full py-2.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1fb858] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
+        <button id="shareWaExcelBtn" onclick="doShareExport('wa_excel')" class="w-full py-2.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1fb858] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0012.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.16 1.6 5.97L0 24l6.28-1.64a11.9 11.9 0 005.76 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.47-8.41zM12.04 21.8h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.73.98 1-3.64-.23-.37a9.86 9.86 0 01-1.51-5.24c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 012.89 6.99c0 5.45-4.44 9.85-9.9 9.85zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>
           Share Excel by WA
         </button>
-        <p class="text-[11px] text-zinc-400 text-center pt-1">Pada HP/browser yang mendukung Web Share API, file .xlsx langsung terlampir ke WA. Di desktop, file .xlsx otomatis diunduh & WhatsApp dibuka.</p>
+        <p id="shareWaHint" class="text-[11px] text-zinc-400 text-center pt-1">Menyiapkan file Excel... Jika browser menolak share langsung, file akan diunduh & WhatsApp dibuka.</p>
       </div>
     </div>
   </div>
@@ -1909,20 +1906,10 @@
           const rawName = (m.sheetName || `RAP_${shIdx + 1}`).replace(/[:\\\/\?\*\[\]]/g, '').slice(0, 31);
           const ws = wb.addWorksheet(rawName || `Sheet_${shIdx + 1}`);
           ws.columns = [
-            { key: 'A', width: 5 },   // No
-            { key: 'B', width: 5 },   // No Item
-            { key: 'C', width: 32 },  // Subject
-            { key: 'D', width: 36 },  // Notes
-            { key: 'E', width: 5.5 }, // Qty
-            { key: 'F', width: 7.5 }, // Satuan
-            { key: 'G', width: 5.5 }, // Freq
-            { key: 'H', width: 7.5 }, // Satuan
-            { key: 'I', width: 15 },  // Unit Lama
-            { key: 'J', width: 15 },  // Unit Baru
-            { key: 'K', width: 17 },  // Sub Total Lama
-            { key: 'L', width: 17 },  // Sub Total Baru
-            { key: 'M', width: 19 },  // Total Lama
-            { key: 'N', width: 19 }   // Total Baru
+            { key: 'A', width: 5 },   { key: 'B', width: 5 },   { key: 'C', width: 32 },  { key: 'D', width: 36 },
+            { key: 'E', width: 5.5 }, { key: 'F', width: 7.5 }, { key: 'G', width: 5.5 }, { key: 'H', width: 7.5 },
+            { key: 'I', width: 15 },  { key: 'J', width: 15 },  { key: 'K', width: 17 },  { key: 'L', width: 17 },
+            { key: 'M', width: 19 },  { key: 'N', width: 19 }
           ];
           if (sharedLogoId !== null) {
             ws.addImage(sharedLogoId, { tl: { col: 0.1, row: 0.2 }, ext: { width: 185, height: 68 } });
@@ -2147,12 +2134,11 @@
       state.dbId = entry.id;
       if (entry.fileName) state.fileName = entry.fileName;
 
-        saveState();
-  renderSheetTabs(); renderMeta(); renderCategories();
-  switchPage('editor');
-  showToast(`Membuka "${entry.fileName || entry.title}"`);
-}
-
+      saveState();
+      renderSheetTabs(); renderMeta(); renderCategories();
+      switchPage('editor');
+      showToast(`Membuka "${entry.fileName || entry.title}"`);
+    }
 
     function duplicateRabInDatabase(id) {
       const entry = rabDatabase.find(r => r.id === id);
@@ -2574,7 +2560,6 @@
 
       areaEl.innerHTML = `
         <div style="font-family:Calibri, Arial, sans-serif; color:#000; background:#fff; width:100%;">
-          <!-- Header Document (Di luar table agar tidak tertukar dengan thead saat Preview/PDF) -->
           <div style="margin-bottom:10px;">
             <div style="min-height:58px; display:flex; align-items:center; margin-bottom:10px;">
               ${logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo" style="max-height:58px; max-width:185px; object-fit:contain; display:block;" />` : ''}
@@ -2595,17 +2580,9 @@
           </div>
           <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
             <colgroup>
-              <col style="width:3.5%;" />
-              <col style="width:3.5%;" />
-              <col style="width:20%;" />
-              <col style="width:25%;" />
-              <col style="width:4%;" />
-              <col style="width:5.5%;" />
-              <col style="width:4%;" />
-              <col style="width:5.5%;" />
-              <col style="width:9.5%;" />
-              <col style="width:9.5%;" />
-              <col style="width:10%;" />
+              <col style="width:3.5%;" /> <col style="width:3.5%;" /> <col style="width:20%;" /> <col style="width:25%;" />
+              <col style="width:4%;" /> <col style="width:5.5%;" /> <col style="width:4%;" /> <col style="width:5.5%;" />
+              <col style="width:9.5%;" /> <col style="width:9.5%;" /> <col style="width:10%;" />
             </colgroup>
             <thead>
               <tr style="background:${c.headerBg}; color:${c.headerText}; font-size:11px; font-weight:700; text-align:center;">
@@ -2713,7 +2690,6 @@
             ondragleave="onCatDragLeave(event)"
             ondrop="onCatDrop(event, '${cat.id}')">
 
-            <!-- HEADER KATEGORI (MENGIKUTI MASTER WARNA EXCEL) -->
             <div class="px-4 py-3 border-b border-zinc-200/80 dark:border-zinc-800/80 flex flex-wrap items-center justify-between gap-2"
               style="background:${catBg}; color:${catText};">
               <div class="flex items-center gap-2.5 flex-1 min-w-[200px]">
@@ -2832,7 +2808,6 @@
               </table>
             </div>
 
-            <!-- TOMBOL + SUBJECT DI PALING BAWAH BOX KATEGORI -->
             <div class="px-4 py-2.5 bg-zinc-50/80 dark:bg-[#18181b]/70 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-start">
               <button type="button" onclick="addItem('${cat.id}')" class="px-3 py-1.5 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-orange-500 hover:text-white text-xs font-semibold text-zinc-700 dark:text-zinc-200 transition">
                 + Subject
@@ -2843,7 +2818,6 @@
       }).join('');
     }
 
-    // Otomatis aktifkan harga jika Unit Price != 0, kembali ke spec jika 0 / kosong
     function updateChildPriceSmart(inputEl, catId, itemId, childId) {
       const cat = state.categories.find(c => c.id === catId);
       const item = cat?.items.find(i => i.id === itemId);
@@ -2888,7 +2862,6 @@
       state.categories = state.categories.filter(c => c.id !== catId);
       saveState(); pushHistory(prev); renderCategories(); renderSummary();
     }
-    // SHORTCUT ENTER: Subject -> +Subject baru | Notes/Desc -> +Desc baru
     function handleRabEnterKey(e, role, catId, itemId, childId = '') {
       if (e.key !== 'Enter') return;
       e.preventDefault();
@@ -2962,14 +2935,6 @@
       item.children.push({ id: uid(), isSpecOnly, notes: '', qty: 1, unitQty: 'unit', freq: isSpecOnly ? '' : 1, unitFreq: isSpecOnly ? '' : 'hari', unitPrice: isSpecOnly ? '' : 0 });
       saveState(); pushHistory(prev); renderCategories();
     }
-    function toggleChildSpec(catId, itemId, childId) {
-      const ch = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId)?.children.find(x => x.id === childId); if (!ch) return;
-      const prev = snapshotState();
-      ch.isSpecOnly = !ch.isSpecOnly;
-      if (ch.isSpecOnly) { ch.freq = ''; ch.unitFreq = ''; ch.unitPrice = ''; }
-      else { ch.freq = ch.freq || 1; ch.unitFreq = ch.unitFreq || 'hari'; ch.unitPrice = ch.unitPrice || 0; }
-      saveState(); pushHistory(prev); renderCategories(); renderSummary();
-    }
     function deleteChild(catId, itemId, childId) {
       const item = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId); if (!item) return;
       const prev = snapshotState();
@@ -2985,11 +2950,6 @@
       if (field === 'unitPrice') {
         const num = Number(val) || 0;
         ch.isSpecOnly = !(num > 0);
-        const badgeEl = document.getElementById(`chBadge_${ch.id}`);
-        if (badgeEl) {
-          badgeEl.textContent = ch.isSpecOnly ? 'Spec' : 'Harga';
-          badgeEl.className = `px-2 py-0.5 rounded text-[10px] font-semibold border transition ${!ch.isSpecOnly ? 'bg-orange-500/15 border-orange-500/30 text-orange-500' : 'bg-zinc-200 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300'}`;
-        }
       }
       saveState(); pushHistory(prev);
       if (['qty','freq','unitPrice'].includes(field)) {
@@ -3154,337 +3114,256 @@
           return sl.includes(q) && !tplSubjectSet.has(sl);
         });
         const subjHtml = subjectMatches.map(s => {
-          const safe = escapeAttr(String(s));
-          return `<button type="button" data-val="${safe}" onmousedown="updateItemField('${catId}','${itemId}','subject',this.dataset.val); renderCategories(); hideSuggestions();" class="w-full text-left px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${safe}</button>`;
+          const safe = escapeAttr(String(s || ''));
+          return `<button type="button" onmousedown="updateItemField('${catId}','${itemId}','subject','${safe}'); renderCategories(); hideSuggestions();" class="w-full text-left px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${safe}</button>`;
         }).join('');
 
-        const combined = tplHtml + subjHtml;
-        if (!combined) return hideSuggestions();
-        dd.innerHTML = combined;
+        const html = tplHtml + subjHtml;
+        if (!html) return hideSuggestions();
+        dd.innerHTML = html;
         positionDropdown(inputEl);
         return;
       }
 
-      if (!tpls.length) {
-        if (fieldType === 'notes') return showNoteSuggestions(inputEl, 'item', catId, itemId);
-        return hideSuggestions();
-      }
-      dd.innerHTML = tpls.map(t => `<button type="button" onmousedown="applyTemplateToItem('${catId}','${itemId}','${t.id}')" class="w-full text-left px-3 py-2 hover:bg-orange-500/15 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">
+      const noteMatches = (masterData.noteSuggestions || []).filter(n => n.toLowerCase().includes(q));
+      const tplHtml = tpls.map(t => `<button type="button" onmousedown="applyTemplateToItem('${catId}','${itemId}','${t.id}')" class="w-full text-left px-3 py-2 hover:bg-orange-500/15 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">
         <div class="flex justify-between gap-2 text-xs font-semibold text-zinc-900 dark:text-white"><span>${escapeAttr(t.subject)} — ${escapeAttr(t.notes)}</span><span class="text-orange-500">${formatRp(t.unitPrice)}</span></div>
         <div class="text-[10px] text-zinc-500">${(t.specs || []).length} spesifikasi otomatis</div>
       </button>`).join('');
-      positionDropdown(inputEl);
+      const noteHtml = noteMatches.map(n => `<button type="button" onmousedown="updateItemField('${catId}','${itemId}','notes','${escapeAttr(n)}'); renderCategories(); hideSuggestions();" class="w-full text-left px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${escapeAttr(n)}</button>`).join('');
+      const html = tplHtml + noteHtml;
+      if (!html) return hideSuggestions();
+      dd.innerHTML = html; positionDropdown(inputEl);
     }
     function showNoteSuggestions(inputEl, targetType, catId, itemId, childId = '') {
-      const q = (inputEl.value || '').toLowerCase();
-      const matches = (masterData.noteSuggestions || []).filter(n => !q || String(n).toLowerCase().includes(q));
+      const q = (inputEl.value || '').trim().toLowerCase();
+      const matches = (masterData.noteSuggestions || []).filter(n => !q || n.toLowerCase().includes(q));
       const dd = document.getElementById('suggestionDropdown');
-      if (!dd || !matches.length) return hideSuggestions();
+      if (!matches.length) return hideSuggestions();
       dd.innerHTML = matches.map(n => {
-        const safe = escapeAttr(String(n));
+        const safe = escapeAttr(n);
         const onSelect = targetType === 'child'
-          ? `updateChildField('${catId}','${itemId}','${childId}','notes',this.dataset.val); renderCategories(); hideSuggestions();`
-          : `updateItemField('${catId}','${itemId}','notes',this.dataset.val); renderCategories(); hideSuggestions();`;
-        return `<button type="button" data-val="${safe}" onmousedown="${onSelect}" class="w-full text-left px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${safe}</button>`;
+          ? `updateChildField('${catId}','${itemId}','${childId}','notes','${safe}'); renderCategories(); hideSuggestions();`
+          : `updateItemField('${catId}','${itemId}','notes','${safe}'); renderCategories(); hideSuggestions();`;
+        return `<button type="button" onmousedown="${onSelect}" class="w-full text-left px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${safe}</button>`;
       }).join('');
       positionDropdown(inputEl);
     }
     function applyTemplateToItem(catId, itemId, tplId) {
-      const item = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId);
-      const tpl = masterData.templates.find(t => t.id === tplId);
+      const cat = state.categories.find(c => c.id === catId);
+      const item = cat?.items.find(i => i.id === itemId);
+      const tpl = (masterData.templates || []).find(t => t.id === tplId);
       if (!item || !tpl) return;
-      item.subject = tpl.subject; item.notes = tpl.notes; item.qty = tpl.qty ?? 1; item.unitQty = tpl.unitQty || 'paket';
-      item.freq = tpl.freq ?? 1; item.unitFreq = tpl.unitFreq || 'hari'; item.unitPrice = tpl.unitPrice ?? 0;
-      item.children = (tpl.specs || []).map(sp => ({ id: uid(), isSpecOnly: true, notes: sp.notes, qty: sp.qty, unitQty: sp.unitQty, freq: '', unitFreq: '', unitPrice: '' }));
-      saveState(); renderCategories(); hideSuggestions(); showToast(`Template "${tpl.subject}" diterapkan!`);
+      const prev = snapshotState();
+      item.subject = tpl.subject; item.notes = tpl.notes; item.qty = tpl.qty; item.unitQty = tpl.unitQty;
+      item.freq = tpl.freq; item.unitFreq = tpl.unitFreq; item.unitPrice = tpl.unitPrice;
+      item.children = (tpl.specs || []).map(s => ({ id: uid(), isSpecOnly: true, notes: s.notes, qty: s.qty, unitQty: s.unitQty, freq: '', unitFreq: '', unitPrice: '' }));
+      saveState(); pushHistory(prev); hideSuggestions(); renderCategories(); renderSummary(); showToast(`Template "${tpl.subject} ${tpl.notes}" diterapkan!`);
     }
 
     // SETTINGS TABS & MANAGERS
     function switchSettingsTab(tab) {
-      if ((tab === 'crew' || tab === 'cloud') && typeof window.isCurrentUserAdmin === 'function' && !window.isCurrentUserAdmin()) {
-        tab = 'categories';
-      }
-      ['categories','templates','subjects','notes','units','colors','ai','crew'].forEach(k => {
-        const cap = k.charAt(0).toUpperCase() + k.slice(1);
-        document.getElementById('settingsTab' + cap)?.classList.toggle('hidden', k !== tab);
-        const btn = document.getElementById('tabBtn' + cap);
-        if (btn) btn.className = `px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 transition shrink-0 ${k === tab ? 'border-orange-500 text-orange-500' : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'}`;
+      const tabs = ['categories','templates','subjects','notes','units','colors','ai','cloud','crew'];
+      tabs.forEach(t => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById(`settingsTab${cap}`)?.classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tabBtn${cap}`);
+        if (btn) btn.className = t === tab
+          ? 'px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-orange-500 text-orange-500 transition shrink-0'
+          : 'px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0';
       });
+      if (tab === 'crew' && typeof refreshCrewList === 'function') refreshCrewList();
     }
-    function renderExcelColorsManager() {
-      const el = document.getElementById('excelColorsForm'); if (!el) return;
-      const items = [
-        { label: 'Judul Blok (Row 6)', bgKey: 'titleBg', textKey: 'titleText' },
-        { label: 'Header Kolom', bgKey: 'headerBg', textKey: 'headerText' },
-        { label: 'Baris Kategori', bgKey: 'categoryBg', textKey: 'categoryText' },
-        { label: 'Sub Total & PPN', bgKey: 'subTotalBg', textKey: 'subTotalText' },
-        { label: 'Grand Total', bgKey: 'grandTotalBg', textKey: 'grandTotalText' }
-      ];
-      el.innerHTML = items.map(it => `
-        <div class="bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-3 space-y-2.5">
-          <div class="rounded-lg px-3 py-1.5 text-xs font-bold text-center border border-zinc-300/50" style="background:${excelColors[it.bgKey]}; color:${excelColors[it.textKey]};">${it.label}</div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <label class="flex items-center justify-between bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 rounded-xl px-2 py-1"><span class="text-zinc-500">Bg</span><input type="color" value="${excelColors[it.bgKey]}" oninput="excelColors['${it.bgKey}']=this.value.toUpperCase(); saveExcelColors(); renderExcelColorsManager();" class="w-6 h-6 bg-transparent border-0 cursor-pointer" /></label>
-            <label class="flex items-center justify-between bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 rounded-xl px-2 py-1"><span class="text-zinc-500">Teks</span><input type="color" value="${excelColors[it.textKey]}" oninput="excelColors['${it.textKey}']=this.value.toUpperCase(); saveExcelColors(); renderExcelColorsManager();" class="w-6 h-6 bg-transparent border-0 cursor-pointer" /></label>
-          </div>
-        </div>
-      `).join('');
-    }
-    function resetExcelColors() { excelColors = getDefaultExcelColors(); saveExcelColors(); renderExcelColorsManager(); showToast('Warna Excel direset.'); }
     function renderCategorySuggestionsManager() {
-      document.getElementById('catSuggestionsList').innerHTML = masterData.categorySuggestions.map((n, i) => `<div class="flex items-center gap-2 bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2"><input type="text" value="${escapeAttr(n)}" onchange="masterData.categorySuggestions[${i}]=this.value.toUpperCase(); saveMasterData();" class="flex-1 bg-transparent text-xs text-zinc-900 dark:text-white focus:outline-none" /><button onclick="masterData.categorySuggestions.splice(${i},1); saveMasterData(); renderCategorySuggestionsManager();" class="text-xs text-red-500">Hapus</button></div>`).join('');
+      const el = document.getElementById('catSuggestionsList'); if (!el) return;
+      el.innerHTML = (masterData.categorySuggestions || []).map((c, i) => `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-800 dark:text-zinc-200"><span class="truncate">${escapeAttr(c)}</span><button onclick="masterData.categorySuggestions.splice(${i},1); saveMasterData(); renderCategorySuggestionsManager();" class="text-zinc-400 hover:text-red-500">✕</button></div>`).join('');
     }
     function addCategorySuggestion() {
-      const inp = document.getElementById('newCatSuggestionInput'); const v = inp.value.trim().toUpperCase(); if (!v) return;
-      masterData.categorySuggestions.push(v); inp.value = ''; saveMasterData(); renderCategorySuggestionsManager();
+      const inp = document.getElementById('newCatSuggestionInput'); const v = (inp?.value || '').trim(); if (!v) return;
+      masterData.categorySuggestions.push(v); saveMasterData(); inp.value = ''; renderCategorySuggestionsManager();
     }
-    function renderSimpleSuggestionsManager(key, cid) {
-      const el = document.getElementById(cid); if (!el) return;
-      el.innerHTML = (masterData[key] || []).map((v, i) => `<div class="flex items-center gap-2 bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2"><input type="text" value="${escapeAttr(v)}" onchange="masterData['${key}'][${i}]=this.value; saveMasterData();" class="flex-1 bg-transparent text-xs text-zinc-900 dark:text-white focus:outline-none" /><button onclick="masterData['${key}'].splice(${i},1); saveMasterData(); renderSimpleSuggestionsManager('${key}','${cid}');" class="text-xs text-red-500">Hapus</button></div>`).join('');
+    function renderSimpleSuggestionsManager(key, targetId) {
+      const el = document.getElementById(targetId); if (!el) return;
+      el.innerHTML = (masterData[key] || []).map((v, i) => `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-800 dark:text-zinc-200"><span class="truncate">${escapeAttr(v)}</span><button onclick="masterData['${key}'].splice(${i},1); saveMasterData(); renderSimpleSuggestionsManager('${key}','${targetId}');" class="text-zinc-400 hover:text-red-500">✕</button></div>`).join('');
     }
-    function addSimpleSuggestion(key, iid) {
-      const inp = document.getElementById(iid); const v = inp.value.trim(); if (!v) return;
+    function addSimpleSuggestion(key, inputId) {
+      const inp = document.getElementById(inputId); const v = (inp?.value || '').trim(); if (!v) return;
       if (!Array.isArray(masterData[key])) masterData[key] = [];
-      masterData[key].push(v); inp.value = ''; saveMasterData();
-      const map = { subjectSuggestions: 'subjectSuggestionsList', noteSuggestions: 'noteSuggestionsList', unitSuggestions: 'unitSuggestionsList' };
-      renderSimpleSuggestionsManager(key, map[key] || '');
+      masterData[key].push(v); saveMasterData(); inp.value = '';
+      renderSimpleSuggestionsManager('subjectSuggestions', 'subjectSuggestionsList');
+      renderSimpleSuggestionsManager('noteSuggestions', 'noteSuggestionsList');
+      renderSimpleSuggestionsManager('unitSuggestions', 'unitSuggestionsList');
     }
-
-    function resetMasterData() {
-      masterData = getDefaultMasterData();
-      saveMasterData();
-      initSettingsPage('categories');
-      showToast('Master data direset ke default.');
-    }
-
-    let expandedTemplateIds = new Set();
-
-    function toggleTemplateAccordion(tplId) {
-      if (expandedTemplateIds.has(tplId)) expandedTemplateIds.delete(tplId);
-      else expandedTemplateIds.add(tplId);
-      renderTemplatesManager();
-    }
-
     function renderTemplatesManager() {
-      const el = document.getElementById('templatesList');
-      if (!el) return;
-      const tpls = masterData.templates || [];
-      if (!tpls.length) {
-        el.innerHTML = `<div class="text-xs text-zinc-500 text-center py-4">Belum ada template. Klik "+ Template Baru" untuk menambahkan.</div>`;
-        return;
-      }
-      el.innerHTML = tpls.map((t, ti) => {
-        const tplId = t.id || String(ti);
-        t.id = tplId;
-        const isOpen = expandedTemplateIds.has(tplId);
-        const specCount = (t.specs || []).length;
-        return `
-        <div class="bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden transition">
-          <div onclick="toggleTemplateAccordion('${tplId}')" class="px-4 py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60 select-none transition">
-            <div class="flex items-center gap-3 min-w-0">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-zinc-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-orange-500' : ''}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-sm font-bold text-zinc-900 dark:text-white truncate">${escapeAttr(t.subject || 'Tanpa Subject')}</span>
-                  ${t.notes ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">${escapeAttr(t.notes)}</span>` : ''}
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-orange-500/15 text-orange-500">${specCount} Spec</span>
-                </div>
-                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Harga Paket: <span class="font-semibold text-zinc-700 dark:text-zinc-200">${formatRp(t.unitPrice)}</span> • ${t.qty || 1} ${escapeAttr(t.unitQty || 'paket')} × ${t.freq || 1} ${escapeAttr(t.unitFreq || 'hari')}</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation();">
-              <button onclick="toggleTemplateAccordion('${tplId}')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:border-orange-500 transition">${isOpen ? 'Tutup' : 'Edit'}</button>
-              <button onclick="expandedTemplateIds.delete('${tplId}'); masterData.templates.splice(${ti},1); saveMasterData(); renderTemplatesManager();" class="px-2.5 py-1 rounded-lg text-xs text-red-500 hover:bg-red-500/10 transition">Hapus</button>
-            </div>
-          </div>
-
-          <div class="${isOpen ? '' : 'hidden'} px-4 pb-4 pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-4 bg-white/60 dark:bg-[#111113]/60">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
-                <label class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Subject</label>
-                <input type="text" value="${escapeAttr(t.subject)}" placeholder="Subject" onchange="masterData.templates[${ti}].subject=this.value; saveMasterData();" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Varian / Notes</label>
-                <input type="text" value="${escapeAttr(t.notes)}" placeholder="Contoh: 3000 Watt" onchange="masterData.templates[${ti}].notes=this.value; saveMasterData();" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Harga Paket</label>
-                <input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(t.unitPrice))}" placeholder="Harga Paket" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); masterData.templates[${ti}].unitPrice=num; saveMasterData();" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-xs text-right tabular-nums font-semibold text-orange-500 focus:outline-none focus:border-orange-500" />
-              </div>
-            </div>
-
-            <div class="space-y-2 pl-3 border-l-2 border-orange-500/40">
-              <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">Daftar Spesifikasi Otomatis</p>
-              ${(t.specs || []).map((sp, si) => `
-                <div class="flex items-center gap-2 text-xs">
-                  <input type="text" value="${escapeAttr(sp.notes)}" placeholder="Nama Spec" onchange="masterData.templates[${ti}].specs[${si}].notes=this.value; saveMasterData();" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
-                  <input type="number" value="${escapeAttr(sp.qty)}" placeholder="Qty" onchange="masterData.templates[${ti}].specs[${si}].qty=Number(this.value)||0; saveMasterData();" class="w-16 px-2 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-center text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
-                  <input type="text" value="${escapeAttr(sp.unitQty)}" placeholder="Satuan" onchange="masterData.templates[${ti}].specs[${si}].unitQty=this.value; saveMasterData();" class="w-24 px-2 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
-                  <button onclick="masterData.templates[${ti}].specs.splice(${si},1); saveMasterData(); renderTemplatesManager();" class="text-zinc-400 hover:text-red-500 px-1.5 py-1">✕</button>
-                </div>
-              `).join('')}
-              <button onclick="masterData.templates[${ti}].specs.push({notes:'',qty:1,unitQty:'unit'}); saveMasterData(); renderTemplatesManager();" class="text-xs font-semibold text-orange-500 hover:underline pt-1">+ Tambah Spec</button>
-            </div>
-          </div>
+      const el = document.getElementById('templatesList'); if (!el) return;
+      el.innerHTML = (masterData.templates || []).map((tpl, ti) => `<div class="bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
+          <input type="text" value="${escapeAttr(tpl.subject)}" oninput="masterData.templates[${ti}].subject=this.value; saveMasterData();" placeholder="Subject" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
+          <input type="text" value="${escapeAttr(tpl.notes)}" oninput="masterData.templates[${ti}].notes=this.value; saveMasterData();" placeholder="Notes / Spec" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
+          <input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(tpl.unitPrice))}" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); masterData.templates[${ti}].unitPrice=num; saveMasterData();" placeholder="Unit Price" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-right tabular-nums text-zinc-900 dark:text-white" />
+          <button onclick="masterData.templates.splice(${ti},1); saveMasterData(); renderTemplatesManager();" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 text-red-500 text-xs font-semibold">Hapus</button>
         </div>
-      `;
-      }).join('');
+        <div class="space-y-1.5 pl-3 border-l-2 border-orange-500/40">
+          ${(tpl.specs || []).map((s, si) => `<div class="grid grid-cols-12 gap-2">
+            <input type="text" value="${escapeAttr(s.notes)}" oninput="masterData.templates[${ti}].specs[${si}].notes=this.value; saveMasterData();" class="col-span-7 px-2 py-1 rounded bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
+            <input type="number" value="${escapeAttr(s.qty)}" oninput="masterData.templates[${ti}].specs[${si}].qty=Number(this.value)||1; saveMasterData();" class="col-span-2 px-2 py-1 rounded bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-center text-zinc-900 dark:text-white" />
+            <input type="text" value="${escapeAttr(s.unitQty)}" oninput="masterData.templates[${ti}].specs[${si}].unitQty=this.value; saveMasterData();" class="col-span-2 px-2 py-1 rounded bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
+            <button onclick="masterData.templates[${ti}].specs.splice(${si},1); saveMasterData(); renderTemplatesManager();" class="col-span-1 text-zinc-400 hover:text-red-500 text-xs">✕</button>
+          </div>`).join('')}
+          <button onclick="masterData.templates[${ti}].specs.push({notes:'',qty:1,unitQty:'unit'}); saveMasterData(); renderTemplatesManager();" class="text-[11px] font-semibold text-orange-500 hover:underline">+ Baris Spec</button>
+        </div>
+      </div>`).join('');
     }
+    function addNewTemplate() { masterData.templates.unshift({ id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, specs: [] }); saveMasterData(); renderTemplatesManager(); }
+    function renderExcelColorsManager() {
+      const el = document.getElementById('excelColorsForm'); if (!el) return;
+      const fields = [
+        ['titleBg','BG Judul'],['titleText','Teks Judul'],['headerBg','BG Header Tabel'],['headerText','Teks Header Tabel'],
+        ['categoryBg','BG Kategori'],['categoryText','Teks Kategori'],['subTotalBg','BG Sub Total & PPN'],['subTotalText','Teks Sub Total & PPN'],
+        ['grandTotalBg','BG Grand Total'],['grandTotalText','Teks Grand Total']
+      ];
+      el.innerHTML = fields.map(([k, lbl]) => `<div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800"><span class="text-xs font-medium text-zinc-800 dark:text-zinc-200">${lbl}</span><input type="color" value="${escapeAttr(excelColors[k])}" oninput="excelColors['${k}']=this.value; saveExcelColors(); renderCategories();" class="w-9 h-7 rounded cursor-pointer bg-transparent border-0" /></div>`).join('');
+    }
+    function resetExcelColors() { excelColors = getDefaultExcelColors(); saveExcelColors(); renderExcelColorsManager(); renderCategories(); showToast('Warna Excel direset ke default.'); }
+    function resetMasterData() { masterData = getDefaultMasterData(); saveMasterData(); initSettingsPage('categories'); showToast('Master Data direset.'); }
 
-    function addNewTemplate() {
-      if (!Array.isArray(masterData.templates)) masterData.templates = [];
-      const newTpl = {
-        id: uid(), subject: 'Paket Baru', notes: 'Varian', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0,
-        specs: [{ notes: 'Item Spec 1', qty: 1, unitQty: 'unit' }]
-      };
-      masterData.templates.unshift(newTpl);
-      expandedTemplateIds.add(newTpl.id);
-      saveMasterData();
-      renderTemplatesManager();
+    // AI IMPORT LOADING & ERROR MODAL HELPERS
+    function showAiLoading(title = 'Memproses Import AI...', desc = 'Gemini sedang membaca struktur Excel dan memetakan kategori, item, serta spesifikasi otomatis.') {
+      const t = document.getElementById('aiLoadingTitle');
+      const d = document.getElementById('aiLoadingDesc');
+      if (t) t.textContent = title;
+      if (d) d.textContent = desc;
+      document.getElementById('aiLoadingOverlay')?.classList.remove('hidden');
+    }
+    function hideAiLoading() {
+      document.getElementById('aiLoadingOverlay')?.classList.add('hidden');
+    }
+    function showImportErrorModal(title, message) {
+      const t = document.getElementById('importErrorTitle');
+      const m = document.getElementById('importErrorMessage');
+      if (t) t.textContent = title || 'Gagal Import File';
+      if (m) m.textContent = message || 'Terjadi kesalahan saat membaca file.';
+      document.getElementById('importErrorModal')?.classList.remove('hidden');
+    }
+    function closeImportErrorModal() {
+      document.getElementById('importErrorModal')?.classList.add('hidden');
     }
 
     // EXPORT XLSX
     async function buildRabWorkbookBuffer() {
       const wb = new ExcelJS.Workbook();
-        let sharedLogoId = null;
-        if (logoDataUrl) {
-          const isPng = logoDataUrl.includes('image/png');
-          const ext = isPng ? 'png' : 'jpeg';
-          const base64Clean = String(logoDataUrl).replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
-          sharedLogoId = wb.addImage({ base64: base64Clean, extension: ext });
+      let sharedLogoId = null;
+      if (logoDataUrl) {
+        const isPng = logoDataUrl.includes('image/png');
+        const ext = isPng ? 'png' : 'jpeg';
+        const base64Clean = String(logoDataUrl).replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+        sharedLogoId = wb.addImage({ base64: base64Clean, extension: ext });
+      }
+      const thinBorder = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+      const rpFmt = '_("Rp"* #,##0_);_("Rp"* \\(#,##0\\);_("Rp"* "-"_);_(@_)';
+
+      state.sheets.forEach((sh, shIdx) => {
+        const m = sh.meta || {};
+        const rawName = (m.sheetName || `RAB_${shIdx + 1}`).replace(/[:\\\/\?\*\[\]]/g, '').slice(0, 31);
+        const ws = wb.addWorksheet(rawName || `Sheet_${shIdx + 1}`);
+        ws.columns = [
+          { key: 'A', width: 5 }, { key: 'B', width: 5 }, { key: 'C', width: 34 }, { key: 'D', width: 42 },
+          { key: 'E', width: 6 }, { key: 'F', width: 8 }, { key: 'G', width: 6 }, { key: 'H', width: 8 },
+          { key: 'I', width: 16 }, { key: 'J', width: 18 }, { key: 'K', width: 20 }
+        ];
+        if (sharedLogoId !== null) {
+          ws.addImage(sharedLogoId, { tl: { col: 0.1, row: 0.2 }, ext: { width: 185, height: 68 } });
         }
+        ws.mergeCells('C6:K6');
+        const tc = ws.getCell('C6'); tc.value = m.title || '';
+        tc.font = { name: 'Calibri', size: 16, bold: true, color: { argb: hexToArgb(excelColors.titleText, 'FF000000') } };
+        tc.alignment = { horizontal: 'left', vertical: 'middle' };
 
-        const thinBorder = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
-        const rpFmt = '_("Rp"* #,##0_);_("Rp"* \\(#,##0\\);_("Rp"* "-"_);_(@_)';
+        ws.getCell('C7').value = 'Venue'; ws.getCell('D7').value = ': ' + (m.venue || '');
+        ws.getCell('C8').value = 'Date'; ws.getCell('D8').value = ': ' + (m.date || '');
 
-        state.sheets.forEach((sh, shIdx) => {
-          const m = sh.meta || {};
-          const rawName = (m.sheetName || `RAB_${shIdx + 1}`).replace(/[:\\\/\?\*\[\]]/g, '').slice(0, 31);
-          const ws = wb.addWorksheet(rawName || `Sheet_${shIdx + 1}`);
-          ws.columns = [
-            { key: 'A', width: 5.5 }, { key: 'B', width: 6 }, { key: 'C', width: 39.5 }, { key: 'D', width: 46.8 },
-            { key: 'E', width: 5.5 }, { key: 'F', width: 7.5 }, { key: 'G', width: 5.5 }, { key: 'H', width: 7.5 },
-            { key: 'I', width: 15.5 }, { key: 'J', width: 16.3 }, { key: 'K', width: 24.3 }
-          ];
-          if (sharedLogoId !== null) {
-            ws.addImage(sharedLogoId, {
-              tl: { col: 0.1, row: 0.2 },
-              ext: { width: 185, height: 68 }
-            });
+        ['A10:A11','B10:C11','D10:D11','E10:F11','G10:H11','I10:I11','J10:J11','K10:K11'].forEach(rg => ws.mergeCells(rg));
+        [['A10','No'],['B10','Subject'],['D10','Notes'],['E10','Qty'],['G10','Freq'],['I10','Unit'],['J10','Sub Total'],['K10','Total']].forEach(([coord, text]) => {
+          const c = ws.getCell(coord); c.value = text;
+          c.font = { name: 'Calibri', size: 11, bold: true, color: { argb: hexToArgb(excelColors.headerText, 'FF000000') } };
+          c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(excelColors.headerBg, 'FFD9E1F2') } };
+        });
+        for (let r = 10; r <= 11; r++) for (let col = 1; col <= 11; col++) ws.getCell(r, col).border = thinBorder;
+
+        let row = 12; const catCells = []; let grandSubVal = 0;
+        (sh.categories || []).forEach((cat, catIdx) => {
+          const catRow = row; ws.mergeCells(`B${catRow}:J${catRow}`);
+          ws.getCell(`A${catRow}`).value = catIdx + 1; ws.getCell(`A${catRow}`).alignment = { horizontal: 'center', vertical: 'middle' };
+          ws.getCell(`B${catRow}`).value = cat.name;
+          for (let col = 1; col <= 11; col++) {
+            const cell = ws.getCell(catRow, col);
+            cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: hexToArgb(excelColors.categoryText, 'FF000000') } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(excelColors.categoryBg, 'FFEDEDED') } };
+            cell.border = thinBorder;
           }
-          ws.mergeCells('C6:K6');
-          const tc = ws.getCell('C6');
-          tc.value = m.title || '';
-          tc.font = { name: 'Calibri', size: 16, bold: true, color: { argb: hexToArgb(excelColors.titleText, 'FF000000') } };
-          tc.alignment = { horizontal: 'left', vertical: 'middle' };
-
-          ws.getCell('C7').value = 'Venue'; ws.getCell('D7').value = ': ' + (m.venue || '');
-          ws.getCell('C8').value = 'Date'; ws.getCell('D8').value = ': ' + (m.date || '');
-
-          ['A10:A11','B10:C11','D10:D11','E10:F11','G10:H11','I10:I11','J10:J11','K10:K11'].forEach(rg => ws.mergeCells(rg));
-          [['A10','No'],['B10','Subject'],['D10','Notes'],['E10','Qty'],['G10','Freq'],['I10','Unit'],['J10','Sub Total'],['K10','Total']].forEach(([coord, text]) => {
-            const c = ws.getCell(coord); c.value = text;
-            c.font = { name: 'Calibri', size: 11, bold: true, color: { argb: hexToArgb(excelColors.headerText, 'FF000000') } };
-            c.alignment = { horizontal: 'center', vertical: 'middle' };
-            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(excelColors.headerBg, 'FFD9E1F2') } };
-          });
-          for (let r = 10; r <= 11; r++) for (let col = 1; col <= 11; col++) ws.getCell(r, col).border = thinBorder;
-
-          let row = 12;
-          const catTotalCells = [];
-          let sheetSubTotalVal = 0;
-          (sh.categories || []).forEach((cat, catIdx) => {
-            const catRow = row;
-            ws.mergeCells(`B${catRow}:J${catRow}`);
-            ws.getCell(`A${catRow}`).value = catIdx + 1; ws.getCell(`A${catRow}`).alignment = { horizontal: 'center', vertical: 'middle' };
-            ws.getCell(`B${catRow}`).value = cat.name;
-            for (let col = 1; col <= 11; col++) {
-              const cell = ws.getCell(catRow, col);
-              cell.font = { name: 'Calibri', size: 12, bold: true, color: { argb: hexToArgb(excelColors.categoryText, 'FF000000') } };
-              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(excelColors.categoryBg, 'FFEDEDED') } };
-              cell.border = thinBorder;
-            }
-            row++; const startItemRow = row;
-            let catSumVal = 0;
-            (cat.items || []).forEach((item, itemIdx) => {
-              const qVal = Number(item.qty) || 0;
-              const fVal = Number(item.freq) || 0;
-              const pVal = Number(item.unitPrice) || 0;
-              const itemSubVal = qVal * fVal * pVal;
-              catSumVal += itemSubVal;
-
-              ws.getCell(`B${row}`).value = itemIdx + 1; ws.getCell(`B${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
-              ws.getCell(`C${row}`).value = item.subject || ''; ws.getCell(`D${row}`).value = item.notes || '';
-              ws.getCell(`E${row}`).value = qVal; ws.getCell(`F${row}`).value = item.unitQty || '';
-              ws.getCell(`G${row}`).value = fVal; ws.getCell(`H${row}`).value = item.unitFreq || '';
-              ws.getCell(`I${row}`).value = pVal; ws.getCell(`I${row}`).numFmt = rpFmt;
-              ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: itemSubVal }; ws.getCell(`J${row}`).numFmt = rpFmt;
+          row++; const startItemRow = row; let catSumVal = 0;
+          (cat.items || []).forEach((item, itemIdx) => {
+            const qVal = Number(item.qty) || 0, fVal = Number(item.freq) || 0, pVal = Number(item.unitPrice) || 0;
+            const iSub = qVal * fVal * pVal; catSumVal += iSub;
+            ws.getCell(`B${row}`).value = itemIdx + 1; ws.getCell(`B${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
+            ws.getCell(`C${row}`).value = item.subject || ''; ws.getCell(`D${row}`).value = item.notes || '';
+            ws.getCell(`E${row}`).value = qVal; ws.getCell(`F${row}`).value = item.unitQty || '';
+            ws.getCell(`G${row}`).value = fVal; ws.getCell(`H${row}`).value = item.unitFreq || '';
+            ws.getCell(`I${row}`).value = pVal; ws.getCell(`I${row}`).numFmt = rpFmt;
+            ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: iSub }; ws.getCell(`J${row}`).numFmt = rpFmt;
+            for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
+            row++;
+            (item.children || []).forEach(ch => {
+              const chHasPrice = (Number(ch.unitPrice) || 0) > 0;
+              const cq = Number(ch.qty) || 0;
+              const cf = chHasPrice ? (Number(ch.freq) || 1) : 0;
+              const cp = chHasPrice ? (Number(ch.unitPrice) || 0) : 0;
+              const cSub = chHasPrice ? (cq * cf * cp) : 0;
+              catSumVal += cSub;
+              ws.getCell(`D${row}`).value = ch.notes || '';
+              ws.getCell(`E${row}`).value = cq; ws.getCell(`F${row}`).value = ch.unitQty || '';
+              if (chHasPrice) {
+                ws.getCell(`G${row}`).value = cf; ws.getCell(`H${row}`).value = ch.unitFreq || 'hari';
+                ws.getCell(`I${row}`).value = cp; ws.getCell(`I${row}`).numFmt = rpFmt;
+                ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: cSub }; ws.getCell(`J${row}`).numFmt = rpFmt;
+              }
               for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
               row++;
-              (item.children || []).forEach(ch => {
-                const cqVal = Number(ch.qty) || 0;
-                const cfRaw = ch.freq;
-                const cfVal = Number(cfRaw) || 0;
-                const cpVal = Number(ch.unitPrice) || 0;
-                const hasPrice = cpVal > 0;
-                ws.getCell(`D${row}`).value = ch.notes || '';
-                ws.getCell(`E${row}`).value = ch.qty !== '' && ch.qty !== undefined ? Number(ch.qty) : '';
-                ws.getCell(`F${row}`).value = ch.unitQty || '';
-                ws.getCell(`G${row}`).value = cfRaw !== '' && cfRaw !== undefined ? Number(cfRaw) : '';
-                ws.getCell(`H${row}`).value = ch.unitFreq || '';
-                if (hasPrice) {
-                  const chSubVal = cqVal * cfVal * cpVal;
-                  catSumVal += chSubVal;
-                  ws.getCell(`I${row}`).value = cpVal; ws.getCell(`I${row}`).numFmt = rpFmt;
-                  ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: chSubVal }; ws.getCell(`J${row}`).numFmt = rpFmt;
-                }
-                for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
-                row++;
-              });
             });
-            const endItemRow = row - 1;
-            const totalCell = ws.getCell(`K${catRow}`);
-            totalCell.value = endItemRow >= startItemRow ? { formula: `SUM(J${startItemRow}:J${endItemRow})`, result: catSumVal } : 0;
-            totalCell.numFmt = rpFmt;
-            catTotalCells.push(`K${catRow}`);
-            sheetSubTotalVal += catSumVal;
-            row++;
           });
-
-          const usePpn = m.includePpn !== false;
-          const ppnPct = Number(m.ppnPercent) || 0;
-          const ppnVal = usePpn ? Math.round(sheetSubTotalVal * (ppnPct / 100)) : 0;
-          const grandVal = sheetSubTotalVal + ppnVal;
-          const subRow = row;
-          const ppnRow = usePpn ? row + 1 : null;
-          const grandRow = usePpn ? row + 2 : row + 1;
-
-          ws.mergeCells(`I${subRow}:J${subRow}`);
-          ws.getCell(`I${subRow}`).value = 'SUB TOTAL';
-          ws.getCell(`K${subRow}`).value = { formula: catTotalCells.length ? catTotalCells.join('+') : '0', result: sheetSubTotalVal };
-          if (usePpn) {
-            ws.mergeCells(`I${ppnRow}:J${ppnRow}`);
-            ws.getCell(`I${ppnRow}`).value = `PPN (${ppnPct}%)`;
-            ws.getCell(`K${ppnRow}`).value = { formula: `K${subRow}*${ppnPct / 100}`, result: ppnVal };
-          }
-          ws.mergeCells(`I${grandRow}:J${grandRow}`);
-          ws.getCell(`I${grandRow}`).value = 'TOTAL';
-          ws.getCell(`K${grandRow}`).value = { formula: usePpn ? `K${subRow}+K${ppnRow}` : `K${subRow}`, result: grandVal };
-
-          const rowsToStyle = usePpn ? [subRow, ppnRow, grandRow] : [subRow, grandRow];
-          rowsToStyle.forEach(r => {
-            for (let col = 9; col <= 11; col++) {
-              const c = ws.getCell(r, col);
-              const isGrand = r === grandRow;
-              c.font = { name: 'Calibri', size: 14, bold: true, color: { argb: hexToArgb(isGrand ? excelColors.grandTotalText : excelColors.subTotalText, 'FF000000') } };
-              c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(isGrand ? excelColors.grandTotalBg : excelColors.subTotalBg, isGrand ? 'FFFFE699' : 'FFD9E1F2') } };
-              c.border = thinBorder;
-              if (col === 9) c.alignment = { horizontal: 'center', vertical: 'middle' };
-              if (col === 11) c.numFmt = rpFmt;
-            }
-          });
+          const endItemRow = row - 1;
+          const totalCell = ws.getCell(`K${catRow}`);
+          totalCell.value = endItemRow >= startItemRow ? { formula: `SUM(J${startItemRow}:J${endItemRow})`, result: catSumVal } : 0;
+          totalCell.numFmt = rpFmt;
+          catCells.push(`K${catRow}`); grandSubVal += catSumVal; row++;
         });
+
+        const usePpn = m.includePpn !== false;
+        const ppnRate = (Number(m.ppnPercent) || 0) / 100;
+        const ppnVal = usePpn ? Math.round(grandSubVal * ppnRate) : 0;
+        const grandTotalVal = grandSubVal + ppnVal;
+        const subRow = row, ppnRow = usePpn ? row + 1 : null, grandRow = usePpn ? row + 2 : row + 1;
+        ws.mergeCells(`I${subRow}:J${subRow}`); ws.getCell(`I${subRow}`).value = 'SUB TOTAL';
+        ws.getCell(`K${subRow}`).value = { formula: catCells.length ? catCells.join('+') : '0', result: grandSubVal };
+        if (usePpn) {
+          ws.mergeCells(`I${ppnRow}:J${ppnRow}`); ws.getCell(`I${ppnRow}`).value = `PPN (${m.ppnPercent ?? 11}%)`;
+          ws.getCell(`K${ppnRow}`).value = { formula: `K${subRow}*${ppnRate}`, result: ppnVal };
+        }
+        ws.mergeCells(`I${grandRow}:J${grandRow}`); ws.getCell(`I${grandRow}`).value = 'TOTAL';
+        ws.getCell(`K${grandRow}`).value = { formula: usePpn ? `K${subRow}+K${ppnRow}` : `K${subRow}`, result: grandTotalVal };
+
+        (usePpn ? [subRow, ppnRow, grandRow] : [subRow, grandRow]).forEach(r => {
+          for (let col = 9; col <= 11; col++) {
+            const c = ws.getCell(r, col); const isGrand = r === grandRow;
+            c.font = { name: 'Calibri', size: isGrand ? 13 : 12, bold: true, color: { argb: hexToArgb(isGrand ? excelColors.grandTotalText : excelColors.subTotalText, 'FF000000') } };
+            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(isGrand ? excelColors.grandTotalBg : excelColors.subTotalBg, isGrand ? 'FFFFE699' : 'FFD9E1F2') } };
+            c.border = thinBorder;
+            if (col === 9) c.alignment = { horizontal: 'center', vertical: 'middle' };
+            if (col === 11) c.numFmt = rpFmt;
+          }
+        });
+      });
 
       const buf = await wb.xlsx.writeBuffer();
       const exportBase = (state.fileName || state.sheets[0]?.meta?.sheetName || 'RAB').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
@@ -3495,593 +3374,902 @@
       try {
         const { buf, exportBase } = await buildRabWorkbookBuffer();
         const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-        const a = document.createElement('a');
-        a.href = blobUrl;
-        a.download = `${exportBase}.xlsx`;
-        a.click();
+        const a = document.createElement('a'); a.href = blobUrl; a.download = `${exportBase}.xlsx`; a.click();
         setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
         showToast(`Berhasil export ${exportBase}.xlsx (${state.sheets.length} sheet)!`);
-      } catch (err) {
-        console.error(err);
-        showToast('Gagal export Excel: ' + err.message);
+      } catch (err) { console.error(err); showToast('Gagal export XLSX: ' + err.message); }
+    }
+
+    // SHARE EXPORT MODAL (DASHBOARD) WITH PREBUILT EXCEL FILE
+    let shareTargetRabId = '';
+    let prebuiltShareFile = null;
+    let prebuiltShareBuildPromise = null;
+    let prebuiltShareRabId = '';
+
+    function resetPrebuiltShareFile() {
+      prebuiltShareFile = null;
+      prebuiltShareBuildPromise = null;
+      prebuiltShareRabId = '';
+    }
+
+    async function prepareShareExcelFile(rabId) {
+      const entry = rabDatabase.find(r => r.id === rabId);
+      if (!entry) return null;
+      if (prebuiltShareRabId === rabId && prebuiltShareFile) return prebuiltShareFile;
+      if (prebuiltShareRabId === rabId && prebuiltShareBuildPromise) return prebuiltShareBuildPromise;
+
+      const prevState = normalizeState(JSON.parse(JSON.stringify({
+        dbId: state.dbId,
+        fileName: state.fileName,
+        activeSheetIndex: state.activeSheetIndex,
+        sheets: state.sheets
+      })));
+
+      prebuiltShareRabId = rabId;
+      prebuiltShareBuildPromise = (async () => {
+        state = normalizeState(JSON.parse(JSON.stringify(entry.data)));
+        state.dbId = entry.id;
+        if (entry.fileName) state.fileName = entry.fileName;
+        const { buf, exportBase } = await buildRabWorkbookBuffer();
+        const fileName = `${exportBase}.xlsx`;
+        const file = new File([buf], fileName, {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        });
+        state = prevState;
+        prebuiltShareFile = file;
+        return file;
+      })().finally(() => {
+        prebuiltShareBuildPromise = null;
+      });
+
+      return prebuiltShareBuildPromise;
+    }
+
+    function openShareExportModal(rabId) {
+      const entry = rabDatabase.find(r => r.id === rabId);
+      if (!entry) return;
+      shareTargetRabId = rabId;
+      resetPrebuiltShareFile();
+      const titleEl = document.getElementById('shareExportRabTitle');
+      if (titleEl) titleEl.textContent = entry.fileName || entry.title || 'File RAB';
+      const hintEl = document.getElementById('shareWaHint');
+      if (hintEl) hintEl.textContent = 'Menyiapkan file Excel... Jika browser menolak share langsung, file akan diunduh & WhatsApp dibuka.';
+      document.getElementById('shareExportModal')?.classList.remove('hidden');
+
+      prepareShareExcelFile(rabId)
+        .then((file) => {
+          if (shareTargetRabId === rabId && file && hintEl) {
+            hintEl.textContent = `Siap: ${file.name}. Klik Share Excel by WA untuk melampirkan langsung.`;
+          }
+        })
+        .catch((err) => {
+          console.warn('Prebuild share file gagal:', err);
+        });
+    }
+
+    function closeShareExportModal() {
+      shareTargetRabId = '';
+      resetPrebuiltShareFile();
+      document.getElementById('shareExportModal')?.classList.add('hidden');
+    }
+
+    function fallbackDownloadAndOpenWa(file, rabTitle) {
+      const blobUrl = URL.createObjectURL(file);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = file.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+      const waText = encodeURIComponent(
+        `Halo, berikut file RAB *${rabTitle || 'RAB'}* (file Excel ${file.name} sudah diunduh, silakan lampirkan).`
+      );
+      window.open(`https://wa.me/?text=${waText}`, '_blank');
+      showToast('Excel diunduh & WhatsApp dibuka. Silakan lampirkan file.');
+    }
+
+    async function doShareExport(mode) {
+      const entry = rabDatabase.find(r => r.id === shareTargetRabId);
+      if (!entry) return;
+
+      if (mode === 'wa_excel') {
+        const rabTitle = entry.fileName || entry.title || 'RAB';
+        let file = prebuiltShareFile;
+
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              title: rabTitle,
+              text: `Berikut file RAB: ${rabTitle}`,
+              files: [file]
+            });
+            closeShareExportModal();
+            showToast('File Excel berhasil dibagikan ke WhatsApp!');
+            return;
+          } catch (shareErr) {
+            if (shareErr?.name === 'AbortError') return;
+            console.warn('Web Share API ditolak browser, pakai fallback download + WA:', shareErr);
+          }
+        }
+
+        try {
+          if (!file) {
+            file = await prepareShareExcelFile(shareTargetRabId);
+          }
+          if (!file) throw new Error('File Excel tidak dapat dibuat.');
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                title: rabTitle,
+                text: `Berikut file RAB: ${rabTitle}`,
+                files: [file]
+              });
+              closeShareExportModal();
+              showToast('File Excel berhasil dibagikan ke WhatsApp!');
+              return;
+            } catch (shareErr) {
+              if (shareErr?.name === 'AbortError') return;
+            }
+          }
+
+          fallbackDownloadAndOpenWa(file, rabTitle);
+          closeShareExportModal();
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal menyiapkan Excel untuk WA: ' + err.message);
+        }
+        return;
+      }
+
+      const prevState = normalizeState(JSON.parse(JSON.stringify({
+        dbId: state.dbId,
+        fileName: state.fileName,
+        activeSheetIndex: state.activeSheetIndex,
+        sheets: state.sheets
+      })));
+
+      state = normalizeState(JSON.parse(JSON.stringify(entry.data)));
+      state.dbId = entry.id;
+      if (entry.fileName) state.fileName = entry.fileName;
+      renderSheetTabs(); renderMeta(); renderCategories();
+
+      closeShareExportModal();
+      if (mode === 'excel') {
+        await exportXlsx();
+        state = prevState;
+        renderSheetTabs(); renderMeta(); renderCategories();
+      } else if (mode === 'pdf') {
+        exportPdf();
       }
     }
 
     // IMPORT XLSX
-    function getCellValue(cell) {
-      if (!cell || cell.value == null) return '';
-      const v = cell.value;
+    function cellToPlainText(v) {
+      if (v === null || v === undefined) return '';
       if (typeof v === 'object') {
-        if ('result' in v) return v.result ?? '';
-        if ('richText' in v && Array.isArray(v.richText)) return v.richText.map(t => t.text).join('');
-        if ('text' in v) return v.text ?? '';
+        if (Array.isArray(v.richText)) return v.richText.map(rt => rt.text || '').join('');
+        if (v.result !== undefined) return String(v.result ?? '');
+        if (v.text !== undefined) return String(v.text ?? '');
       }
-      return v;
+      return String(v);
     }
-    function getCellText(cell) { return String(getCellValue(cell) ?? '').trim(); }
-    function toNumber(val) {
-      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
-      const n = Number(String(val ?? '').replace(/[^0-9.-]/g, ''));
+    function cellToNumber(v) {
+      if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+      const s = cellToPlainText(v).replace(/[^0-9.,-]/g, '').replace(/\.(?=\d{3}(?:\D|$))/g, '').replace(',', '.');
+      const n = Number(s);
       return Number.isFinite(n) ? n : 0;
-    }
-
-    function showAiLoading(title = 'Memproses Import AI...', desc = 'Gemini sedang membaca struktur Excel dan memetakan kategori, item, serta spesifikasi otomatis.') {
-      const ov = document.getElementById('aiLoadingOverlay');
-      const t = document.getElementById('aiLoadingTitle');
-      const d = document.getElementById('aiLoadingDesc');
-      if (t) t.textContent = title;
-      if (d) d.textContent = desc;
-      ov?.classList.remove('hidden');
-    }
-    function hideAiLoading() {
-      document.getElementById('aiLoadingOverlay')?.classList.add('hidden');
-    }
-    function showImportErrorModal(title, message) {
-      const t = document.getElementById('importErrorTitle');
-      const m = document.getElementById('importErrorMessage');
-      if (t) t.textContent = title || 'Gagal Import File';
-      if (m) m.textContent = message || 'Terjadi kesalahan saat membaca file Excel.';
-      document.getElementById('importErrorModal')?.classList.remove('hidden');
-    }
-    function closeImportErrorModal() {
-      document.getElementById('importErrorModal')?.classList.add('hidden');
     }
 
     async function handleImportXlsx(e) {
       const file = e.target.files?.[0]; if (!file) return;
       try {
-        const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
-        if (!wb.worksheets.length) throw new Error('Sheet tidak ditemukan di dalam file.');
+        const buf = await file.arrayBuffer();
+        const wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf);
         const importedSheets = [];
 
-        wb.worksheets.forEach(ws => {
-          const meta = {
-            sheetName: ws.name || 'RAB',
-            title: getCellText(ws.getCell('C6')) || getCellText(ws.getCell('C4')) || getCellText(ws.getCell('A9')) || ws.name || 'JUDUL RAB',
-            venue: (getCellText(ws.getCell('D7')) || getCellText(ws.getCell('D5'))).replace(/^:\s*/, ''),
-            date: (getCellText(ws.getCell('D8')) || getCellText(ws.getCell('D6'))).replace(/^:\s*/, ''),
-            folderMonth: state.meta.folderMonth || currentMonthStr(),
-            includePpn: true,
-            ppnPercent: state.meta.ppnPercent ?? 11
-          };
-          const cats = []; let curCat = null, curItem = null;
-          for (let r = 12; r <= ws.rowCount; r++) {
-            const aRaw = getCellValue(ws.getCell(r, 1)), bRaw = getCellValue(ws.getCell(r, 2));
-            const aNum = aRaw !== '' && !isNaN(Number(aRaw)) ? Number(aRaw) : null;
-            const bNum = bRaw !== '' && !isNaN(Number(bRaw)) ? Number(bRaw) : null;
-            const bText = getCellText(ws.getCell(r, 2)), c = getCellText(ws.getCell(r, 3)), d = getCellText(ws.getCell(r, 4));
-            const eRaw = getCellValue(ws.getCell(r, 5)), fUnit = getCellText(ws.getCell(r, 6));
-            const gRaw = getCellValue(ws.getCell(r, 7)), hUnit = getCellText(ws.getCell(r, 8)), iRaw = getCellValue(ws.getCell(r, 9));
-            if (String(iRaw ?? '').toUpperCase().includes('SUB TOTAL')) break;
-
-            if (aNum !== null && bText) { curCat = { id: uid(), name: bText, items: [] }; cats.push(curCat); curItem = null; }
-            else if (curCat && bNum !== null && c) { curItem = { id: uid(), subject: c, notes: d, qty: toNumber(eRaw), unitQty: fUnit, freq: toNumber(gRaw), unitFreq: hUnit, unitPrice: toNumber(iRaw), children: [] }; curCat.items.push(curItem); }
-            else if (curItem && (d || eRaw !== '')) {
-              const hasPrice = iRaw !== '' && toNumber(iRaw) > 0;
-              curItem.children.push({ id: uid(), isSpecOnly: !hasPrice, notes: d, qty: eRaw !== '' ? toNumber(eRaw) : '', unitQty: fUnit, freq: hasPrice ? toNumber(gRaw) : '', unitFreq: hasPrice ? hUnit : '', unitPrice: hasPrice ? toNumber(iRaw) : '' });
+        wb.worksheets.forEach((ws, wsIdx) => {
+          const media = wb.model?.media || [];
+          const imgs = ws.getImages ? ws.getImages() : [];
+          if (imgs.length && !logoDataUrl) {
+            const imgObj = imgs[0];
+            const mItem = media[Number(imgObj.imageId)];
+            if (mItem && mItem.buffer) {
+              const ext = (mItem.extension || 'png').toLowerCase() === 'jpg' ? 'jpeg' : (mItem.extension || 'png').toLowerCase();
+              const bytes = new Uint8Array(mItem.buffer);
+              let bin = '';
+              for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+              logoDataUrl = `data:image/${ext};base64,${btoa(bin)}`;
+              try { localStorage.setItem(LOGO_STORAGE_KEY, logoDataUrl); } catch (err) {}
             }
           }
-          if (cats.length) importedSheets.push({ id: uid(), meta, categories: cats });
+
+          const title = cellToPlainText(ws.getCell('C6').value).trim() || ws.name;
+          const venueRaw = cellToPlainText(ws.getCell('D7').value).trim();
+          const dateRaw = cellToPlainText(ws.getCell('D8').value).trim();
+          const venue = venueRaw.replace(/^:\s*/, '');
+          const date = dateRaw.replace(/^:\s*/, '');
+
+          let includePpn = false;
+          let ppnPercent = 11;
+          let startRow = 12;
+          for (let r = 1; r <= Math.min(20, ws.rowCount); r++) {
+            const b = cellToPlainText(ws.getCell(r, 2).value).toLowerCase();
+            const d = cellToPlainText(ws.getCell(r, 4).value).toLowerCase();
+            if (b.includes('subject') || d.includes('notes')) startRow = r + 1;
+          }
+
+          const categories = [];
+          let currentCat = null;
+          let lastItem = null;
+
+          for (let r = startRow; r <= ws.rowCount; r++) {
+            const a = cellToPlainText(ws.getCell(r, 1).value).trim();
+            const b = cellToPlainText(ws.getCell(r, 2).value).trim();
+            const c = cellToPlainText(ws.getCell(r, 3).value).trim();
+            const d = cellToPlainText(ws.getCell(r, 4).value).trim();
+            const eQty = ws.getCell(r, 5).value;
+            const fUnit = cellToPlainText(ws.getCell(r, 6).value).trim();
+            const gFreq = ws.getCell(r, 7).value;
+            const hUnit = cellToPlainText(ws.getCell(r, 8).value).trim();
+            const iPrice = ws.getCell(r, 9).value;
+            const iLabel = cellToPlainText(ws.getCell(r, 9).value).toLowerCase();
+            const jLabel = cellToPlainText(ws.getCell(r, 10).value).toLowerCase();
+
+            if (iLabel.includes('ppn') || jLabel.includes('ppn')) {
+              includePpn = true;
+              const match = (iLabel + ' ' + jLabel).match(/(\d+(?:[.,]\d+)?)\s*%/);
+              if (match) ppnPercent = Number(match[1].replace(',', '.'));
+              continue;
+            }
+            if (iLabel.includes('sub total') || jLabel.includes('sub total') || iLabel === 'total' || jLabel === 'total') continue;
+
+            const hasAny = a || b || c || d || cellToPlainText(eQty) || cellToPlainText(iPrice);
+            if (!hasAny) { lastItem = null; continue; }
+
+            if (a && !Number.isNaN(Number(a)) && b && !c) {
+              currentCat = { id: uid(), name: b, items: [] };
+              categories.push(currentCat);
+              lastItem = null;
+              continue;
+            }
+
+            if (b && !Number.isNaN(Number(b)) && (c || d)) {
+              if (!currentCat) { currentCat = { id: uid(), name: 'IMPORTED', items: [] }; categories.push(currentCat); }
+              const newItem = {
+                id: uid(), subject: c, notes: d,
+                qty: cellToNumber(eQty) || 1, unitQty: fUnit || 'paket',
+                freq: cellToNumber(gFreq) || 1, unitFreq: hUnit || 'hari',
+                unitPrice: cellToNumber(iPrice), children: []
+              };
+              currentCat.items.push(newItem);
+              lastItem = newItem;
+              continue;
+            }
+
+            if (!b && !c && d && lastItem) {
+              const priceNum = cellToNumber(iPrice);
+              const isSpecOnly = !(priceNum > 0);
+              lastItem.children.push({
+                id: uid(), isSpecOnly, notes: d,
+                qty: cellToNumber(eQty) || 1, unitQty: fUnit || 'unit',
+                freq: isSpecOnly ? '' : (cellToNumber(gFreq) || 1),
+                unitFreq: isSpecOnly ? '' : (hUnit || 'hari'),
+                unitPrice: isSpecOnly ? '' : priceNum
+              });
+            }
+          }
+
+          importedSheets.push({
+            id: uid(),
+            meta: { sheetName: ws.name || `Sheet ${wsIdx + 1}`, title, venue, date, folderMonth: currentMonthStr(), includePpn, ppnPercent },
+            categories
+          });
         });
 
-        if (importedSheets.length) {
-          if (typeof saveCurrentToDatabase === 'function') await saveCurrentToDatabase();
-          const importedFileName = file.name.replace(/\.xlsx$/i, '');
-          state = normalizeState({ dbId: uid(), fileName: importedFileName, activeSheetIndex: 0, sheets: importedSheets });
-          saveState(); renderSheetTabs(); renderMeta(); renderCategories(); switchPage('editor');
-          showToast(`RAB sebelumnya tersimpan. Berhasil import "${importedFileName}" sebagai file baru!`);
-        } else {
-          showImportErrorModal('Format File Tidak Cocok', 'Struktur kolom atau baris pada file Excel tidak sesuai dengan template standar RAB Studio.\nSilakan coba gunakan tombol Import AI (Gemini).');
-        }
-      } catch (err) {
-        showImportErrorModal('Gagal Import XLSX', err?.message || 'File rusak atau tidak dapat dibaca.');
-      } finally {
-        e.target.value = '';
-      }
-    }
-
-    async function handleImportXlsxWithAI(e) {
-      const file = e.target.files?.[0]; if (!file) return;
-      try {
-        const apiKey = getGeminiApiKey();
-        if (!apiKey) {
-          openSettingsModal('ai');
-          showImportErrorModal('API Key Gemini Belum Diatur', 'Masukkan Gemini API Key terlebih dahulu di menu Pengaturan → AI Import sebelum menggunakan fitur Import AI.');
+        if (!importedSheets.length) {
+          showImportErrorModal('Format Excel Tidak Dikenali', 'Tidak ditemukan sheet atau baris data RAB yang bisa dibaca pada file ini.');
+          e.target.value = '';
           return;
         }
-        showAiLoading('Membaca File Excel...', `Sedang menganalisis "${file.name}" dengan Gemini AI...`);
-        const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
-        if (!wb.worksheets.length) throw new Error('Sheet tidak ditemukan di dalam file.');
-        const ws = wb.worksheets[0];
-        const rows = [];
-        for (let r = 1; r <= Math.min(ws.rowCount, 180); r++) {
-          const vals = [];
-          for (let c = 1; c <= Math.min(ws.columnCount, 14); c++) vals.push(getCellText(ws.getCell(r, c)));
-          if (vals.some(Boolean)) rows.push(`R${r}: ` + vals.join(' | '));
-        }
-        if (!rows.length) throw new Error('Tidak ada data yang terbaca di dalam sheet pertama.');
-
-        showAiLoading('Memetakan Data RAB...', 'Gemini AI sedang menyusun kategori, item, qty, harga, dan spesifikasi secara otomatis...');
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `Ekstrak tabel RAB ke JSON (meta: sheetName,title,venue,date,ppnPercent; categories:[{name,items:[{subject,notes,qty,unitQty,freq,unitFreq,unitPrice,children:[{isSpecOnly,notes,qty,unitQty,freq,unitFreq,unitPrice}]}]}]). Data:\n${rows.join('\n')}` }] }],
-            generationConfig: { responseMimeType: 'application/json' }
-          })
-        });
-        if (!res.ok) throw new Error(`Gagal menghubungi Gemini API (Kode status: ${res.status}). Periksa kembali API Key atau kuota Anda.`);
-        const data = await res.json();
-        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        if (!raw) throw new Error('AI tidak mengembalikan data JSON yang valid.');
-        const parsed = JSON.parse(raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
-        if (typeof saveCurrentToDatabase === 'function') await saveCurrentToDatabase();
-        const newMeta = {
-          sheetName: parsed.meta?.sheetName || ws.name || 'RAB AI',
-          title: parsed.meta?.title || ws.name || 'JUDUL RAB',
-          venue: parsed.meta?.venue || '',
-          date: parsed.meta?.date || '',
-          folderMonth: currentMonthStr(),
-          includePpn: true,
-          ppnPercent: Number(parsed.meta?.ppnPercent) || 11
-        };
-        const newCategories = (parsed.categories || []).map(c => ({
-          id: uid(), name: (c.name || 'KATEGORI').toUpperCase(),
-          items: (c.items || []).map(it => ({
-            id: uid(), subject: it.subject || '', notes: it.notes || '', qty: Number(it.qty) || 0, unitQty: it.unitQty || 'paket',
-            freq: Number(it.freq) || 1, unitFreq: it.unitFreq || 'hari', unitPrice: Number(it.unitPrice) || 0,
-            children: (it.children || []).map(ch => ({ id: uid(), isSpecOnly: !!ch.isSpecOnly, notes: ch.notes || '', qty: Number(ch.qty) || '', unitQty: ch.unitQty || 'unit', freq: ch.isSpecOnly ? '' : (Number(ch.freq) || 1), unitFreq: ch.isSpecOnly ? '' : (ch.unitFreq || 'hari'), unitPrice: ch.isSpecOnly ? '' : (Number(ch.unitPrice) || 0) }))
-          }))
-        }));
-        const importedFileName = file.name.replace(/\.xlsx$/i, '');
-        state = normalizeState({ dbId: uid(), fileName: importedFileName, activeSheetIndex: 0, sheets: [{ id: uid(), meta: newMeta, categories: newCategories }] });
-        saveState(); renderSheetTabs(); renderMeta(); renderCategories(); switchPage('editor');
-        showToast(`RAB sebelumnya tersimpan. Import AI "${importedFileName}" berhasil sebagai file baru!`);
+        const prev = snapshotState();
+        const baseName = file.name.replace(/\.xlsx$/i, '');
+        state = normalizeState({ dbId: uid(), fileName: baseName, activeSheetIndex: 0, sheets: importedSheets });
+        saveState(); pushHistory(prev); renderSheetTabs(); renderMeta(); renderCategories(); renderLogoPreview();
+        saveCurrentToDatabase();
+        showToast(`Import ${importedSheets.length} sheet berhasil & tersimpan ke Database!`);
       } catch (err) {
-        showImportErrorModal('Gagal Import AI (Gemini)', err?.message || 'Terjadi kesalahan saat memproses file dengan AI.');
-      } finally {
-        hideAiLoading();
-        e.target.value = '';
+        console.error(err);
+        showImportErrorModal('Gagal Import XLSX', err?.message || 'File Excel rusak atau tidak valid.');
       }
+      e.target.value = '';
+    }
+
+    // IMPORT XLSX WITH GEMINI AI
+    async function handleImportXlsxWithAI(e) {
+      const file = e.target.files?.[0]; if (!file) return;
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) {
+        showImportErrorModal('Gemini API Key Belum Diatur', 'Silakan masukkan Gemini API Key di menu Pengaturan -> AI Import terlebih dahulu.');
+        e.target.value = '';
+        return;
+      }
+
+      showAiLoading('Menganalisis Excel dengan AI...', `Membaca "${file.name}" dan menyusun ulang struktur RAB secara otomatis.`);
+      try {
+        const buf = await file.arrayBuffer();
+        const wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf);
+        const sheetsDump = wb.worksheets.map(ws => {
+          const rows = [];
+          for (let r = 1; r <= Math.min(ws.rowCount, 250); r++) {
+            const vals = [];
+            for (let c = 1; c <= Math.min(ws.columnCount, 14); c++) vals.push(cellToPlainText(ws.getCell(r, c).value).trim());
+            if (vals.some(v => v !== '')) rows.push(vals);
+          }
+          return { sheetName: ws.name, rows };
+        });
+
+        const prompt = `Kamu adalah parser RAB event. Ubah data Excel berikut menjadi JSON murni tanpa markdown:
+{"sheets":[{"sheetName":"...","title":"...","venue":"...","date":"...","includePpn":true,"ppnPercent":11,"categories":[{"name":"...","items":[{"subject":"...","notes":"...","qty":1,"unitQty":"paket","freq":1,"unitFreq":"hari","unitPrice":0,"children":[{"isSpecOnly":true,"notes":"...","qty":1,"unitQty":"unit","freq":"","unitFreq":"","unitPrice":""}]}]}]}]}
+Data: ${JSON.stringify(sheetsDump).slice(0, 35000)}`;
+
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data?.error?.message || 'Gagal menghubungi Gemini API');
+        let text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        text = text.replace(/```json|```/gi, '').trim();
+        const parsed = JSON.parse(text);
+        if (!Array.isArray(parsed.sheets) || !parsed.sheets.length) throw new Error('Struktur JSON AI kosong');
+
+        const prev = snapshotState();
+        const baseName = file.name.replace(/\.xlsx$/i, '');
+        state = normalizeState({
+          dbId: uid(),
+          fileName: baseName,
+          activeSheetIndex: 0,
+          sheets: parsed.sheets.map((sh, i) => ({
+            id: uid(),
+            meta: { sheetName: sh.sheetName || `Sheet ${i + 1}`, title: sh.title || '', venue: sh.venue || '', date: sh.date || '', folderMonth: currentMonthStr(), includePpn: sh.includePpn !== false, ppnPercent: Number(sh.ppnPercent) || 11 },
+            categories: (sh.categories || []).map(cat => ({
+              id: uid(), name: cat.name || 'KATEGORI',
+              items: (cat.items || []).map(it => ({
+                id: uid(), subject: it.subject || '', notes: it.notes || '', qty: Number(it.qty) || 1, unitQty: it.unitQty || 'paket',
+                freq: Number(it.freq) || 1, unitFreq: it.unitFreq || 'hari', unitPrice: Number(it.unitPrice) || 0,
+                children: (it.children || []).map(ch => ({
+                  id: uid(), isSpecOnly: ch.isSpecOnly !== false && !(Number(ch.unitPrice) > 0), notes: ch.notes || '',
+                  qty: Number(ch.qty) || 1, unitQty: ch.unitQty || 'unit', freq: ch.freq || '', unitFreq: ch.unitFreq || '', unitPrice: ch.unitPrice || ''
+                }))
+              }))
+            }))
+          }))
+        });
+        saveState(); pushHistory(prev); renderSheetTabs(); renderMeta(); renderCategories();
+        saveCurrentToDatabase();
+        hideAiLoading();
+        showToast(`Import AI berhasil (${state.sheets.length} sheet) & tersimpan ke Database!`);
+      } catch (err) {
+        console.error(err);
+        hideAiLoading();
+        showImportErrorModal('Gagal Import AI (Gemini)', err?.message || 'Terjadi kesalahan saat memproses file dengan AI.');
+      }
+      e.target.value = '';
     }
 
     // INIT
     setTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'dark');
-    saveDatabase();
-    updateHistoryButtons();
+    switchPage('editor');
     renderSheetTabs();
     renderMeta();
     renderCategories();
-    switchPage('editor');
+    renderDashboard();
+    saveDatabase();
+    updateHistoryButtons();
   </script>
-  <!-- FIREBASE GOOGLE AUTH + ROLE ADMIN/CREW/BLOCK + CLOUD SETTINGS + SHARE -->
+
+  <!-- FIREBASE CLOUD SYNC (MODULE) -->
   <script type="module">
-    import { initializeApp, getApps, deleteApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-    import { getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, collectionGroup, query, where } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+    import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import { getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 
-    let fbUnsubAuth = null;
-    let unsubSnapshot = null;
-    let isAuthBusy = false;
-    let currentUserRole = 'crew'; // 'admin' | 'crew' | 'blocked'
-    let allUsersCache = [];
-    let activeSharePeopleRabId = '';
-    let activeShareExportRabId = '';
+    const FB_CFG_KEY = 'rab_studio_fb_config_v1';
+    const DEFAULT_CFG = {
+      apiKey: "AIzaSyAJDiHhRYlk_DSY44xDabbzML8R1Ig30TE",
+      authDomain: "bikin-rab.firebaseapp.com",
+      projectId: "bikin-rab",
+      storageBucket: "bikin-rab.firebasestorage.app",
+      messagingSenderId: "228570246695",
+      appId: "1:228570246695:web:dded6e6ab73df8ce2aa802",
+      measurementId: "G-RP12RT7BRY"
+    };
+    const APP_SCOPE = typeof __app_id !== 'undefined' ? __app_id : 'rab-studio';
+    window._fbModules = { doc, setDoc, getDoc, getDocs, deleteDoc, collection };
 
-    window.isCurrentUserAdmin = function isCurrentUserAdmin() {
-      return currentUserRole === 'admin';
+    let currentUserProfile = null;
+    let isLoginInProgress = false;
+
+    function getConfiguredFirebaseConfig() {
+      try {
+        const raw = localStorage.getItem(FB_CFG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+        }
+      } catch (e) {}
+      return DEFAULT_CFG;
     }
 
-    function setAuthError(msg = '') {
-      const box = document.getElementById('authErrorBox');
-      if (!box) return;
-      if (!msg) {
-        box.textContent = '';
-        box.classList.add('hidden');
-      } else {
-        box.textContent = msg;
-        box.classList.remove('hidden');
-      }
-    }
-
-    function setAuthButtonsBusy(busy) {
-      isAuthBusy = busy;
+    function setLoginButtonsLoading(loading) {
+      isLoginInProgress = loading;
       const gateBtn = document.getElementById('gateLoginBtn');
-      const gateLbl = document.getElementById('gateLoginLabel');
+      const gateLabel = document.getElementById('gateLoginLabel');
       const sbBtn = document.getElementById('sidebarLoginBtn');
       const mobBtn = document.getElementById('mobileAuthBtn');
-      if (gateBtn) gateBtn.disabled = busy;
-      if (gateLbl) gateLbl.textContent = busy ? 'Membuka Google Login...' : 'Masuk dengan Google';
+      if (gateBtn) gateBtn.disabled = loading;
+      if (gateLabel) gateLabel.textContent = loading ? 'Membuka Google Login...' : 'Masuk dengan Google';
       if (sbBtn) {
-        sbBtn.disabled = busy;
-        sbBtn.textContent = busy ? 'Login...' : 'Login Google';
+        sbBtn.disabled = loading;
+        sbBtn.textContent = loading ? 'Proses...' : 'Login Google';
       }
-      if (mobBtn && !fbUser) mobBtn.textContent = busy ? '...' : 'Login';
-    }
-
-    function stopCloudListener() {
-      if (typeof unsubSnapshot === 'function') {
-        unsubSnapshot();
-        unsubSnapshot = null;
-      }
-      if (typeof unsubGlobalSettings === 'function') {
-        unsubGlobalSettings();
-        unsubGlobalSettings = null;
+      if (mobBtn) {
+        mobBtn.disabled = loading;
+        mobBtn.textContent = loading ? '...' : 'Login';
       }
     }
 
-    window.updateCloudStatusUI = function (text, cls) {
-      const badge = document.getElementById('cloudStatusBadge');
-      if (!badge) return;
-      badge.textContent = text || (fbDb ? (fbUser ? `Terhubung (${fbUser.email})` : 'Menunggu Login') : 'Belum Terhubung');
-      badge.className = cls || (fbDb && fbUser
-        ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500'
-        : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300');
-    };
-
-    window.applyAuthGateUI = function () {
-      const overlay = document.getElementById('authGateOverlay');
-      const blockedOverlay = document.getElementById('blockedUserOverlay');
-      const sbLogin = document.getElementById('sidebarLoginBtn');
-      const sbLogout = document.getElementById('sidebarLogoutBtn');
-      const sbName = document.getElementById('sidebarUserName');
-      const sbEmail = document.getElementById('sidebarUserEmail');
-      const sbAvatar = document.getElementById('sidebarUserAvatar');
-      const sbRole = document.getElementById('sidebarUserRoleBadge');
-      const mobBtn = document.getElementById('mobileAuthBtn');
-      const tabCrew = document.getElementById('tabBtnCrew');
-
-      const pages = ['page-dashboard', 'page-editor', 'page-adj', 'page-settings'];
-      if (fbUser && currentUserRole === 'blocked') {
-        if (overlay) overlay.classList.add('hidden');
-        if (blockedOverlay) blockedOverlay.classList.remove('hidden');
-        pages.forEach(id => document.getElementById(id)?.classList.add('hidden'));
+    function showAuthError(message) {
+      const box = document.getElementById('authErrorBox');
+      if (!box) return;
+      if (!message) {
+        box.textContent = '';
+        box.classList.add('hidden');
         return;
       }
-      if (blockedOverlay) blockedOverlay.classList.add('hidden');
+      box.textContent = message;
+      box.classList.remove('hidden');
+    }
 
-      if (tabCrew) tabCrew.classList.toggle('hidden', !isCurrentUserAdmin());
-      const tabCloud = document.getElementById('tabBtnCloud');
-      if (tabCloud) tabCloud.classList.toggle('hidden', !isCurrentUserAdmin());
+    function updateAuthUI(user, profile) {
+      const avatar = document.getElementById('sidebarUserAvatar');
+      const nameEl = document.getElementById('sidebarUserName');
+      const emailEl = document.getElementById('sidebarUserEmail');
+      const roleBadge = document.getElementById('sidebarUserRoleBadge');
+      const loginBtn = document.getElementById('sidebarLoginBtn');
+      const logoutBtn = document.getElementById('sidebarLogoutBtn');
+      const mobBtn = document.getElementById('mobileAuthBtn');
+      const gate = document.getElementById('authGateOverlay');
+      const blockedOverlay = document.getElementById('blockedUserOverlay');
+      const crewTabBtn = document.getElementById('tabBtnCrew');
 
-      if (fbUser) {
-        if (overlay) overlay.classList.add('hidden');
-        pages.forEach(id => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          const show = (id === 'page-dashboard' && currentPage === 'dashboard')
-            || (id === 'page-editor' && currentPage === 'editor')
-            || (id === 'page-adj' && (currentPage === 'markup' || currentPage === 'rap'))
-            || (id === 'page-settings' && currentPage === 'settings');
-          el.classList.toggle('hidden', !show);
-        });
-        if (sbLogin) sbLogin.classList.add('hidden');
-        if (sbLogout) sbLogout.classList.remove('hidden');
-        if (sbName) sbName.textContent = fbUser.displayName || 'Akun Google';
-        if (sbEmail) sbEmail.textContent = fbUser.email || '';
-        if (sbRole) {
-          sbRole.classList.remove('hidden');
-          sbRole.textContent = isCurrentUserAdmin() ? 'ADMIN' : 'CREW';
-          sbRole.className = isCurrentUserAdmin()
-            ? 'inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-500'
-            : 'inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-blue-500/15 text-blue-500';
+      const role = (profile?.role || 'crew').toLowerCase();
+      const isBlocked = role === 'blocked' || profile?.blocked === true;
+      const isAdmin = role === 'admin';
+
+      if (user) {
+        const displayName = user.displayName || user.email || 'User Google';
+        const initials = displayName.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase() || 'U';
+        if (avatar) {
+          avatar.innerHTML = user.photoURL
+            ? `<img src="${user.photoURL}" alt="Avatar" class="w-full h-full object-cover" />`
+            : initials;
         }
-        if (sbAvatar) {
-          if (fbUser.photoURL) {
-            sbAvatar.innerHTML = `<img src="${fbUser.photoURL}" alt="avatar" class="w-full h-full object-cover" />`;
-          } else {
-            sbAvatar.textContent = (fbUser.displayName || fbUser.email || 'U').slice(0, 2).toUpperCase();
-          }
+        if (nameEl) nameEl.textContent = displayName;
+        if (emailEl) emailEl.textContent = user.email || '';
+        if (roleBadge) {
+          roleBadge.textContent = isBlocked ? 'BLOCKED' : (isAdmin ? 'ADMIN' : 'CREW');
+          roleBadge.className = `inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
+            isBlocked ? 'bg-red-500/20 text-red-500' : (isAdmin ? 'bg-orange-500/20 text-orange-500' : 'bg-blue-500/15 text-blue-500')
+          }`;
+          roleBadge.classList.remove('hidden');
         }
+        if (loginBtn) loginBtn.classList.add('hidden');
+        if (logoutBtn) logoutBtn.classList.remove('hidden');
         if (mobBtn) {
-          mobBtn.textContent = 'Logout';
-          mobBtn.onclick = () => logoutGoogle();
+          mobBtn.textContent = 'Keluar';
+          mobBtn.onclick = () => window.logoutGoogle();
+        }
+        if (crewTabBtn) crewTabBtn.classList.toggle('hidden', !isAdmin);
+
+        if (isBlocked) {
+          blockedOverlay?.classList.remove('hidden');
+          gate?.classList.add('hidden');
+          document.getElementById('page-dashboard')?.classList.add('hidden');
+          document.getElementById('page-editor')?.classList.add('hidden');
+          document.getElementById('page-adj')?.classList.add('hidden');
+          document.getElementById('page-settings')?.classList.add('hidden');
+        } else {
+          blockedOverlay?.classList.add('hidden');
+          gate?.classList.add('hidden');
+          window.switchPage(currentPage || 'editor');
         }
       } else {
-        if (overlay) overlay.classList.remove('hidden');
-        pages.forEach(id => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          el.classList.toggle('hidden', !(id === 'page-settings' && currentPage === 'settings'));
-        });
-        if (currentPage === 'settings' && overlay) overlay.classList.add('hidden');
-        if (sbLogin) sbLogin.classList.remove('hidden');
-        if (sbLogout) sbLogout.classList.add('hidden');
-        if (sbRole) sbRole.classList.add('hidden');
-        if (sbName) sbName.textContent = 'Belum Login';
-        if (sbEmail) sbEmail.textContent = 'Masuk dengan Google';
-        if (sbAvatar) sbAvatar.textContent = 'RS';
+        if (avatar) avatar.textContent = 'RS';
+        if (nameEl) nameEl.textContent = 'Belum Login';
+        if (emailEl) emailEl.textContent = 'Masuk dengan Google';
+        if (roleBadge) roleBadge.classList.add('hidden');
+        if (loginBtn) loginBtn.classList.remove('hidden');
+        if (logoutBtn) logoutBtn.classList.add('hidden');
         if (mobBtn) {
           mobBtn.textContent = 'Login';
-          mobBtn.onclick = () => loginWithGoogle();
+          mobBtn.onclick = () => window.loginWithGoogle();
         }
+        if (crewTabBtn) crewTabBtn.classList.add('hidden');
+        blockedOverlay?.classList.add('hidden');
+        gate?.classList.remove('hidden');
+        document.getElementById('page-dashboard')?.classList.add('hidden');
+        document.getElementById('page-editor')?.classList.add('hidden');
+        document.getElementById('page-adj')?.classList.add('hidden');
+        document.getElementById('page-settings')?.classList.add('hidden');
       }
+    }
+
+    window.isCurrentUserAdmin = function () {
+      return (currentUserProfile?.role || '').toLowerCase() === 'admin';
     };
 
-    // --- SHARED SETTINGS (artifacts/rab-studio/shared_settings/app - sama untuk semua user) ---
-    let unsubGlobalSettings = null;
-    let isApplyingSharedSnapshot = false;
+    async function ensureUserProfile(user) {
+      if (!fbDb || !user) return { role: 'crew', blocked: false };
+      const ref = doc(fbDb, 'artifacts', APP_SCOPE, 'users_directory', user.uid);
+      let snap;
+      try {
+        snap = await getDoc(ref);
+      } catch (readErr) {
+        console.warn('Gagal baca users_directory, pakai profil fallback:', readErr);
+        return { uid: user.uid, email: user.email || '', name: user.displayName || '', role: 'crew', blocked: false };
+      }
 
-    function mergeUniqueStrings(lists) {
-      const seen = new Set();
-      const result = [];
-      lists.forEach(arr => {
-        if (!Array.isArray(arr)) return;
-        arr.forEach(item => {
-          const val = String(item || '').trim();
-          if (!val) return;
-          const key = val.toLowerCase();
-          if (!seen.has(key)) {
-            seen.add(key);
-            result.push(val);
-          }
-        });
-      });
-      return result;
+      if (!snap.exists()) {
+        const profile = {
+          uid: user.uid,
+          email: user.email || '',
+          name: user.displayName || '',
+          photoURL: user.photoURL || '',
+          role: 'crew',
+          blocked: false,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+        try {
+          await setDoc(ref, profile);
+        } catch (writeErr) {
+          console.warn('Gagal buat profil awal di users_directory:', writeErr);
+        }
+        return profile;
+      }
+
+      const existing = snap.data() || {};
+      const updated = {
+        ...existing,
+        uid: user.uid,
+        email: user.email || existing.email || '',
+        name: user.displayName || existing.name || '',
+        photoURL: user.photoURL || existing.photoURL || '',
+        updatedAt: new Date().toISOString()
+      };
+      try {
+        await setDoc(ref, updated, { merge: true });
+      } catch (mergeErr) {
+        console.warn('Gagal update last login di users_directory:', mergeErr);
+      }
+      return updated;
     }
 
-    function mergeTemplates(lists) {
-      const map = new Map();
-      lists.forEach(arr => {
-        if (!Array.isArray(arr)) return;
-        arr.forEach(t => {
-          if (!t || (!t.subject && !t.notes)) return;
-          const key = `${String(t.subject || '').trim().toLowerCase()}||${String(t.notes || '').trim().toLowerCase()}`;
-          if (!map.has(key)) {
-            map.set(key, t);
-          }
-        });
-      });
-      return Array.from(map.values());
-    }
+    async function loadSharedSettingsFromCloud() {
+      if (!fbDb || !fbUser) return;
+      try {
+        const sharedRef = doc(fbDb, 'artifacts', APP_SCOPE, 'shared_settings', 'app');
+        const sharedSnap = await getDoc(sharedRef);
+        const sharedData = sharedSnap.exists() ? (sharedSnap.data() || {}) : {};
 
-    function applySettingsToUI() {
-      if (currentPage === 'settings') {
-        renderCategorySuggestionsManager();
-        renderTemplatesManager();
-        renderSimpleSuggestionsManager('subjectSuggestions', 'subjectSuggestionsList');
-        renderSimpleSuggestionsManager('noteSuggestions', 'noteSuggestionsList');
-        renderSimpleSuggestionsManager('unitSuggestions', 'unitSuggestionsList');
-        renderExcelColorsManager();
-        const k = document.getElementById('geminiApiKeyInput');
-        if (k) k.value = window._cloudGeminiKey || '';
+        let legacyUserData = {};
+        try {
+          const userSettingsRef = doc(fbDb, 'artifacts', APP_SCOPE, 'users', fbUser.uid, 'settings', 'app');
+          const userSnap = await getDoc(userSettingsRef);
+          if (userSnap.exists()) legacyUserData = userSnap.data() || {};
+        } catch (e) {}
+
+        const defMaster = getDefaultMasterData();
+        const defColors = getDefaultExcelColors();
+
+        const mergeUniqueStrings = (baseArr, ...lists) => {
+          const out = [];
+          const seen = new Set();
+          [baseArr, ...lists].forEach(arr => {
+            if (!Array.isArray(arr)) return;
+            arr.forEach(item => {
+              const v = String(item || '').trim();
+              if (!v) return;
+              const key = v.toLowerCase();
+              if (!seen.has(key)) {
+                seen.add(key);
+                out.push(v);
+              }
+            });
+          });
+          return out;
+        };
+
+        const mergeTemplates = (baseTpls, ...lists) => {
+          const map = new Map();
+          [baseTpls, ...lists].forEach(arr => {
+            if (!Array.isArray(arr)) return;
+            arr.forEach(t => {
+              if (!t || (!t.subject && !t.notes)) return;
+              const key = `${String(t.subject || '').trim().toLowerCase()}__${String(t.notes || '').trim().toLowerCase()}`;
+              if (!map.has(key)) {
+                map.set(key, { ...t, id: t.id || uid(), specs: Array.isArray(t.specs) ? t.specs : [] });
+              }
+            });
+          });
+          return Array.from(map.values());
+        };
+
+        const mergedMaster = {
+          categorySuggestions: mergeUniqueStrings(defMaster.categorySuggestions, legacyUserData.masterData?.categorySuggestions, sharedData.masterData?.categorySuggestions),
+          subjectSuggestions: mergeUniqueStrings(defMaster.subjectSuggestions, legacyUserData.masterData?.subjectSuggestions, sharedData.masterData?.subjectSuggestions),
+          noteSuggestions: mergeUniqueStrings(defMaster.noteSuggestions, legacyUserData.masterData?.noteSuggestions, sharedData.masterData?.noteSuggestions),
+          unitSuggestions: mergeUniqueStrings(defMaster.unitSuggestions, legacyUserData.masterData?.unitSuggestions, sharedData.masterData?.unitSuggestions),
+          templates: mergeTemplates(defMaster.templates, legacyUserData.masterData?.templates, sharedData.masterData?.templates)
+        };
+
+        const mergedColors = {
+          ...defColors,
+          ...(legacyUserData.excelColors || {}),
+          ...(sharedData.excelColors || {})
+        };
+
+        masterData = mergedMaster;
+        excelColors = mergedColors;
+        window._cloudGeminiKey = sharedData.geminiApiKey || legacyUserData.geminiApiKey || '';
+
+        if (!sharedSnap.exists() && (legacyUserData.masterData || legacyUserData.excelColors || legacyUserData.geminiApiKey)) {
+          await setDoc(sharedRef, {
+            masterData: mergedMaster,
+            excelColors: mergedColors,
+            geminiApiKey: window._cloudGeminiKey,
+            updatedAt: new Date().toISOString(),
+            updatedBy: fbUser.uid
+          }, { merge: true });
+        }
+
+        const kEl = document.getElementById('geminiApiKeyInput');
+        if (kEl) kEl.value = window._cloudGeminiKey;
+        renderCategories();
+        renderSummary();
+      } catch (err) {
+        console.warn('Gagal memuat shared settings dari Cloud:', err);
       }
     }
 
     window.saveSettingsToCloud = async function () {
-      if (!fbDb || !fbUser || isApplyingSharedSnapshot) return;
+      if (!fbDb || !fbUser) return;
       try {
-        const sharedRef = doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app');
-        const payload = {
+        const sharedRef = doc(fbDb, 'artifacts', APP_SCOPE, 'shared_settings', 'app');
+        await setDoc(sharedRef, {
           masterData,
           excelColors,
           geminiApiKey: window._cloudGeminiKey || '',
           updatedAt: new Date().toISOString(),
-          updatedBy: fbUser.email || fbUser.uid
-        };
-        await setDoc(sharedRef, payload, { merge: true });
+          updatedBy: fbUser.uid
+        }, { merge: true });
       } catch (err) {
-        console.error('saveSettingsToCloud error:', err);
+        console.warn('Gagal simpan shared settings ke Cloud:', err);
       }
     };
 
-    function subscribeGlobalSettings() {
-      if (typeof unsubGlobalSettings === 'function') {
-        unsubGlobalSettings();
-        unsubGlobalSettings = null;
+    window.updateCloudStatusUI = function (statusText, isConnected) {
+      const badge = document.getElementById('cloudStatusBadge');
+      if (!badge) return;
+      if (statusText) badge.textContent = statusText;
+      else badge.textContent = isConnected ? 'Terhubung (Firestore)' : 'Belum Terhubung';
+      badge.className = isConnected
+        ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-500'
+        : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300';
+    };
+
+    window.initFirebaseCloud = function (customConfig) {
+      const cfg = customConfig || getConfiguredFirebaseConfig();
+      if (!cfg || !cfg.apiKey || !cfg.projectId) {
+        window.updateCloudStatusUI('Config Kosong', false);
+        return false;
       }
-      if (!fbDb) return;
-      const sharedRef = doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app');
-      unsubGlobalSettings = onSnapshot(sharedRef, (snap) => {
-        if (!snap.exists()) return;
-        const d = snap.data() || {};
-        isApplyingSharedSnapshot = true;
-        try {
-          if (d.masterData) {
-            masterData = { ...getDefaultMasterData(), ...d.masterData };
-          }
-          if (d.excelColors) {
-            excelColors = { ...getDefaultExcelColors(), ...d.excelColors };
-          }
-          if (typeof d.geminiApiKey === 'string') {
-            window._cloudGeminiKey = d.geminiApiKey;
-          }
-          applySettingsToUI();
-        } finally {
-          isApplyingSharedSnapshot = false;
-        }
-      }, (err) => console.error('shared_settings/app snapshot error:', err));
-    }
-
-    async function loadSettingsFromCloud(uid) {
-      if (!fbDb || !uid) return;
       try {
-        const sharedRef = doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app');
-        const sharedSnap = await getDoc(sharedRef);
-        const userSnap = await getDoc(doc(fbDb, 'artifacts', APP_ID, 'users', uid, 'settings', 'app'));
+        const appName = 'rab_studio_cloud';
+        const existing = getApps().find(a => a.name === appName);
+        const app = existing || initializeApp(cfg, appName);
+        fbDb = getFirestore(app);
+        fbAuth = getAuth(app);
+        window.updateCloudStatusUI('Siap (Auth)', true);
 
-        const sData = sharedSnap.exists() ? (sharedSnap.data() || {}) : {};
-        const uData = userSnap.exists() ? (userSnap.data() || {}) : {};
-
-        // Gabungkan shared_settings/app + data lama milik user ini (jika ada) agar tidak ada yang hilang
-        const sm = sData.masterData || getDefaultMasterData();
-        const um = uData.masterData || {};
-
-        const mergedMaster = {
-          categorySuggestions: mergeUniqueStrings([sm.categorySuggestions, um.categorySuggestions, masterData.categorySuggestions]),
-          subjectSuggestions: mergeUniqueStrings([sm.subjectSuggestions, um.subjectSuggestions, masterData.subjectSuggestions]),
-          noteSuggestions: mergeUniqueStrings([sm.noteSuggestions, um.noteSuggestions, masterData.noteSuggestions]),
-          unitSuggestions: mergeUniqueStrings([sm.unitSuggestions, um.unitSuggestions, masterData.unitSuggestions]),
-          templates: mergeTemplates([sm.templates, um.templates, masterData.templates])
-        };
-
-        const mergedColors = {
-          ...getDefaultExcelColors(),
-          ...(uData.excelColors || {}),
-          ...(sData.excelColors || {})
-        };
-        const mergedApiKey = sData.geminiApiKey || uData.geminiApiKey || window._cloudGeminiKey || '';
-
-        masterData = mergedMaster;
-        excelColors = mergedColors;
-        window._cloudGeminiKey = mergedApiKey;
-
-        // Seed / migrasi ke shared_settings/app hanya jika belum ada atau ada data lama dari user
-        if (!sharedSnap.exists() || userSnap.exists()) {
-          await setDoc(sharedRef, {
-            masterData: mergedMaster,
-            excelColors: mergedColors,
-            geminiApiKey: mergedApiKey,
-            updatedAt: new Date().toISOString(),
-            updatedBy: fbUser?.email || uid
-          }, { merge: true });
-        }
-
-        // Jika ADMIN, otomatis tarik & gabungkan juga semua settings lama dari seluruh user di users_directory
-        if (isCurrentUserAdmin()) {
-          try {
-            const dirSnap = await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users_directory'));
-            const allMasters = [masterData];
-            let latestColors = { ...excelColors };
-            let latestKey = window._cloudGeminiKey || '';
-            for (const d of dirSnap.docs) {
-              if (d.id === uid) continue;
-              try {
-                const otherSnap = await getDoc(doc(fbDb, 'artifacts', APP_ID, 'users', d.id, 'settings', 'app'));
-                if (otherSnap.exists()) {
-                  const od = otherSnap.data() || {};
-                  if (od.masterData) allMasters.push(od.masterData);
-                  if (!sData.excelColors && od.excelColors) latestColors = { ...latestColors, ...od.excelColors };
-                  if (!latestKey && od.geminiApiKey) latestKey = od.geminiApiKey;
-                }
-              } catch (_) {}
+        onAuthStateChanged(fbAuth, async (user) => {
+          fbUser = user || null;
+          setLoginButtonsLoading(false);
+          if (user) {
+            showAuthError('');
+            const profile = await ensureUserProfile(user);
+            currentUserProfile = profile;
+            updateAuthUI(user, profile);
+            const isBlocked = (profile?.role || '').toLowerCase() === 'blocked' || profile?.blocked === true;
+            if (!isBlocked) {
+              await loadSharedSettingsFromCloud();
+              await window.syncDatabaseFromCloud();
             }
-            if (allMasters.length > 1) {
-              masterData = {
-                categorySuggestions: mergeUniqueStrings(allMasters.map(x => x.categorySuggestions)),
-                subjectSuggestions: mergeUniqueStrings(allMasters.map(x => x.subjectSuggestions)),
-                noteSuggestions: mergeUniqueStrings(allMasters.map(x => x.noteSuggestions)),
-                unitSuggestions: mergeUniqueStrings(allMasters.map(x => x.unitSuggestions)),
-                templates: mergeTemplates(allMasters.map(x => x.templates))
-              };
-              excelColors = latestColors;
-              window._cloudGeminiKey = latestKey;
-              await setDoc(sharedRef, {
-                masterData,
-                excelColors,
-                geminiApiKey: window._cloudGeminiKey,
-                updatedAt: new Date().toISOString(),
-                updatedBy: 'admin_merge_' + (fbUser?.email || uid)
-              }, { merge: true });
-            }
-          } catch (mergeErr) {
-            console.warn('Merge all users settings skipped:', mergeErr?.message || mergeErr);
+          } else {
+            currentUserProfile = null;
+            updateAuthUI(null, null);
           }
-        }
-
-        applySettingsToUI();
-        subscribeGlobalSettings();
-      } catch (err) {
-        console.error('loadSettingsFromCloud error:', err);
-      }
-    }
-
-    // --- REGISTER USER & FIRST-USER-IS-ADMIN LOGIC ---
-    async function ensureUserProfile(user) {
-      const userRef = doc(fbDb, 'artifacts', APP_ID, 'users_directory', user.uid);
-      const snap = await getDoc(userRef);
-      if (snap.exists()) {
-        const data = snap.data();
-        currentUserRole = data.role || 'crew';
-        await setDoc(userRef, {
-          displayName: user.displayName || data.displayName || 'User',
-          email: user.email || data.email || '',
-          photoURL: user.photoURL || data.photoURL || '',
-          lastLoginAt: new Date().toISOString()
-        }, { merge: true });
-        return currentUserRole;
-      }
-
-      // User baru: cek apakah sudah ada user lain / admin. User pertama otomatis admin, berikutnya crew.
-      let assignedRole = 'crew';
-      try {
-        const dirSnap = await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users_directory'));
-        if (dirSnap.empty) assignedRole = 'admin';
-      } catch (err) {
-        console.warn('Tidak bisa baca users_directory saat cek admin pertama:', err?.message || err);
-      }
-
-      await setDoc(userRef, {
-        uid: user.uid,
-        displayName: user.displayName || 'User',
-        email: user.email || '',
-        photoURL: user.photoURL || '',
-        role: assignedRole,
-        createdAt: new Date().toISOString(),
-        lastLoginAt: new Date().toISOString()
-      });
-      currentUserRole = assignedRole;
-      return assignedRole;
-    }
-
-    // --- CREW MANAGEMENT (ADMIN ONLY) ---
-    window.refreshCrewList = async function () {
-      const el = document.getElementById('crewManagementList');
-      if (!el || !fbDb) return;
-      try {
-        const snap = await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users_directory'));
-        allUsersCache = [];
-        snap.forEach(d => allUsersCache.push({ uid: d.id, ...d.data() }));
-        const roleRank = { admin: 0, crew: 1, blocked: 2 };
-        allUsersCache.sort((a, b) => {
-          const ra = roleRank[a.role || 'crew'] ?? 1;
-          const rb = roleRank[b.role || 'crew'] ?? 1;
-          if (ra !== rb) return ra - rb;
-          return (a.displayName || a.email || '').localeCompare(b.displayName || b.email || '');
         });
-        if (!allUsersCache.length) {
-          el.innerHTML = `<div class="text-xs text-zinc-500 text-center py-4">Belum ada user terdaftar.</div>`;
+        return true;
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        window.updateCloudStatusUI('Error Config', false);
+        return false;
+      }
+    };
+
+    window.loginWithGoogle = async function () {
+      if (isLoginInProgress) return;
+      showAuthError('');
+      if (!fbAuth) window.initFirebaseCloud();
+      if (!fbAuth) {
+        const msg = 'Firebase Auth belum siap. Cek konfigurasi Firebase.';
+        showAuthError(msg);
+        showToast(msg);
+        return;
+      }
+      setLoginButtonsLoading(true);
+      try {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        await signInWithPopup(fbAuth, provider);
+        showToast('Berhasil login dengan Google!');
+      } catch (err) {
+        console.error(err);
+        setLoginButtonsLoading(false);
+        const code = err?.code || '';
+        let msg = err?.message || 'Gagal login Google';
+        if (code === 'auth/unauthorized-domain') {
+          msg = `Domain "${window.location.hostname}" belum diizinkan di Firebase Console -> Authentication -> Settings -> Authorized domains.`;
+        } else if (code === 'auth/popup-blocked') {
+          msg = 'Popup login diblokir browser. Izinkan popup untuk situs ini lalu coba lagi.';
+        } else if (code === 'auth/popup-closed-by-user') {
+          msg = 'Jendela login Google ditutup sebelum selesai.';
+        }
+        showAuthError(msg);
+        showToast('Gagal login Google: ' + msg);
+      }
+    };
+
+    window.logoutGoogle = async function () {
+      if (!fbAuth) return;
+      try {
+        await signOut(fbAuth);
+        fbUser = null;
+        currentUserProfile = null;
+        rabDatabase = [];
+        saveDatabase();
+        updateAuthUI(null, null);
+        showToast('Berhasil keluar dari akun Google.');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal logout: ' + err.message);
+      }
+    };
+
+    window.connectFirebaseFromUI = function () {
+      const raw = (document.getElementById('firebaseConfigInput')?.value || '').trim();
+      if (!raw) return showToast('Tempel firebaseConfig JSON terlebih dahulu.');
+      try {
+        const parsed = JSON.parse(raw);
+        localStorage.setItem(FB_CFG_KEY, JSON.stringify(parsed));
+        if (window.initFirebaseCloud(parsed)) {
+          showToast('Firebase tersimpan & terhubung!');
+        }
+      } catch (err) {
+        showToast('Format JSON tidak valid: ' + err.message);
+      }
+    };
+
+    window.disconnectFirebase = function () {
+      localStorage.removeItem(FB_CFG_KEY);
+      fbDb = null;
+      window.updateCloudStatusUI('Terputus', false);
+      showToast('Koneksi Firebase dihapus.');
+    };
+
+    const origSaveCurrentToDatabase = window.saveCurrentToDatabase;
+    window.saveCurrentToDatabase = async function () {
+      if (!fbUser) {
+        showToast('Silakan login Google terlebih dahulu.');
+        return;
+      }
+      origSaveCurrentToDatabase();
+      if (!fbDb) return;
+      const entry = rabDatabase.find(r => r.id === state.dbId);
+      if (!entry) return;
+      entry.ownerId = fbUser.uid;
+      entry.ownerEmail = fbUser.email || '';
+      entry.ownerName = fbUser.displayName || '';
+      try {
+        await setDoc(doc(fbDb, 'artifacts', APP_SCOPE, 'users', fbUser.uid, 'rab_docs', entry.id), entry);
+        window.updateCloudStatusUI('Tersinkron', true);
+      } catch (err) {
+        console.error('Firestore save error:', err);
+        window.updateCloudStatusUI('Gagal Sync', false);
+      }
+    };
+
+    window.syncDatabaseFromCloud = async function () {
+      if (!fbDb || !fbUser) return;
+      try {
+        const isAdmin = window.isCurrentUserAdmin();
+        const cloudDocs = [];
+
+        if (isAdmin) {
+          const usersSnap = await getDocs(collection(fbDb, 'artifacts', APP_SCOPE, 'users'));
+          for (const uDoc of usersSnap.docs) {
+            const uidKey = uDoc.id;
+            const docsSnap = await getDocs(collection(fbDb, 'artifacts', APP_SCOPE, 'users', uidKey, 'rab_docs'));
+            docsSnap.forEach(d => {
+              const val = d.data();
+              if (val && val.id) {
+                cloudDocs.push({ ...val, ownerId: val.ownerId || uidKey });
+              }
+            });
+          }
+        } else {
+          const snap = await getDocs(collection(fbDb, 'artifacts', APP_SCOPE, 'users', fbUser.uid, 'rab_docs'));
+          snap.forEach(d => {
+            const val = d.data();
+            if (val && val.id) {
+              cloudDocs.push({ ...val, ownerId: val.ownerId || fbUser.uid });
+            }
+          });
+        }
+
+        const mergedMap = new Map();
+        cloudDocs.forEach(d => mergedMap.set(d.id, d));
+        rabDatabase = Array.from(mergedMap.values()).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+        saveDatabase();
+        if (currentPage === 'dashboard') renderDashboard();
+        window.updateCloudStatusUI('Tersinkron', true);
+      } catch (err) {
+        console.error('Firestore sync error:', err);
+        window.updateCloudStatusUI('Error Sync', false);
+      }
+    };
+
+    window.refreshCrewList = async function () {
+      const container = document.getElementById('crewManagementList');
+      if (!container) return;
+      if (!fbDb || !fbUser || !window.isCurrentUserAdmin()) {
+        container.innerHTML = `<div class="text-xs text-zinc-500">Hanya Admin yang dapat mengakses Manajemen Crew.</div>`;
+        return;
+      }
+      try {
+        const snap = await getDocs(collection(fbDb, 'artifacts', APP_SCOPE, 'users_directory'));
+        const users = [];
+        snap.forEach(d => users.push(d.data()));
+        if (!users.length) {
+          container.innerHTML = `<div class="text-xs text-zinc-500">Belum ada user terdaftar.</div>`;
           return;
         }
-        el.innerHTML = allUsersCache.map(u => {
-          const isMe = fbUser && u.uid === fbUser.uid;
-          const roleColor = u.role === 'admin' ? 'text-amber-500 bg-amber-500/15' : (u.role === 'blocked' ? 'text-red-500 bg-red-500/15' : 'text-blue-500 bg-blue-500/15');
+        container.innerHTML = users.map(u => {
+          const role = (u.role || 'crew').toLowerCase();
+          const isSelf = u.uid === fbUser.uid;
           return `
-            <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-9 h-9 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden flex items-center justify-center text-xs font-bold text-zinc-600 dark:text-zinc-300 shrink-0">
-                  ${u.photoURL ? `<img src="${u.photoURL}" class="w-full h-full object-cover" />` : escapeAttr((u.displayName || u.email || 'U').slice(0,2).toUpperCase())}
-                </div>
-                <div class="min-w-0">
-                  <p class="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white truncate">${escapeAttr(u.displayName || 'User')} ${isMe ? '<span class="text-[10px] text-orange-500">(Anda)</span>' : ''}</p>
-                  <p class="text-[11px] text-zinc-500 truncate">${escapeAttr(u.email || u.uid)}</p>
-                </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800">
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-zinc-900 dark:text-white truncate">${escapeAttr(u.name || u.email || u.uid)} ${isSelf ? '<span class="text-[10px] text-orange-500">(Anda)</span>' : ''}</p>
+                <p class="text-xs text-zinc-500 truncate">${escapeAttr(u.email || '-')}</p>
               </div>
               <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${roleColor}">${escapeAttr(u.role || 'crew')}</span>
-                <select ${isMe ? 'disabled' : ''} onchange="setUserRole('${u.uid}', this.value)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 disabled:opacity-50">
-                  <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
-                  <option value="crew" ${!u.role || u.role === 'crew' ? 'selected' : ''}>Crew</option>
-                  <option value="blocked" ${u.role === 'blocked' ? 'selected' : ''}>Block</option>
+                <select onchange="window.updateUserRole('${u.uid}', this.value)" ${isSelf ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                  <option value="admin" ${role === 'admin' ? 'selected' : ''}>Admin</option>
+                  <option value="crew" ${role === 'crew' ? 'selected' : ''}>Crew</option>
+                  <option value="blocked" ${role === 'blocked' ? 'selected' : ''}>Block</option>
                 </select>
               </div>
             </div>
@@ -4089,417 +4277,30 @@
         }).join('');
       } catch (err) {
         console.error(err);
-        el.innerHTML = `<div class="text-xs text-red-500 py-2">Gagal memuat daftar crew: ${escapeAttr(err.message)}</div>`;
+        container.innerHTML = `<div class="text-xs text-red-500">Gagal memuat daftar crew: ${escapeAttr(err.message)}</div>`;
       }
     };
 
-    window.setUserRole = async function (targetUid, newRole) {
-      if (!isCurrentUserAdmin() || !fbDb) return;
+    window.updateUserRole = async function (targetUid, newRole) {
+      if (!fbDb || !fbUser || !window.isCurrentUserAdmin()) return;
+      if (targetUid === fbUser.uid) return showToast('Tidak bisa mengubah peran akun sendiri.');
       try {
-        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users_directory', targetUid), { role: newRole }, { merge: true });
-        showToast(`Peran user berhasil diubah ke ${newRole.toUpperCase()}.`);
-        refreshCrewList();
-      } catch (err) {
-        showToast('Gagal mengubah peran: ' + err.message);
-      }
-    };
-
-    // --- SHARE / EXPORT MODAL (EXCEL / PDF / EXCEL BY WA) ---
-    window.openShareExportModal = function (rabId) {
-      const target = rabDatabase.find(r => r.id === rabId);
-      if (!target) return;
-      activeShareExportRabId = rabId;
-      document.getElementById('shareExportRabTitle').textContent = target.fileName || target.title || 'RAB';
-      document.getElementById('shareExportModal')?.classList.remove('hidden');
-    };
-    window.closeShareExportModal = function () {
-      document.getElementById('shareExportModal')?.classList.add('hidden');
-      activeShareExportRabId = '';
-    };
-
-    window.doShareExport = async function (mode) {
-      const target = rabDatabase.find(r => r.id === activeShareExportRabId);
-      if (!target) return;
-      // Muat sementara ke state agar export/preview menggunakan data RAB yang dipilih
-      state = normalizeState(JSON.parse(JSON.stringify(target.data)));
-      state.dbId = target.id;
-      if (target.fileName) state.fileName = target.fileName;
-      renderSheetTabs(); renderMeta(); renderCategories();
-      closeShareExportModal();
-
-      if (mode === 'pdf') {
-        exportPdf();
-        return;
-      }
-      if (mode === 'excel') {
-        await exportXlsx();
-        return;
-      }
-      if (mode === 'wa_excel') {
-        // Export Excel lengkap (logo, warna, rumus, spec) lalu share via Web Share API / WA
-        try {
-          const { buf, exportBase } = await buildRabWorkbookBuffer();
-          const fileName = `${exportBase}.xlsx`;
-          const file = new File([buf], fileName, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              title: state.fileName || 'File RAB',
-              text: `Berikut file RAB: ${state.fileName || 'RAB'}`,
-              files: [file]
-            });
-          } else {
-            // Fallback desktop: download file & buka WhatsApp
-            const blobUrl = URL.createObjectURL(file);
-            const a = document.createElement('a');
-            a.href = blobUrl;
-            a.download = fileName;
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
-            const waText = encodeURIComponent(`Halo, berikut file RAB *${state.fileName || 'RAB'}* (file Excel ${fileName} sudah diunduh, silakan lampirkan).`);
-            window.open(`https://wa.me/?text=${waText}`, '_blank');
-            showToast('Excel lengkap diunduh & WhatsApp dibuka. Silakan lampirkan file.');
-          }
-        } catch (err) {
-          showToast('Gagal share Excel ke WA: ' + err.message);
-        }
-      }
-    };
-
-    function resetMemoryForUserSwitch() {
-      undoStack = [];
-      redoStack = [];
-      updateHistoryButtons();
-      renderSheetTabs();
-      renderMeta();
-      renderCategories();
-      renderAdjWorkspace();
-      if (currentPage === 'dashboard') renderDashboard();
-    }
-
-    // --- LOAD RAB DOCS (ADMIN: SEMUA, CREW: MILIK SENDIRI + SHARED + HASIL EDIT BALIK) ---
-    function subscribeRabDocs() {
-      stopCloudListener();
-      if (!fbDb || !fbUser) return;
-
-      if (isCurrentUserAdmin()) {
-        const qRef = query(collectionGroup(fbDb, 'rab_docs'));
-        unsubSnapshot = onSnapshot(qRef, (snap) => {
-          const cloudDocs = [];
-          snap.forEach(d => cloudDocs.push({ id: d.id, ...d.data() }));
-          cloudDocs.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-          rabDatabase = cloudDocs;
-          const badge = document.getElementById('navRabCountBadge');
-          if (badge) badge.textContent = rabDatabase.length;
-          if (currentPage === 'dashboard') renderDashboard();
-        }, (err) => console.error('Admin snapshot error:', err));
-      } else {
-        const ownRef = collection(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs');
-        unsubSnapshot = onSnapshot(ownRef, (snap) => {
-          const ownDocs = [];
-          snap.forEach(d => ownDocs.push({ id: d.id, ...d.data() }));
-          ownDocs.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-          rabDatabase = ownDocs;
-          const badge = document.getElementById('navRabCountBadge');
-          if (badge) badge.textContent = rabDatabase.length;
-          if (currentPage === 'dashboard') renderDashboard();
-        }, (err) => console.error('Own docs snapshot error:', err));
-      }
-    }
-
-    async function initFirebase(cfgInput) {
-      stopCloudListener();
-      if (!cfgInput) { fbDb = null; fbAuth = null; updateCloudStatusUI(); return; }
-      try {
-        const cfg = typeof cfgInput === 'string' ? JSON.parse(cfgInput) : cfgInput;
-        if (!cfg || !cfg.projectId || !cfg.apiKey) throw new Error('Config Firebase tidak lengkap.');
-        for (const app of getApps()) await deleteApp(app);
-
-        const app = initializeApp(cfg);
-        fbAuth = getAuth(app);
-        fbDb = getFirestore(app);
-        window._fbModules = { collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, collectionGroup, query, where };
-
-        if (typeof fbUnsubAuth === 'function') fbUnsubAuth();
-        fbUnsubAuth = onAuthStateChanged(fbAuth, async (user) => {
-          stopCloudListener();
-          fbUser = user || null;
-          setAuthError('');
-
-          if (!fbUser) {
-            currentUserRole = 'crew';
-            rabDatabase = [];
-            const badge = document.getElementById('navRabCountBadge');
-            if (badge) badge.textContent = '0';
-            applyAuthGateUI();
-            updateCloudStatusUI('Belum Login', 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-500');
-            return;
-          }
-
-          // Langsung sembunyikan layar login begitu user terautentikasi
-          applyAuthGateUI();
-          try {
-            await ensureUserProfile(fbUser);
-          } catch (err) {
-            console.error('ensureUserProfile error:', err);
-          }
-          applyAuthGateUI();
-          if (currentUserRole === 'blocked') return;
-
-          await loadSettingsFromCloud(fbUser.uid);
-          resetMemoryForUserSwitch();
-          updateCloudStatusUI(`Terhubung (${fbUser.email}) • ${currentUserRole.toUpperCase()}`, 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500');
-          subscribeRabDocs();
-          if (isCurrentUserAdmin()) refreshCrewList();
-        });
+        const isBlocked = newRole === 'blocked';
+        await setDoc(doc(fbDb, 'artifacts', APP_SCOPE, 'users_directory', targetUid), {
+          role: newRole,
+          blocked: isBlocked,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        showToast(`Peran user diperbarui menjadi ${newRole.toUpperCase()}.`);
+        await window.refreshCrewList();
       } catch (err) {
         console.error(err);
-        fbDb = null; fbAuth = null;
-        setAuthError('Konfigurasi Firebase error: ' + (err?.message || err));
-        updateCloudStatusUI('Config Error', 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-500/15 text-red-500');
-      }
-    }
-
-    window.loginWithGoogle = async function () {
-      if (isAuthBusy) return;
-      setAuthError('');
-      setAuthButtonsBusy(true);
-      try {
-        if (!fbAuth) {
-          const saved = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
-          await initFirebase(saved ? JSON.parse(saved) : DEFAULT_FIREBASE_CONFIG);
-        }
-        if (!fbAuth) throw new Error('Konfigurasi Firebase belum siap.');
-        const provider = new GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
-        const cred = await signInWithPopup(fbAuth, provider);
-        fbUser = cred.user;
-        applyAuthGateUI();
-        showToast(`Login berhasil: ${cred.user.displayName || cred.user.email}`);
-      } catch (err) {
-        console.error(err);
-        const code = err?.code || '';
-        let msg = err?.message || 'Gagal login Google.';
-        if (code === 'auth/popup-closed-by-user') msg = 'Popup login ditutup sebelum selesai.';
-        else if (code === 'auth/popup-blocked') msg = 'Popup login diblokir browser. Izinkan pop-up untuk situs ini.';
-        else if (code === 'auth/unauthorized-domain') msg = 'Domain ini belum terdaftar di Firebase Authentication > Authorized domains.';
-        setAuthError(msg);
-        showToast(msg);
-      } finally {
-        setAuthButtonsBusy(false);
+        showToast('Gagal update peran: ' + err.message);
       }
     };
 
-    window.logoutGoogle = async function () {
-      if (isAuthBusy) return;
-      setAuthButtonsBusy(true);
-      stopCloudListener();
-      try { if (fbAuth) await signOut(fbAuth); } catch (err) {}
-      finally {
-        fbUser = null;
-        currentUserRole = 'crew';
-        rabDatabase = [];
-        try {
-          localStorage.removeItem(DB_STORAGE_KEY);
-          localStorage.removeItem(STORAGE_KEY);
-          localStorage.removeItem(ADJ_STORAGE_KEY);
-        } catch (_) {}
-        const badge = document.getElementById('navRabCountBadge');
-        if (badge) badge.textContent = '0';
-        setAuthError('');
-        applyAuthGateUI();
-        setAuthButtonsBusy(false);
-        showToast('Berhasil keluar dari akun Google.');
-      }
-    };
-
-    window.connectFirebaseFromUI = async function () {
-      const raw = (document.getElementById('firebaseConfigInput')?.value || '').trim();
-      if (!raw) return showToast('Tempelkan JSON firebaseConfig terlebih dahulu.');
-      try {
-        const parsed = JSON.parse(raw);
-        localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(parsed, null, 2));
-        await initFirebase(parsed);
-        showToast('Konfigurasi Firebase tersimpan.');
-      } catch (err) {
-        showToast('JSON firebaseConfig tidak valid: ' + err.message);
-      }
-    };
-
-    window.disconnectFirebase = async function () {
-      stopCloudListener();
-      if (fbAuth) { try { await signOut(fbAuth); } catch (_) {} }
-      localStorage.removeItem(FB_CONFIG_STORAGE_KEY);
-      fbDb = null; fbAuth = null; fbUser = null;
-      updateCloudStatusUI('Belum Terhubung');
-      applyAuthGateUI();
-      showToast('Koneksi Cloud diputus.');
-    };
-
-    window.syncDatabaseFromCloud = async function () {
-      if (!fbDb || !fbUser) return showToast('Login Google terlebih dahulu.');
-      subscribeRabDocs();
-      showToast('Sinkronisasi cloud aktif.');
-    };
-
-    const _origSwitchPage = window.switchPage;
-    if (typeof _origSwitchPage === 'function') {
-      window.switchPage = function (page) {
-        _origSwitchPage(page);
-        if (typeof window.applyAuthGateUI === 'function') window.applyAuthGateUI();
-        if (page === 'settings' && isCurrentUserAdmin()) refreshCrewList();
-      };
-    }
-
-    let isSavingToDb = false;
-    const origSaveDb = window.saveCurrentToDatabase;
-
-    window.saveCurrentToDatabase = async function () {
-      if (!fbUser || currentUserRole === 'blocked') {
-        return showToast('Login Google terlebih dahulu untuk menyimpan.');
-      }
-      if (isSavingToDb) return;
-      isSavingToDb = true;
-
-      try {
-        const cleanDisplayName = (fbUser.displayName || '').trim() || (fbUser.email ? fbUser.email.split('@')[0] : 'User');
-        const prevId = state.dbId;
-        const prevEntry = rabDatabase.find(r => r.id === prevId);
-
-        // Deteksi apakah dokumen yang sedang diedit adalah dokumen share milik user lain
-        const isSharedForeignEdit = !!(
-          prevEntry &&
-          prevEntry.ownerId &&
-          prevEntry.ownerId !== fbUser.uid
-        );
-
-        const originMeta = isSharedForeignEdit
-          ? {
-              originDocId: prevEntry.originDocId || prevEntry.id,
-              originOwnerId: prevEntry.originOwnerId || prevEntry.ownerId,
-              originOwnerName: prevEntry.originOwnerName || prevEntry.ownerName || '',
-              originOwnerEmail: prevEntry.originOwnerEmail || prevEntry.ownerEmail || ''
-            }
-          : (state.shareOrigin
-              ? {
-                  originDocId: state.shareOrigin.docId,
-                  originOwnerId: state.shareOrigin.ownerId,
-                  originOwnerName: state.shareOrigin.ownerName || '',
-                  originOwnerEmail: state.shareOrigin.ownerEmail || ''
-                }
-              : null);
-
-        let isNewEditCopy = false;
-        if (isSharedForeignEdit) {
-          const baseOriginId = prevEntry.originDocId || prevEntry.id;
-          const existingCopy = rabDatabase.find(
-            r => r.ownerId === fbUser.uid && r.originDocId === baseOriginId
-          );
-          if (existingCopy) {
-            state.dbId = existingCopy.id;
-          } else {
-            state.dbId = `edit_${fbUser.uid}_${baseOriginId}`;
-            isNewEditCopy = true;
-            const baseFileName = (state.fileName || prevEntry.fileName || 'RAB').replace(/\s*\(Edit .*\)$/i, '');
-            state.fileName = `${baseFileName} (Edit ${cleanDisplayName})`;
-          }
-          // Pertahankan origin untuk edit-edit berikutnya
-          state.shareOrigin = {
-            docId: originMeta.originDocId,
-            ownerId: originMeta.originOwnerId,
-            ownerName: originMeta.originOwnerName,
-            ownerEmail: originMeta.originOwnerEmail
-          };
-        }
-
-        // Simpan ke local state & rabDatabase dengan ID baru (dokumen asal tidak tersentuh)
-        await origSaveDb();
-
-        if (!fbDb || !fbUser) return;
-        const entry = rabDatabase.find(r => r.id === state.dbId);
-        if (!entry) return;
-
-        const { doc, setDoc } = window._fbModules;
-
-        entry.id = state.dbId;
-        entry.data.dbId = state.dbId;
-        entry.ownerId = isSharedForeignEdit ? fbUser.uid : (entry.ownerId || fbUser.uid);
-        entry.ownerEmail = isSharedForeignEdit ? (fbUser.email || '') : (entry.ownerEmail || fbUser.email || '');
-        entry.ownerName = isSharedForeignEdit
-          ? cleanDisplayName
-          : ((entry.ownerName && !entry.ownerName.includes('@')) ? entry.ownerName : cleanDisplayName);
-
-        if (originMeta) {
-          entry.originDocId = originMeta.originDocId;
-          entry.originOwnerId = originMeta.originOwnerId;
-          entry.originOwnerName = originMeta.originOwnerName;
-          entry.originOwnerEmail = originMeta.originOwnerEmail;
-          entry.isEditedFromShare = true;
-        }
-
-        entry.sharedWith = Array.from(new Set([
-          ...(Array.isArray(entry.sharedWith) ? entry.sharedWith : []),
-          ...(originMeta?.originOwnerId && originMeta.originOwnerId !== fbUser.uid ? [originMeta.originOwnerId] : [])
-        ]));
-        entry.updatedAt = new Date().toISOString();
-
-        // 1. Simpan salinan milik user yang mengedit
-        await setDoc(
-          doc(fbDb, 'artifacts', APP_ID, 'users', entry.ownerId, 'rab_docs', entry.id),
-          entry,
-          { merge: true }
-        );
-
-        // 2. Auto-share balik ke user asal sebagai dokumen terpisah (tidak menimpa dokumen asli)
-        if (originMeta && originMeta.originOwnerId && originMeta.originOwnerId !== fbUser.uid) {
-          const returnDocId = `return_${originMeta.originDocId}_${fbUser.uid}`;
-          const returnEntry = {
-            ...JSON.parse(JSON.stringify(entry)),
-            id: returnDocId,
-            data: { ...JSON.parse(JSON.stringify(entry.data)), dbId: returnDocId },
-            fileName: `${entry.fileName} — dari ${cleanDisplayName}`,
-            ownerId: originMeta.originOwnerId,
-            editorId: fbUser.uid,
-            editorName: cleanDisplayName,
-            editorEmail: fbUser.email || '',
-            isReturnedEdit: true,
-            isEditedFromShare: true,
-            sourceCopyId: entry.id,
-            sharedWith: [fbUser.uid],
-            updatedAt: new Date().toISOString()
-          };
-
-          await setDoc(
-            doc(fbDb, 'artifacts', APP_ID, 'users', originMeta.originOwnerId, 'rab_docs', returnDocId),
-            returnEntry,
-            { merge: true }
-          );
-
-          showToast(isNewEditCopy
-            ? 'Disimpan sebagai data baru & otomatis di-share balik ke user asal.'
-            : 'Perubahan tersimpan & otomatis tersinkron ke user asal.');
-        }
-
-        if (currentPage === 'dashboard') renderDashboard();
-        renderMeta();
-      } catch (err) {
-        console.error('Firestore save/auto-share error:', err);
-        showToast('Gagal simpan/auto-share: ' + (err?.message || err));
-      } finally {
-        isSavingToDb = false;
-      }
-    };
-
-    // AUTO-INIT Firebase saat halaman pertama kali dibuka agar sesi login langsung aktif
-    (async () => {
-      try {
-        const saved = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
-        await initFirebase(saved ? JSON.parse(saved) : DEFAULT_FIREBASE_CONFIG);
-      } catch (err) {
-        console.error('Auto initFirebase error:', err);
-      }
-    })();
-
+    updateAuthUI(null, null);
+    window.initFirebaseCloud();
   </script>
 </body>
 </html>
