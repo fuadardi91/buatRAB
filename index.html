@@ -1408,9 +1408,9 @@
                           </td>
                           <td class="px-2 py-1"><input type="text" value="${escapeAttr(ch.notes)}" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','notes',this.value)" onchange="autoLearnSuggestion('noteSuggestions', this.value)" placeholder="Spesifikasi..." class="cell-input text-xs text-zinc-700 dark:text-zinc-300" /></td>
                           <td class="px-1 py-1"><input type="number" value="${escapeAttr(ch.qty)}" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','qty',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
-                          <td class="px-1 py-1"><input type="text" value="${escapeAttr(ch.unitQty)}" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitQty',this.value)" onchange="autoLearnSuggestion('unitSuggestions', this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
+                          <td class="px-1 py-1"><input type="text" value="${escapeAttr(ch.unitQty)}" onfocus="showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitQty','${ch.id}')" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitQty',this.value); showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitQty','${ch.id}')" onchange="autoLearnSuggestion('unitSuggestions', this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
                           <td class="px-1 py-1">${ch.isSpecOnly ? `<div class="text-center text-[11px] text-zinc-400">—</div>` : `<input type="number" value="${escapeAttr(ch.freq)}" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','freq',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" />`}</td>
-                          <td class="px-1 py-1">${ch.isSpecOnly ? `<div class="text-center text-[11px] text-zinc-400">—</div>` : `<input type="text" value="${escapeAttr(ch.unitFreq)}" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitFreq',this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" />`}</td>
+                          <td class="px-1 py-1">${ch.isSpecOnly ? `<div class="text-center text-[11px] text-zinc-400">—</div>` : `<input type="text" value="${escapeAttr(ch.unitFreq)}" onfocus="showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitFreq',this.value); showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')" onchange="autoLearnSuggestion('unitSuggestions', this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" />`}</td>
                           <td class="px-2 py-1">${ch.isSpecOnly ? `<div class="text-right text-[11px] text-zinc-400">—</div>` : `<input type="number" value="${escapeAttr(ch.unitPrice)}" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitPrice',Number(this.value))" class="cell-input text-xs text-right text-zinc-800 dark:text-zinc-200" />`}</td>
                           <td class="px-3 py-1 text-right text-xs font-medium ${ch.isSpecOnly ? 'text-zinc-400' : 'text-zinc-700 dark:text-zinc-300'}" id="chSub_${ch.id}">${ch.isSpecOnly ? '—' : formatRp(chSub)}</td>
                           <td class="px-2 py-1 text-center"><button onclick="deleteChild('${cat.id}','${item.id}','${ch.id}')" class="p-1 text-zinc-400 hover:text-red-500">✕</button></td>
@@ -1429,9 +1429,9 @@
                         <td class="px-2 py-1.5 min-w-[180px]"><input type="text" value="${escapeAttr(item.subject)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" oninput="updateItemField('${cat.id}','${item.id}','subject',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" onchange="autoLearnSuggestion('subjectSuggestions',this.value)" placeholder="Nama item / paket..." class="cell-input text-xs sm:text-sm font-medium text-zinc-900 dark:text-white" /></td>
                         <td class="px-2 py-1.5 min-w-[200px]"><input type="text" value="${escapeAttr(item.notes)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" oninput="updateItemField('${cat.id}','${item.id}','notes',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" onchange="autoLearnSuggestion('noteSuggestions',this.value)" placeholder="Notes / varian..." class="cell-input text-xs text-zinc-700 dark:text-zinc-300" /></td>
                         <td class="px-1 py-1.5 w-16"><input type="number" value="${escapeAttr(item.qty)}" oninput="updateItemField('${cat.id}','${item.id}','qty',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
-                        <td class="px-1 py-1.5 w-20"><input type="text" value="${escapeAttr(item.unitQty)}" oninput="updateItemField('${cat.id}','${item.id}','unitQty',this.value)" onchange="autoLearnSuggestion('unitSuggestions',this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
+                        <td class="px-1 py-1.5 w-20"><input type="text" value="${escapeAttr(item.unitQty)}" onfocus="showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitQty')" oninput="updateItemField('${cat.id}','${item.id}','unitQty',this.value); showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitQty')" onchange="autoLearnSuggestion('unitSuggestions',this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
                         <td class="px-1 py-1.5 w-16"><input type="number" value="${escapeAttr(item.freq)}" oninput="updateItemField('${cat.id}','${item.id}','freq',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
-                        <td class="px-1 py-1.5 w-20"><input type="text" value="${escapeAttr(item.unitFreq)}" oninput="updateItemField('${cat.id}','${item.id}','unitFreq',this.value)" onchange="autoLearnSuggestion('unitSuggestions',this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
+                        <td class="px-1 py-1.5 w-20"><input type="text" value="${escapeAttr(item.unitFreq)}" onfocus="showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitFreq')" oninput="updateItemField('${cat.id}','${item.id}','unitFreq',this.value); showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitFreq')" onchange="autoLearnSuggestion('unitSuggestions',this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
                         <td class="px-2 py-1.5 w-32"><input type="number" value="${escapeAttr(item.unitPrice)}" oninput="updateItemField('${cat.id}','${item.id}','unitPrice',Number(this.value))" class="cell-input text-xs text-right text-zinc-800 dark:text-zinc-200" /></td>
                         <td class="px-3 py-1.5 w-32 text-right text-xs font-semibold text-zinc-900 dark:text-white" id="itemSub_${item.id}">${formatRp(itemSub)}</td>
                         <td class="px-2 py-1.5 w-32 text-center whitespace-nowrap">
@@ -1640,6 +1640,20 @@
       const dd = document.getElementById('suggestionDropdown');
       if (!matches.length) return hideSuggestions();
       dd.innerHTML = matches.map(n => `<button type="button" onmousedown="updateCatName('${catId}','${escapeAttr(n)}'); renderCategories(); hideSuggestions();" class="w-full text-left px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${escapeAttr(n)}</button>`).join('');
+      positionDropdown(inputEl);
+    }
+    function showUnitSuggestions(inputEl, targetType, catId, itemId, field, childId = '') {
+      const q = (inputEl.value || '').toLowerCase();
+      const matches = (masterData.unitSuggestions || []).filter(u => !q || u.toLowerCase().includes(q));
+      const dd = document.getElementById('suggestionDropdown');
+      if (!matches.length) return hideSuggestions();
+      dd.innerHTML = matches.map(u => {
+        const safe = escapeAttr(u);
+        const onSelect = targetType === 'child'
+          ? `updateChildField('${catId}','${itemId}','${childId}','${field}','${safe}'); renderCategories(); hideSuggestions();`
+          : `updateItemField('${catId}','${itemId}','${field}','${safe}'); renderCategories(); hideSuggestions();`;
+        return `<button type="button" onmousedown="${onSelect}" class="w-full text-left px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${safe}</button>`;
+      }).join('');
       positionDropdown(inputEl);
     }
     function showTemplateSuggestions(inputEl, catId, itemId, fieldType) {
