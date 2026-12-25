@@ -2701,6 +2701,9 @@
     // EDITOR CATEGORIES
     function renderCategories() {
       const container = document.getElementById('categoriesContainer');
+      const catBg = excelColors?.categoryBg || '#EDEDED';
+      const catText = excelColors?.categoryText || '#000000';
+
       container.innerHTML = state.categories.map((cat, catIdx) => {
         const catTotal = calcCategoryTotal(cat);
         return `
@@ -2709,20 +2712,23 @@
             ondragover="onCatDragOver(event)"
             ondragleave="onCatDragLeave(event)"
             ondrop="onCatDrop(event, '${cat.id}')">
-            <div class="px-4 py-3 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+
+            <!-- HEADER KATEGORI (MENGIKUTI MASTER WARNA EXCEL) -->
+            <div class="px-4 py-3 border-b border-zinc-200/80 dark:border-zinc-800/80 flex flex-wrap items-center justify-between gap-2"
+              style="background:${catBg}; color:${catText};">
               <div class="flex items-center gap-2.5 flex-1 min-w-[200px]">
-                <span draggable="true" ondragstart="onCatDragStart(event, '${cat.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan kategori" class="drag-handle text-zinc-400 hover:text-orange-500 px-1 text-sm leading-none">⋮⋮</span>
-                <span class="w-6 h-6 rounded-lg bg-orange-500/15 border border-orange-500/30 text-orange-500 text-xs font-bold flex items-center justify-center shrink-0">${catIdx + 1}</span>
+                <span draggable="true" ondragstart="onCatDragStart(event, '${cat.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan kategori" class="drag-handle opacity-60 hover:opacity-100 px-1 text-sm leading-none">⋮⋮</span>
+                <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 border border-current/25" style="background:rgba(255,255,255,0.35); color:${catText};">${catIdx + 1}</span>
                 <input type="text" value="${escapeAttr(cat.name)}"
                   onfocus="showCategorySuggestions(this, '${cat.id}')"
                   oninput="updateCatName('${cat.id}', this.value); showCategorySuggestions(this, '${cat.id}')"
                   onchange="autoLearnSuggestion('categorySuggestions', this.value)"
-                  class="bg-transparent border border-transparent hover:border-zinc-300 dark:hover:border-zinc-700 focus:border-orange-500 focus:outline-none rounded-lg px-2 py-1 text-sm font-bold tracking-wide text-zinc-900 dark:text-white uppercase w-full max-w-md" />
+                  style="color:${catText};"
+                  class="bg-transparent border border-transparent hover:border-black/20 focus:border-orange-500 focus:outline-none rounded-lg px-2 py-1 text-sm font-bold tracking-wide uppercase w-full max-w-md" />
               </div>
               <div class="flex items-center gap-3">
-                <span class="text-xs sm:text-sm font-bold text-orange-500" id="catTotal_${cat.id}">${formatRp(catTotal)}</span>
-                <button onclick="addItem('${cat.id}')" class="px-2.5 py-1 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-xs font-medium text-zinc-800 dark:text-zinc-200 transition">+ Item</button>
-                <button onclick="deleteCategory('${cat.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-red-500 hover:bg-red-500/10 transition" title="Hapus Kategori">✕</button>
+                <span class="text-xs sm:text-sm font-extrabold" id="catTotal_${cat.id}" style="color:${catText};">${formatRp(catTotal)}</span>
+                <button onclick="deleteCategory('${cat.id}')" class="p-1.5 rounded-lg opacity-70 hover:opacity-100 hover:bg-black/10 transition" title="Hapus Kategori" style="color:${catText};">✕</button>
               </div>
             </div>
 
@@ -2732,24 +2738,21 @@
                   <tr class="text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 bg-zinc-100/70 dark:bg-zinc-900/50 border-b border-zinc-200 dark:border-zinc-800">
                     <th class="px-2 py-2.5 text-center w-14">No</th>
                     <th class="px-2 py-2.5 min-w-[180px]">Subject</th>
-                    <th class="px-2 py-2.5 min-w-[200px]">Notes / Spesifikasi</th>
+                    <th class="px-2 py-2.5 min-w-[230px]">Notes / Spesifikasi</th>
                     <th class="px-1 py-2.5 text-center w-16">Qty</th>
                     <th class="px-1 py-2.5 w-20">Satuan</th>
                     <th class="px-1 py-2.5 text-center w-16">Freq</th>
                     <th class="px-1 py-2.5 w-20">Satuan</th>
                     <th class="px-2 py-2.5 text-right w-32">Unit Price</th>
                     <th class="px-3 py-2.5 text-right w-32">Sub Total</th>
-                    <th class="px-2 py-2.5 text-center w-32">Aksi</th>
+                    <th class="px-2 py-2.5 text-center w-10"></th>
                   </tr>
                 </thead>
                 <tbody>
                   ${cat.items.map((item, idx) => {
                     const itemSub = calcItemSubTotal(item);
                     const childrenHtml = (item.children || []).map(ch => {
-                      const chPriceNum = Number(ch.unitPrice) || 0;
-                      const chHasPrice = chPriceNum > 0;
-                      const chSub = chHasPrice ? calcItemSubTotal(ch) : 0;
-                      const chDisplayPrice = chHasPrice ? formatThousands(chPriceNum) : '';
+                      const chSub = ch.isSpecOnly ? 0 : calcItemSubTotal(ch);
                       return `
                         <tr class="border-b border-zinc-100 dark:border-zinc-800/50 bg-zinc-50/70 dark:bg-zinc-900/20"
                           ondragover="onChildDragOver(event)"
@@ -2758,31 +2761,43 @@
                           <td class="px-2 py-1 text-center text-[10px] text-zinc-400 whitespace-nowrap">
                             <span draggable="true" ondragstart="onChildDragStart(event, '${cat.id}', '${item.id}', '${ch.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan spec" class="drag-handle inline-block mr-0.5 text-zinc-400 hover:text-orange-500">⋮⋮</span>↳
                           </td>
-                          <td class="px-2 py-1">
-                            <span class="px-2 py-0.5 rounded text-[10px] font-semibold border transition ${chHasPrice ? 'bg-orange-500/15 border-orange-500/30 text-orange-500' : 'bg-zinc-200 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300'}" id="chBadge_${ch.id}">
-                              ${chHasPrice ? 'Harga' : 'Spec'}
-                            </span>
+                          <td class="px-2 py-1 text-[10px] text-zinc-400 italic pl-3">
+                            ${ch.isSpecOnly ? 'Desc' : 'Desc (Harga)'}
                           </td>
-                          <td class="px-2 py-1"><input type="text" value="${escapeAttr(ch.notes)}" onfocus="showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','notes',this.value); showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')" onchange="autoLearnSuggestion('noteSuggestions', this.value)" placeholder="Spesifikasi / notes..." class="cell-input text-xs text-zinc-700 dark:text-zinc-300" /></td>
+                          <td class="px-2 py-1">
+                            <input type="text" value="${escapeAttr(ch.notes)}"
+                              onfocus="showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')"
+                              oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','notes',this.value); showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')"
+                              onchange="autoLearnSuggestion('noteSuggestions', this.value)"
+                              placeholder="Spesifikasi / deskripsi..."
+                              class="cell-input text-xs text-zinc-700 dark:text-zinc-300" />
+                          </td>
                           <td class="px-1 py-1"><input type="number" value="${escapeAttr(ch.qty)}" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','qty',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
                           <td class="px-1 py-1"><input type="text" value="${escapeAttr(ch.unitQty)}" onfocus="showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitQty','${ch.id}')" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitQty',this.value); showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitQty','${ch.id}')" onchange="autoLearnSuggestion('unitSuggestions', this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
-                          <td class="px-1 py-1"><input type="number" value="${escapeAttr(ch.freq ?? '')}" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','freq',this.value === '' ? '' : Number(this.value))" placeholder="-" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
-                          <td class="px-1 py-1"><input type="text" value="${escapeAttr(ch.unitFreq ?? '')}" onfocus="showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitFreq',this.value); showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')" onchange="autoLearnSuggestion('unitSuggestions', this.value)" placeholder="hari" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
-                          <td class="px-2 py-1"><input type="text" inputmode="numeric" value="${escapeAttr(chDisplayPrice)}" placeholder="Opsional" oninput="const num = parseThousands(this.value); this.value = num === 0 ? '' : formatThousands(num); updateChildField('${cat.id}','${item.id}','${ch.id}','unitPrice', num === 0 ? '' : num);" class="cell-input text-xs text-right tabular-nums text-zinc-800 dark:text-zinc-200" /></td>
-                          <td class="px-3 py-1 text-right text-xs font-medium ${chHasPrice ? 'text-zinc-700 dark:text-zinc-300' : 'text-zinc-400'}" id="chSub_${ch.id}">${chHasPrice ? formatRp(chSub) : '—'}</td>
-                          <td class="px-2 py-1 text-center"><button onclick="deleteChild('${cat.id}','${item.id}','${ch.id}')" class="p-1 text-zinc-400 hover:text-red-500">✕</button></td>
+                          <td class="px-1 py-1">
+                            <input type="number" value="${ch.isSpecOnly ? '' : escapeAttr(ch.freq)}" placeholder="—"
+                              oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','freq',Number(this.value)||0)"
+                              class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" />
+                          </td>
+                          <td class="px-1 py-1">
+                            <input type="text" value="${ch.isSpecOnly ? '' : escapeAttr(ch.unitFreq)}" placeholder="—"
+                              onfocus="showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')"
+                              oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitFreq',this.value); showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')"
+                              onchange="autoLearnSuggestion('unitSuggestions', this.value)"
+                              class="cell-input text-xs text-zinc-500 dark:text-zinc-400" />
+                          </td>
+                          <td class="px-2 py-1">
+                            <input type="text" inputmode="numeric"
+                              value="${ch.isSpecOnly ? '' : escapeAttr(formatThousands(ch.unitPrice))}"
+                              placeholder="0 (Spec)"
+                              oninput="updateChildPriceSmart(this, '${cat.id}', '${item.id}', '${ch.id}')"
+                              class="cell-input text-xs text-right tabular-nums text-zinc-800 dark:text-zinc-200" />
+                          </td>
+                          <td class="px-3 py-1 text-right text-xs font-medium ${ch.isSpecOnly ? 'text-zinc-400' : 'text-zinc-700 dark:text-zinc-300'}" id="chSub_${ch.id}">${ch.isSpecOnly ? '—' : formatRp(chSub)}</td>
+                          <td class="px-2 py-1 text-center"><button onclick="deleteChild('${cat.id}','${item.id}','${ch.id}')" class="p-1 text-zinc-400 hover:text-red-500" title="Hapus Desc">✕</button></td>
                         </tr>
                       `;
                     }).join('');
-                    const addSpecFooterRow = `
-                      <tr class="border-b border-zinc-200 dark:border-zinc-800/70 bg-zinc-50/40 dark:bg-zinc-900/10">
-                        <td colspan="10" class="px-3 py-1.5 pl-10">
-                          <button onclick="addChild('${cat.id}','${item.id}',true)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 hover:border-orange-500 bg-transparent hover:bg-orange-500/10 text-[11px] font-medium text-zinc-500 dark:text-zinc-400 hover:text-orange-500 transition">
-                            + Tambah Notes / Spec
-                          </button>
-                        </td>
-                      </tr>
-                    `;
 
                     return `
                       <tr class="border-b border-zinc-200 dark:border-zinc-800/80 hover:bg-zinc-50 dark:hover:bg-zinc-900/30 transition"
@@ -2793,35 +2808,74 @@
                           <span draggable="true" ondragstart="onItemDragStart(event, '${cat.id}', '${item.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan item" class="drag-handle inline-block mr-1 text-zinc-400 hover:text-orange-500">⋮⋮</span>${idx + 1}
                         </td>
                         <td class="px-2 py-1.5 min-w-[180px]"><input type="text" value="${escapeAttr(item.subject)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" oninput="updateItemField('${cat.id}','${item.id}','subject',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" onchange="autoLearnSuggestion('subjectSuggestions',this.value)" placeholder="Nama item / paket..." class="cell-input text-xs sm:text-sm font-medium text-zinc-900 dark:text-white" /></td>
-                        <td class="px-2 py-1.5 min-w-[200px]"><input type="text" value="${escapeAttr(item.notes)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" oninput="updateItemField('${cat.id}','${item.id}','notes',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" onchange="autoLearnSuggestion('noteSuggestions',this.value)" placeholder="Notes / varian..." class="cell-input text-xs text-zinc-700 dark:text-zinc-300" /></td>
+                        <td class="px-2 py-1.5 min-w-[230px]">
+                          <div class="flex items-center gap-1.5">
+                            <input type="text" value="${escapeAttr(item.notes)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" oninput="updateItemField('${cat.id}','${item.id}','notes',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" onchange="autoLearnSuggestion('noteSuggestions',this.value)" placeholder="Notes / varian..." class="cell-input text-xs text-zinc-700 dark:text-zinc-300 flex-1 min-w-0" />
+                            <button type="button" onclick="addChild('${cat.id}','${item.id}',true)" title="Tambah Deskripsi / Spec (otomatis berharga jika isi Unit Price > 0)" class="px-2 py-1 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-orange-500/20 hover:text-orange-500 text-[10px] font-semibold text-zinc-700 dark:text-zinc-200 shrink-0 transition">+Desc</button>
+                          </div>
+                        </td>
                         <td class="px-1 py-1.5 w-16"><input type="number" value="${escapeAttr(item.qty)}" oninput="updateItemField('${cat.id}','${item.id}','qty',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
                         <td class="px-1 py-1.5 w-20"><input type="text" value="${escapeAttr(item.unitQty)}" onfocus="showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitQty')" oninput="updateItemField('${cat.id}','${item.id}','unitQty',this.value); showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitQty')" onchange="autoLearnSuggestion('unitSuggestions',this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
                         <td class="px-1 py-1.5 w-16"><input type="number" value="${escapeAttr(item.freq)}" oninput="updateItemField('${cat.id}','${item.id}','freq',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
                         <td class="px-1 py-1.5 w-20"><input type="text" value="${escapeAttr(item.unitFreq)}" onfocus="showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitFreq')" oninput="updateItemField('${cat.id}','${item.id}','unitFreq',this.value); showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitFreq')" onchange="autoLearnSuggestion('unitSuggestions',this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
                         <td class="px-2 py-1.5 w-32"><input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(item.unitPrice))}" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); updateItemField('${cat.id}','${item.id}','unitPrice',num);" class="cell-input text-xs text-right tabular-nums text-zinc-800 dark:text-zinc-200" /></td>
                         <td class="px-3 py-1.5 w-32 text-right text-xs font-semibold text-zinc-900 dark:text-white" id="itemSub_${item.id}">${formatRp(itemSub)}</td>
-                        <td class="px-2 py-1.5 w-32 text-center whitespace-nowrap">
-                          <button onclick="addChild('${cat.id}','${item.id}',true)" title="Tambah Spec (tanpa harga)" class="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-[10px] font-semibold text-zinc-700 dark:text-zinc-200 mr-1">+Spec</button>
-                          <button onclick="addChild('${cat.id}','${item.id}',false)" title="Tambah Sub-item berharga" class="px-1.5 py-0.5 rounded bg-orange-500/15 hover:bg-orange-500/25 text-[10px] font-semibold text-orange-500 mr-1">+Sub</button>
-                          <button onclick="deleteItem('${cat.id}','${item.id}')" title="Hapus Item" class="p-1 text-zinc-400 hover:text-red-500">✕</button>
+                        <td class="px-2 py-1.5 w-10 text-center">
+                          <button onclick="deleteItem('${cat.id}','${item.id}')" title="Hapus Subject" class="p-1 text-zinc-400 hover:text-red-500">✕</button>
                         </td>
                       </tr>
                       ${childrenHtml}
-                      ${addSpecFooterRow}
                     `;
                   }).join('')}
                 </tbody>
               </table>
+            </div>
+
+            <!-- TOMBOL + SUBJECT DI PALING BAWAH BOX KATEGORI -->
+            <div class="px-4 py-2.5 bg-zinc-50/80 dark:bg-[#18181b]/70 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-start">
+              <button type="button" onclick="addItem('${cat.id}')" class="px-3 py-1.5 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-orange-500 hover:text-white text-xs font-semibold text-zinc-700 dark:text-zinc-200 transition">
+                + Subject
+              </button>
             </div>
           </section>
         `;
       }).join('');
     }
 
-    function addCategory() {
+    // Otomatis aktifkan harga jika Unit Price != 0, kembali ke spec jika 0 / kosong
+    function updateChildPriceSmart(inputEl, catId, itemId, childId) {
+      const cat = state.categories.find(c => c.id === catId);
+      const item = cat?.items.find(i => i.id === itemId);
+      const ch = item?.children.find(x => x.id === childId);
+      if (!ch) return;
+
       const prev = snapshotState();
-      state.categories.push({ id: uid(), name: 'KATEGORI BARU', items: [{ id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, children: [] }] });
-      saveState(); pushHistory(prev); renderCategories();
+      const num = parseThousands(inputEl.value);
+      inputEl.value = num === 0 && inputEl.value === '' ? '' : formatThousands(num);
+
+      if (num > 0) {
+        ch.isSpecOnly = false;
+        ch.unitPrice = num;
+        if (!ch.freq || Number(ch.freq) === 0) ch.freq = 1;
+        if (!ch.unitFreq) ch.unitFreq = 'hari';
+      } else {
+        ch.isSpecOnly = true;
+        ch.unitPrice = '';
+        ch.freq = '';
+        ch.unitFreq = '';
+      }
+
+      saveState();
+      pushHistory(prev);
+
+      const subEl = document.getElementById(`chSub_${ch.id}`);
+      if (subEl) {
+        subEl.textContent = ch.isSpecOnly ? '—' : formatRp(calcItemSubTotal(ch));
+        subEl.className = `px-3 py-1 text-right text-xs font-medium ${ch.isSpecOnly ? 'text-zinc-400' : 'text-zinc-700 dark:text-zinc-300'}`;
+      }
+      const catEl = document.getElementById(`catTotal_${cat.id}`);
+      if (catEl) catEl.textContent = formatRp(calcCategoryTotal(cat));
+      renderSummary();
     }
     function updateCatName(catId, val) {
       const cat = state.categories.find(c => c.id === catId); if (!cat) return;
