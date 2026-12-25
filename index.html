@@ -312,9 +312,7 @@
           <span id="gateLoginLabel">Masuk dengan Google</span>
         </button>
 
-        <p class="text-[11px] text-zinc-400">
-          Butuh ubah konfigurasi Firebase? <button type="button" onclick="openSettingsModal('cloud')" class="text-orange-500 font-semibold hover:underline">Buka Cloud Sync</button>
-        </p>
+
       </div>
     </div>
 
@@ -579,7 +577,6 @@
           <button id="tabBtnUnits" onclick="switchSettingsTab('units')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Satuan</button>
           <button id="tabBtnColors" onclick="switchSettingsTab('colors')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Warna Excel</button>
           <button id="tabBtnAi" onclick="switchSettingsTab('ai')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">AI Import</button>
-          <button id="tabBtnCloud" onclick="switchSettingsTab('cloud')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Cloud Sync</button>
           <button id="tabBtnCrew" onclick="switchSettingsTab('crew')" class="hidden px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Manajemen Crew</button>
         </div>
 
@@ -2175,11 +2172,25 @@
       showToast('RAB berhasil diduplikat.');
     }
 
-    function deleteRabFromDatabase(id) {
+    async function deleteRabFromDatabase(id) {
+      const target = rabDatabase.find(r => r.id === id);
       rabDatabase = rabDatabase.filter(r => r.id !== id);
       saveDatabase();
       renderDashboard();
-      showToast('RAB dihapus dari Database.');
+
+      if (fbDb && fbUser && window._fbModules) {
+        try {
+          const { doc, deleteDoc } = window._fbModules;
+          const ownerId = target?.ownerId || fbUser.uid;
+          await deleteDoc(doc(fbDb, 'artifacts', APP_ID, 'users', ownerId, 'rab_docs', id));
+          showToast('RAB dihapus permanen dari Database & Cloud.');
+        } catch (err) {
+          console.error('Gagal hapus di Firestore:', err);
+          showToast('Terhapus lokal, tapi gagal hapus di Cloud: ' + err.message);
+        }
+      } else {
+        showToast('RAB dihapus dari Database.');
+      }
     }
 
     function renderDashboard() {
@@ -3061,10 +3072,10 @@
 
     // SETTINGS TABS & MANAGERS
     function switchSettingsTab(tab) {
-      if (tab === 'crew' && typeof window.isCurrentUserAdmin === 'function' && !window.isCurrentUserAdmin()) {
+      if ((tab === 'crew' || tab === 'cloud') && typeof window.isCurrentUserAdmin === 'function' && !window.isCurrentUserAdmin()) {
         tab = 'categories';
       }
-      ['categories','templates','subjects','notes','units','colors','ai','cloud','crew'].forEach(k => {
+      ['categories','templates','subjects','notes','units','colors','ai','crew'].forEach(k => {
         const cap = k.charAt(0).toUpperCase() + k.slice(1);
         document.getElementById('settingsTab' + cap)?.classList.toggle('hidden', k !== tab);
         const btn = document.getElementById('tabBtn' + cap);
@@ -3616,6 +3627,8 @@
       if (blockedOverlay) blockedOverlay.classList.add('hidden');
 
       if (tabCrew) tabCrew.classList.toggle('hidden', !isCurrentUserAdmin());
+      const tabCloud = document.getElementById('tabBtnCloud');
+      if (tabCloud) tabCloud.classList.toggle('hidden', !isCurrentUserAdmin());
 
       if (fbUser) {
         if (overlay) overlay.classList.add('hidden');
