@@ -378,7 +378,6 @@
               </button>
             </div>
           </div>
-          <button id="aiAmbiguousBadgeBtn" onclick="openAiAmbiguousModal()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-600 dark:text-amber-400 transition">⚠ <span id="aiAmbiguousCount">0</span> Ambigu</button>
           <button onclick="openPreviewModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-600 dark:text-blue-400 transition">👁 Preview</button>
           <div class="relative inline-block">
             <button id="exportDropdownBtn" onclick="toggleExportMenu(event)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white shadow-lg shadow-orange-500/20 inline-flex items-center gap-1.5 transition">
@@ -726,25 +725,6 @@
       </div>
       <div class="px-5 py-3.5 bg-zinc-50 dark:bg-[#18181b] border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-end gap-2">
         <button onclick="closeImportErrorModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-red-600 hover:bg-red-700 text-white transition">Mengerti</button>
-      </div>
-    </div>
-  </div>
-
-
-
-  <!-- AI AMBIGUOUS ITEMS MODAL -->
-  <div id="aiAmbiguousModal" onclick="if (event.target === this) closeAiAmbiguousModal();" class="fixed inset-0 z-[95] hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-[#111113] border border-amber-500/30 rounded-2xl w-full max-w-2xl max-h-[80vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="px-5 py-4 bg-amber-500/10 border-b border-amber-500/20 flex items-center justify-between gap-2">
-        <div>
-          <h3 class="text-sm sm:text-base font-bold text-amber-600 dark:text-amber-400">Review Item Ambigu (Import AI)</h3>
-          <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Periksa baris berikut yang terdeteksi memiliki selisih hitung atau data kurang lengkap.</p>
-        </div>
-        <button onclick="closeAiAmbiguousModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
-      </div>
-      <div id="aiAmbiguousList" class="flex-1 overflow-y-auto p-4 space-y-2.5 text-xs"></div>
-      <div class="px-5 py-3.5 bg-zinc-50 dark:bg-[#18181b] border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-end gap-2">
-        <button onclick="closeAiAmbiguousModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white transition">Tutup & Periksa di Editor</button>
       </div>
     </div>
   </div>
@@ -3522,248 +3502,194 @@
       }
     }
 
-    let lastAiAmbiguousItems = [];
-
-    function showImportError(title, message) {
-      if (typeof showImportErrorModal === 'function') {
-        showImportErrorModal(title, message);
-      } else {
-        showToast(`${title}: ${message}`);
-      }
-    }
-
-    function updateAmbiguousBadge() {
-      const btn = document.getElementById('aiAmbiguousBadgeBtn');
-      const cnt = document.getElementById('aiAmbiguousCount');
-      const total = Array.isArray(lastAiAmbiguousItems) ? lastAiAmbiguousItems.length : 0;
-      if (cnt) cnt.textContent = String(total);
-      if (btn) btn.classList.toggle('hidden', total === 0);
-    }
-
-    function openAiAmbiguousModal() {
-      const listEl = document.getElementById('aiAmbiguousList');
-      if (!listEl) return;
-      if (!lastAiAmbiguousItems.length) {
-        listEl.innerHTML = `<div class="text-center text-zinc-500 py-6">Tidak ada item ambigu yang terdeteksi.</div>`;
-      } else {
-        listEl.innerHTML = lastAiAmbiguousItems.map((it, idx) => `
-          <div class="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-zinc-900 dark:text-white">${idx + 1}. ${escapeAttr(it.subject || '(Tanpa Subject)')}</span>
-              <span class="px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-[10px] font-mono text-zinc-600 dark:text-zinc-300">${escapeAttr(it.sourceSheet)} • Baris ${escapeAttr(it.sourceRow)}</span>
-            </div>
-            <p class="text-[11px] text-zinc-500 dark:text-zinc-400">
-              Kategori: <strong class="text-zinc-700 dark:text-zinc-200">${escapeAttr(it.category || '-')}</strong>
-              • Qty: ${it.qty} • Freq: ${it.freq} • Unit: ${formatRp(it.unitPrice)}
-            </p>
-            <p class="text-[11px] font-medium text-amber-600 dark:text-amber-400">⚠ ${escapeAttr(it.ambiguousReason)}</p>
-          </div>
-        `).join('');
-      }
-      document.getElementById('aiAmbiguousModal')?.classList.remove('hidden');
-    }
-
-    function closeAiAmbiguousModal() {
-      document.getElementById('aiAmbiguousModal')?.classList.add('hidden');
-    }
-
-    function serializeWorkbookForGemini(workbook) {
-      const sheetsPayload = [];
-      workbook.eachSheet((ws, sheetId) => {
-        const rows = [];
-        ws.eachRow({ includeEmpty: false }, (row, rowNumber) => {
-          const cells = [];
-          row.eachCell({ includeEmpty: false }, (cell) => {
-            const raw = cell.value && typeof cell.value === 'object'
-              ? (cell.value.result ?? cell.value.text ?? (Array.isArray(cell.value.richText) ? cell.value.richText.map(t => t.text).join('') : JSON.stringify(cell.value)))
-              : cell.value;
-            const val = String(raw ?? '').trim();
-            if (val !== '') cells.push(`${cell.address}:${val}`);
-          });
-          if (cells.length) rows.push(`[R${rowNumber}] ${cells.join(' | ')}`);
-        });
-        if (rows.length) {
-          sheetsPayload.push({
-            sheetIndex: sheetId - 1,
-            sheetName: ws.name,
-            rowCount: ws.rowCount,
-            rowsText: rows.join('\n')
-          });
-        }
-      });
-      return sheetsPayload;
-    }
-
-    function validateImportedItems(sheets) {
-      const ambiguous = [];
-      (sheets || []).forEach(sh => {
-        const sName = sh.meta?.sheetName || 'Sheet';
-        (sh.categories || []).forEach(cat => {
-          (cat.items || []).forEach(item => {
-            const qty = Number(item.qty) || 0;
-            const freq = Number(item.freq) || 0;
-            const unitPrice = Number(item.unitPrice) || 0;
-            const computed = qty * freq * unitPrice;
-            const reasons = [];
-
-            if (item.isAmbiguous && item.ambiguousReason) reasons.push(item.ambiguousReason);
-            if (unitPrice > 0 && (qty === 0 || freq === 0)) reasons.push('Harga satuan ada tapi Qty/Freq kosong atau 0');
-            if (item.reportedTotal && computed > 0 && Math.abs(computed - Number(item.reportedTotal)) > 1) {
-              reasons.push(`Selisih hitung (${computed.toLocaleString('id-ID')}) vs sheet (${Number(item.reportedTotal).toLocaleString('id-ID')})`);
-            }
-            if (!item.subject && !item.notes) reasons.push('Subject dan Notes kosong');
-
-            if (reasons.length) {
-              item.isAmbiguous = true;
-              item.ambiguousReason = reasons.join('; ');
-              ambiguous.push({
-                sourceSheet: sName,
-                sourceRow: item.sourceRow || '?',
-                category: cat.name,
-                subject: item.subject,
-                qty,
-                freq,
-                unitPrice,
-                ambiguousReason: item.ambiguousReason
-              });
-            }
-          });
-        });
-      });
-      return ambiguous;
-    }
-
-    async function handleImportXlsxWithAI(event) {
-      const file = event.target.files?.[0];
-      event.target.value = '';
-      if (!file) return;
-
-      const apiKey = getGeminiApiKey();
-      if (!apiKey) {
-        openSettingsModal('ai');
-        showImportError('API Key Kosong', 'Isi Gemini API Key dulu di Pengaturan → AI Import.');
-        return;
-      }
-
-      showAiLoading('Membaca File Excel...', `Sedang menganalisis "${file.name}" dengan Gemini AI...`);
-
+    async function handleImportXlsxWithAI(e) {
+      const file = e.target.files?.[0]; if (!file) return;
       try {
-        const buffer = await file.arrayBuffer();
-        const wb = new ExcelJS.Workbook();
-        await wb.xlsx.load(buffer);
-        const sheetsPayload = serializeWorkbookForGemini(wb);
+        const apiKey = getGeminiApiKey();
+        if (!apiKey) {
+          openSettingsModal('ai');
+          showImportErrorModal('API Key Gemini Belum Diatur', 'Masukkan Gemini API Key terlebih dahulu di menu Pengaturan → AI Import sebelum menggunakan fitur Import AI.');
+          return;
+        }
+        showAiLoading('Membaca File Excel...', `Sedang menganalisis "${file.name}" dengan Gemini AI...`);
+        const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
+        if (!wb.worksheets.length) throw new Error('Sheet tidak ditemukan di dalam file.');
+        // Baca SEMUA worksheet dan seluruh area data yang benar-benar terisi.
+        // Tidak ada lagi batas 180 baris / 14 kolom atau ketergantungan pada sheet pertama.
+        const workbookSheets = [];
+        const rows = [];
+        const columnName = (index) => {
+          let n = index;
+          let name = '';
+          while (n > 0) {
+            const rem = (n - 1) % 26;
+            name = String.fromCharCode(65 + rem) + name;
+            n = Math.floor((n - 1) / 26);
+          }
+          return name;
+        };
 
-        if (!sheetsPayload.length) {
-          throw new Error('Tidak ada data yang terbaca di dalam file Excel.');
+        for (const sheet of wb.worksheets) {
+          const sheetRows = [];
+          const lastRow = sheet.actualRowCount || sheet.rowCount || 0;
+          const lastCol = sheet.actualColumnCount || sheet.columnCount || 0;
+
+          for (let r = 1; r <= lastRow; r++) {
+            const cells = [];
+            for (let c = 1; c <= lastCol; c++) {
+              const value = getCellText(sheet.getCell(r, c));
+              if (value !== '') cells.push(`${columnName(c)}=${value}`);
+            }
+            if (cells.length) {
+              const rowText = `R${r}: ${cells.join(' | ')}`;
+              sheetRows.push(rowText);
+              rows.push(`[SHEET: ${sheet.name}] ${rowText}`);
+            }
+          }
+
+          if (sheetRows.length) {
+            workbookSheets.push({ name: sheet.name, rowCount: sheetRows.length });
+          }
         }
 
-        showAiLoading('Memetakan Data RAB...', `Gemini sedang memproses ${sheetsPayload.length} sheet...`);
+        if (!rows.length) throw new Error('Tidak ada data yang terbaca di seluruh worksheet file Excel.');
 
-        const systemInstruction = [
-          'Kamu adalah parser RAB event production.',
-          'Lakukan Smart Header Detection, Category Recognition, Smart Mapping, Specification Recognition, Data Preservation, dan Ambiguous Detection.',
-          'Pertahankan semua sheet secara terpisah. Jangan mengarang angka atau menggabungkan baris yang berbeda.',
-          'Kembalikan HANYA JSON valid (tanpa markdown) dengan struktur:',
-          '{"fileName":string,"sheets":[{"sheetName":string,"title":string,"venue":string,"date":string,"includePpn":boolean,"ppnPercent":number,"categories":[{"name":string,"items":[{"subject":string,"notes":string,"qty":number,"unitQty":string,"freq":number,"unitFreq":string,"unitPrice":number,"reportedTotal":number|null,"sourceRow":number|null,"isAmbiguous":boolean,"ambiguousReason":string,"children":[{"isSpecOnly":boolean,"notes":string,"qty":number,"unitQty":string,"freq":number|string,"unitFreq":string,"unitPrice":number|string}]}]}]}]}.'
-        ].join(' ');
+        showAiLoading('Memetakan Data RAB...', `Gemini AI sedang menganalisis ${workbookSheets.length} worksheet dan ${rows.length} baris data...`);
+        const rabSystemPrompt = `Kamu adalah RAB ANALYST, spesialis membaca dan menormalisasi dokumen Rencana Anggaran Biaya (RAB) untuk aplikasi RAB Studio.
 
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              system_instruction: { parts: [{ text: systemInstruction }] },
-              contents: [{ role: 'user', parts: [{ text: JSON.stringify({ fileName: file.name, sheets: sheetsPayload }) }] }],
-              generationConfig: {
-                responseMimeType: 'application/json',
-                temperature: 0.1
+TUJUAN UTAMA
+Ubah data workbook menjadi struktur RAB Studio tanpa mengubah makna, urutan, atau nilai sumber.
+
+CARA MENGANALISIS
+1. Analisis seluruh worksheet yang disediakan. Penanda [SHEET: ...] adalah nama sheet dan R<n> adalah nomor baris asli. Huruf A, B, C, dan seterusnya menunjukkan posisi kolom.
+2. Temukan header berdasarkan isi dan konteks, bukan berdasarkan nomor baris tetap. Nama header dapat berupa variasi bahasa Indonesia/Inggris atau singkatan.
+3. Petakan sinonim kolom: nama/uraian/description/item/pekerjaan/subject → subject atau notes; volume/qty/quantity/jumlah → qty; satuan/unit/uom → unitQty; frekuensi/freq/kali/durasi → freq; satuan frekuensi/day/hari → unitFreq; harga satuan/unit price/rate/price → unitPrice.
+4. Bedakan judul dan metadata, kategori, subkategori, item utama, rincian spesifikasi, baris catatan, subtotal, pajak, dan grand total.
+5. Baris yang hanya berisi judul kategori tidak boleh dibuat menjadi item. Baris subtotal/total/pajak tidak boleh dibuat menjadi item pekerjaan.
+6. Jika satu item memiliki beberapa baris rincian, hubungkan sebagai children pada item yang benar. Gunakan isSpecOnly=true untuk rincian spesifikasi yang bukan komponen berharga tersendiri. Gunakan isSpecOnly=false hanya jika rincian benar-benar memiliki kuantitas/frekuensi/harga tersendiri.
+7. Pertahankan urutan kategori, item, dan rincian sesuai urutan kemunculan di workbook.
+8. Jika beberapa sheet merupakan kelanjutan dari satu RAB, gabungkan kategori yang sama secara hati-hati dan pertahankan urutannya. Jangan menghapus item hanya karena namanya mirip. Jika sheet merupakan RAB independen, tetap masukkan seluruh item ke struktur yang sama dan cantumkan nama sheet sumber pada notes bila diperlukan.
+
+ATURAN NILAI
+- Jangan pernah mengarang nama, spesifikasi, volume, satuan, frekuensi, atau harga.
+- Jangan mengubah angka sumber. Nilai numerik harus berupa angka JSON; data yang kosong/tidak ditemukan gunakan null.
+- Jangan menghitung atau memperkirakan nilai yang tidak tersedia.
+- Jangan menukar qty dengan freq. Qty adalah jumlah/volume item; freq adalah jumlah pengulangan/durasi bila memang ada di sumber.
+- Jangan mengasumsikan PPN 11%. Isi ppnPercent hanya jika persentase pajak tertulis jelas di sumber; selain itu gunakan null.
+- Jika satu kolom ambigu, pilih pemetaan paling kuat berdasarkan header dan isi baris. Jangan menebak nilai; gunakan null jika tidak dapat dipastikan.
+
+OUTPUT WAJIB
+Kembalikan hanya JSON sesuai response schema. Setiap kategori harus memiliki name dan items. Setiap item harus memiliki subject, notes, qty, unitQty, freq, unitFreq, unitPrice, dan children. Jangan menambahkan markdown atau penjelasan di luar JSON.`;
+
+        const rabInput = `${rabSystemPrompt}
+
+INFORMASI WORKBOOK:
+${workbookSheets.map(s => `- ${s.name}: ${s.rowCount} baris berisi data`).join('\n')}
+
+DATA WORKBOOK:
+${rows.join('\n')}`;
+        const rabResponseSchema = {
+          type: 'OBJECT',
+          properties: {
+            meta: {
+              type: 'OBJECT',
+              properties: {
+                sheetName: { type: 'STRING', nullable: true },
+                title: { type: 'STRING', nullable: true },
+                venue: { type: 'STRING', nullable: true },
+                date: { type: 'STRING', nullable: true },
+                ppnPercent: { type: 'NUMBER', nullable: true }
               }
-            })
-          }
-        );
-
-        if (!res.ok) throw new Error(`Gagal menghubungi Gemini API (HTTP ${res.status}). Periksa API Key atau kuota Anda.`);
-        const data = await res.json();
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        if (!rawText) throw new Error('Gemini tidak mengembalikan respons JSON.');
-
-        const cleanedJson = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-        const parsed = JSON.parse(cleanedJson);
-
-        const mappedSheets = (parsed.sheets || []).map((sh, i) => ({
-          id: uid(),
-          meta: {
-            sheetName: sh.sheetName || `Sheet ${i + 1}`,
-            title: sh.title || parsed.fileName || file.name.replace(/\.xlsx$/i, ''),
-            venue: sh.venue || '',
-            date: sh.date || '',
-            folderMonth: state.meta?.folderMonth || currentMonthStr(),
-            includePpn: sh.includePpn !== false,
-            ppnPercent: Number(sh.ppnPercent) || (state.meta?.ppnPercent ?? 11)
+            },
+            categories: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  name: { type: 'STRING' },
+                  items: {
+                    type: 'ARRAY',
+                    items: {
+                      type: 'OBJECT',
+                      properties: {
+                        subject: { type: 'STRING', nullable: true },
+                        notes: { type: 'STRING', nullable: true },
+                        qty: { type: 'NUMBER', nullable: true },
+                        unitQty: { type: 'STRING', nullable: true },
+                        freq: { type: 'NUMBER', nullable: true },
+                        unitFreq: { type: 'STRING', nullable: true },
+                        unitPrice: { type: 'NUMBER', nullable: true },
+                        children: {
+                          type: 'ARRAY',
+                          items: {
+                            type: 'OBJECT',
+                            properties: {
+                              isSpecOnly: { type: 'BOOLEAN' },
+                              notes: { type: 'STRING', nullable: true },
+                              qty: { type: 'NUMBER', nullable: true },
+                              unitQty: { type: 'STRING', nullable: true },
+                              freq: { type: 'NUMBER', nullable: true },
+                              unitFreq: { type: 'STRING', nullable: true },
+                              unitPrice: { type: 'NUMBER', nullable: true }
+                            },
+                            required: ['isSpecOnly', 'notes', 'qty', 'unitQty', 'freq', 'unitFreq', 'unitPrice']
+                          }
+                        }
+                      },
+                      required: ['subject', 'notes', 'qty', 'unitQty', 'freq', 'unitFreq', 'unitPrice', 'children']
+                    }
+                  }
+                },
+                required: ['name', 'items']
+              }
+            }
           },
-          categories: (sh.categories || []).map(cat => ({
-            id: uid(),
-            name: (cat.name || 'KATEGORI').toUpperCase(),
-            items: (cat.items || []).map(it => ({
-              id: uid(),
-              subject: it.subject || '',
-              notes: it.notes || '',
-              qty: Number(it.qty) || 0,
-              unitQty: it.unitQty || 'paket',
-              freq: Number(it.freq) || 0,
-              unitFreq: it.unitFreq || 'hari',
-              unitPrice: Number(it.unitPrice) || 0,
-              reportedTotal: it.reportedTotal ?? null,
-              sourceRow: it.sourceRow ?? null,
-              isAmbiguous: !!it.isAmbiguous,
-              ambiguousReason: it.ambiguousReason || '',
-              children: (it.children || []).map(ch => {
-                const hasPrice = Number(ch.unitPrice) > 0;
-                const specOnly = ch.isSpecOnly !== false && !hasPrice;
-                return {
-                  id: uid(),
-                  isSpecOnly: specOnly,
-                  notes: ch.notes || '',
-                  qty: ch.qty === '' || ch.qty == null ? '' : Number(ch.qty),
-                  unitQty: ch.unitQty || 'unit',
-                  freq: specOnly ? '' : (Number(ch.freq) || 1),
-                  unitFreq: specOnly ? '' : (ch.unitFreq || 'hari'),
-                  unitPrice: specOnly ? '' : (Number(ch.unitPrice) || 0)
-                };
-              })
-            }))
+          required: ['meta', 'categories']
+        };
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: rabInput }] }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: rabResponseSchema,
+              temperature: 0.1
+            }
+          })
+        });
+        if (!res.ok) throw new Error(`Gagal menghubungi Gemini API (Kode status: ${res.status}). Periksa kembali API Key atau kuota Anda.`);
+        const data = await res.json();
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (!raw) throw new Error('AI tidak mengembalikan data JSON yang valid.');
+        const parsed = JSON.parse(raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
+        if (typeof saveCurrentToDatabase === 'function') await saveCurrentToDatabase();
+        const newMeta = {
+          sheetName: parsed.meta?.sheetName || workbookSheets.map(s => s.name).join(', ') || 'RAB AI',
+          title: parsed.meta?.title || file.name.replace(/\.xlsx$/i, '') || 'JUDUL RAB',
+          venue: parsed.meta?.venue || '',
+          date: parsed.meta?.date || '',
+          folderMonth: currentMonthStr(),
+          includePpn: true,
+          ppnPercent: parsed.meta?.ppnPercent != null && Number.isFinite(Number(parsed.meta.ppnPercent)) ? Number(parsed.meta.ppnPercent) : (state.meta.ppnPercent ?? 11)
+        };
+        const newCategories = (parsed.categories || []).map(c => ({
+          id: uid(), name: (c.name || 'KATEGORI').toUpperCase(),
+          items: (c.items || []).map(it => ({
+            id: uid(), subject: it.subject || '', notes: it.notes || '', qty: Number(it.qty) || 0, unitQty: it.unitQty || 'paket',
+            freq: Number(it.freq) || 1, unitFreq: it.unitFreq || 'hari', unitPrice: Number(it.unitPrice) || 0,
+            children: (it.children || []).map(ch => ({ id: uid(), isSpecOnly: !!ch.isSpecOnly, notes: ch.notes || '', qty: Number(ch.qty) || '', unitQty: ch.unitQty || 'unit', freq: ch.isSpecOnly ? '' : (Number(ch.freq) || 1), unitFreq: ch.isSpecOnly ? '' : (ch.unitFreq || 'hari'), unitPrice: ch.isSpecOnly ? '' : (Number(ch.unitPrice) || 0) }))
           }))
         }));
-
-        if (!mappedSheets.length) throw new Error('Tidak ada sheet yang berhasil dipetakan.');
-
-        if (typeof saveCurrentToDatabase === 'function') await saveCurrentToDatabase();
-        const prev = snapshotState();
-        lastAiAmbiguousItems = validateImportedItems(mappedSheets);
         const importedFileName = file.name.replace(/\.xlsx$/i, '');
-
-        state = normalizeState({
-          dbId: uid(),
-          fileName: importedFileName,
-          activeSheetIndex: 0,
-          sheets: mappedSheets
-        });
-
-        saveState();
-        pushHistory(prev);
-        renderSheetTabs();
-        renderMeta();
-        renderCategories();
-        updateAmbiguousBadge();
-        switchPage('editor');
-
-        showToast(`Import AI selesai (${mappedSheets.length} sheet, ${lastAiAmbiguousItems.length} ambigu).`);
-        if (lastAiAmbiguousItems.length > 0) openAiAmbiguousModal();
+        state = normalizeState({ dbId: uid(), fileName: importedFileName, activeSheetIndex: 0, sheets: [{ id: uid(), meta: newMeta, categories: newCategories }] });
+        saveState(); renderSheetTabs(); renderMeta(); renderCategories(); switchPage('editor');
+        showToast(`RAB sebelumnya tersimpan. Import AI "${importedFileName}" berhasil sebagai file baru!`);
       } catch (err) {
-        showImportError('Gagal Import AI', err?.message || 'Terjadi kesalahan saat memproses file.');
+        showImportErrorModal('Gagal Import AI (Gemini)', err?.message || 'Terjadi kesalahan saat memproses file dengan AI.');
       } finally {
         hideAiLoading();
+        e.target.value = '';
       }
     }
 
