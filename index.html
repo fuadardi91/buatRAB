@@ -1296,6 +1296,46 @@
           ppnPercent: state.meta.ppnPercent ?? 11
         },
         categories: [{ id: uid(), name: 'KATEGORI 1', items: [{ id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, children: [] }] }]
+      });
+      state.activeSheetIndex = state.sheets.length - 1;
+      saveState();
+      pushHistory(prev);
+      renderSheetTabs();
+      renderMeta();
+      renderCategories();
+      showToast(`Sheet baru "${state.meta.sheetName}" ditambahkan.`);
+    }
+
+    function duplicateSheet(idx) {
+      const src = state.sheets[idx];
+      if (!src) return;
+      const prev = snapshotState();
+      const cloned = JSON.parse(JSON.stringify(src));
+      cloned.id = uid();
+      cloned.meta.sheetName = `${src.meta.sheetName || 'Sheet'} (Copy)`;
+      state.sheets.splice(idx + 1, 0, cloned);
+      state.activeSheetIndex = idx + 1;
+      saveState();
+      pushHistory(prev);
+      renderSheetTabs();
+      renderMeta();
+      renderCategories();
+      showToast('Sheet berhasil diduplikat.');
+    }
+
+    function deleteSheet(idx) {
+      if (state.sheets.length <= 1) return showToast('Minimal harus ada 1 sheet.');
+      const prev = snapshotState();
+      state.sheets.splice(idx, 1);
+      if (state.activeSheetIndex >= state.sheets.length) state.activeSheetIndex = state.sheets.length - 1;
+      saveState();
+      pushHistory(prev);
+      renderSheetTabs();
+      renderMeta();
+      renderCategories();
+      showToast('Sheet dihapus.');
+    }
+
     // SAVE & SAVE AS DROPDOWN + MODAL
     function toggleSaveMenu(e) {
       if (e) e.stopPropagation();
