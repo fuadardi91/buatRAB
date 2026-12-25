@@ -311,10 +311,6 @@
         <button id="gateLoginBtn" type="button" onclick="loginWithGoogle()" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-lg shadow-blue-600/20 transition flex items-center justify-center gap-2">
           <span id="gateLoginLabel">Masuk dengan Google</span>
         </button>
-
-        <p class="text-[11px] text-zinc-400">
-          Butuh ubah konfigurasi Firebase? <button type="button" onclick="openSettingsModal('cloud')" class="text-orange-500 font-semibold hover:underline">Buka Cloud Sync</button>
-        </p>
       </div>
     </div>
 
@@ -407,7 +403,7 @@
               <img id="logoPreviewImg" src="" alt="Logo" class="hidden w-full h-full object-contain p-1" />
             </div>
             <div class="space-y-1">
-              <p class="text-xs font-semibold text-zinc-900 dark:text-white">Logo (A1:D4)</p>
+              <p class="text-xs font-semibold text-zinc-900 dark:text-white">Logo (A–½D)</p>
               <div class="flex items-center gap-1.5">
                 <input type="file" id="logoInput" accept="image/png,image/jpeg" class="hidden" onchange="handleLogoUpload(event)" />
                 <button onclick="document.getElementById('logoInput').click()" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 transition">Upload</button>
@@ -557,7 +553,7 @@
       <div id="adjCategoriesContainer" class="space-y-5"></div>
     </main>
 
-    <!-- PAGE: PENGATURAN (FULL WORKSPACE PAGE, NO BLUR) -->
+    <!-- PAGE: PENGATURAN -->
     <main id="page-settings" class="hidden flex-1 w-full px-4 sm:px-8 py-6 space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -579,7 +575,6 @@
           <button id="tabBtnUnits" onclick="switchSettingsTab('units')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Satuan</button>
           <button id="tabBtnColors" onclick="switchSettingsTab('colors')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Warna Excel</button>
           <button id="tabBtnAi" onclick="switchSettingsTab('ai')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">AI Import</button>
-          <button id="tabBtnCloud" onclick="switchSettingsTab('cloud')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Cloud Sync</button>
           <button id="tabBtnCrew" onclick="switchSettingsTab('crew')" class="hidden px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Manajemen Crew</button>
         </div>
 
@@ -729,7 +724,6 @@
     </div>
   </div>
 
-
   <!-- BLOCKED USER OVERLAY -->
   <div id="blockedUserOverlay" class="hidden fixed inset-0 z-[100] bg-zinc-100 dark:bg-[#09090b] flex items-center justify-center p-6">
     <div class="max-w-md w-full bg-white dark:bg-[#111113] border border-red-500/30 rounded-2xl p-7 text-center shadow-2xl space-y-4">
@@ -746,33 +740,12 @@
     </div>
   </div>
 
-  <!-- SHARE TO USER MODAL (PEOPLE ICON) -->
-  <div id="sharePeopleModal" onclick="if (event.target === this) closeSharePeopleModal();" class="fixed inset-0 z-[85] hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
-      <div class="px-5 py-4 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <h3 class="text-base font-bold text-zinc-900 dark:text-white">Share RAB ke User Lain</h3>
-          <p id="sharePeopleRabTitle" class="text-xs text-zinc-500 dark:text-zinc-400 truncate">-</p>
-        </div>
-        <button onclick="closeSharePeopleModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
-      </div>
-      <div class="p-5 space-y-3 max-h-[60vh] overflow-y-auto">
-        <p class="text-xs text-zinc-500 dark:text-zinc-400">Pilih user yang boleh melihat file RAB ini di dashboard mereka:</p>
-        <div id="sharePeopleUserList" class="space-y-2"></div>
-      </div>
-      <div class="px-5 py-3.5 bg-zinc-50 dark:bg-[#18181b] border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-end gap-2">
-        <button onclick="closeSharePeopleModal()" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 transition">Tutup</button>
-        <button onclick="saveSharePeople()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">Simpan Akses Share</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- SHARE EXPORT MODAL (EXCEL / PDF / EXCEL BY WA) -->
+  <!-- EXPORT MODAL (EXCEL / PDF) -->
   <div id="shareExportModal" onclick="if (event.target === this) closeShareExportModal();" class="fixed inset-0 z-[85] hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
       <div class="px-5 py-4 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <h3 class="text-base font-bold text-zinc-900 dark:text-white">Share / Export RAB</h3>
+          <h3 class="text-base font-bold text-zinc-900 dark:text-white">Export RAB</h3>
           <p id="shareExportRabTitle" class="text-xs text-zinc-500 dark:text-zinc-400 truncate">-</p>
         </div>
         <button onclick="closeShareExportModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
@@ -784,11 +757,6 @@
         <button onclick="doShareExport('pdf')" class="w-full py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
           <span>📄</span> Export PDF (.pdf)
         </button>
-        <button onclick="doShareExport('wa_excel')" class="w-full py-2.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1fb858] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0012.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.16 1.6 5.97L0 24l6.28-1.64a11.9 11.9 0 005.76 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.47-8.41zM12.04 21.8h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.73.98 1-3.64-.23-.37a9.86 9.86 0 01-1.51-5.24c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 012.89 6.99c0 5.45-4.44 9.85-9.9 9.85zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>
-          Share Excel by WA
-        </button>
-        <p class="text-[11px] text-zinc-400 text-center pt-1">Pada HP/browser yang mendukung Web Share API, file .xlsx langsung terlampir ke WA. Di desktop, file .xlsx otomatis diunduh & WhatsApp dibuka.</p>
       </div>
     </div>
   </div>
@@ -902,6 +870,32 @@
     let fbUser = null;
     let currentPage = 'editor';
     let sidebarSearchQuery = '';
+
+    // LOGO LAYOUT HELPERS (A sampai 1/2 D, menjaga aspect ratio + row 4 diperbesar)
+    const RAB_COL_WIDTHS_EXCEL = [5, 5, 34, 42, 6, 8, 6, 8, 16, 18, 20];
+    const ADJ_COL_WIDTHS_EXCEL = [5, 5, 32, 36, 5.5, 7.5, 5.5, 7.5, 15, 15, 17, 17, 19, 19];
+    const RAB_COL_PCT_PDF = [3.5, 3.5, 20, 25, 4, 5.5, 4, 5.5, 9.5, 9.5, 10];
+    const ADJ_COL_PCT_PDF = [2.8, 2.8, 14.4, 16, 3.2, 4.3, 3.2, 4.3, 8, 8, 8.25, 8.25, 8.25, 8.25];
+
+    function getLogoSpanWidthPxExcel(colWidths) {
+      // Kolom A(0), B(1), C(2) penuh + 0.5 * Kolom D(3). Konversi kira-kira 7px per karakter Excel.
+      const charUnits = (colWidths[0] || 5) + (colWidths[1] || 5) + (colWidths[2] || 32) + 0.5 * (colWidths[3] || 36);
+      return Math.round(charUnits * 7.2);
+    }
+
+    function getLogoSpanPercentPdf(colPcts) {
+      const pct = (colPcts[0] || 0) + (colPcts[1] || 0) + (colPcts[2] || 0) + 0.5 * (colPcts[3] || 0);
+      return `${pct.toFixed(2)}%`;
+    }
+
+    function applyLogoHeaderRowsExcel(ws, colWidths) {
+      // Perbesar tinggi baris 1-5 agar logo (A sampai 1/2 D) tidak menabrak judul di baris 6
+      const rowHeights = [22, 22, 22, 28, 14];
+      rowHeights.forEach((h, i) => {
+        ws.getRow(i + 1).height = h;
+      });
+      return getLogoSpanWidthPxExcel(colWidths);
+    }
 
     // THEME
     function setTheme(mode) {
@@ -1663,6 +1657,11 @@
                 </tbody>
               </table>
             </div>
+            <div class="px-4 py-2.5 bg-zinc-50/60 dark:bg-[#18181b]/60 border-t border-zinc-200 dark:border-zinc-800">
+              <button onclick="addItem('${cat.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 hover:border-orange-500 bg-white dark:bg-[#111113] hover:bg-orange-500/10 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-orange-500 transition">
+                + Tambah Item
+              </button>
+            </div>
           </section>
         `;
       }).join('');
@@ -1777,8 +1776,7 @@
         return `
           <tr style="background:${c.categoryBg}; color:${c.categoryText}; font-weight:700; font-size:10px;">
             <td style="border:1px solid #000; padding:4px 2px; text-align:center;">${ci + 1}</td>
-            <td colspan="2" style="border:1px solid #000; padding:4px 5px;">${escapeAttr(cat.name || '')}</td>
-            <td colspan="9" style="border:1px solid #000; padding:4px;"></td>
+            <td colspan="11" style="border:1px solid #000; padding:4px 5px;">${escapeAttr(cat.name || '')}</td>
             <td style="border:1px solid #000; padding:4px 4px; text-align:right; white-space:nowrap;">${formatRp(t.baseSub)}</td>
             <td style="border:1px solid #000; padding:4px 4px; text-align:right; color:${catColor}; white-space:nowrap;">${formatRp(t.newSub)}</td>
           </tr>
@@ -1795,9 +1793,28 @@
       const marginPct = grandOld > 0 ? ((marginRp / grandOld) * 100).toFixed(2) : '0.00';
       const grandColor = isRap ? (grandNew > grandOld ? '#dc2626' : (grandNew < grandOld ? '#16a34a' : '#ca8a04')) : c.grandTotalText;
       const marginColor = marginRp > 0 ? '#16a34a' : (marginRp < 0 ? '#dc2626' : '#ca8a04');
+      const logoSpanWidth = getLogoSpanPercentPdf(ADJ_COL_PCT_PDF);
 
       areaEl.innerHTML = `
         <div style="font-family:Calibri, Arial, sans-serif; color:#000; background:#fff; width:100%;">
+          <div style="margin-bottom:12px;">
+            <div style="width:${logoSpanWidth}; min-height:92px; padding-bottom:14px; display:flex; align-items:flex-end;">
+              ${logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo" style="max-width:100%; max-height:78px; width:auto; height:auto; object-fit:contain; display:block;" />` : ''}
+            </div>
+            <div style="padding-left:7%;">
+              <div style="font-size:15px; font-weight:700; color:${c.titleText}; margin-bottom:4px; text-align:left;">${escapeAttr(m.title || adjState.fileName || (isRap ? 'RAP' : 'MARK UP RAB'))}</div>
+              <table style="border-collapse:collapse; font-size:10.5px; width:auto;">
+                <tr>
+                  <td style="padding:1px 16px 1px 0; font-weight:600; vertical-align:top;">Venue</td>
+                  <td style="padding:1px 0; vertical-align:top;">: ${escapeAttr(m.venue || '-')}</td>
+                </tr>
+                <tr>
+                  <td style="padding:1px 16px 1px 0; font-weight:600; vertical-align:top;">Date</td>
+                  <td style="padding:1px 0; vertical-align:top;">: ${escapeAttr(m.date || '-')}</td>
+                </tr>
+              </table>
+            </div>
+          </div>
           <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
             <colgroup>
               <col style="width:2.8%;" />
@@ -1815,28 +1832,7 @@
               <col style="width:8.25%;" />
               <col style="width:8.25%;" />
             </colgroup>
-            <tbody>
-              <tr style="height:60px;">
-                <td colspan="4" style="vertical-align:middle; padding:2px 0;">
-                  ${logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo" style="max-height:56px; max-width:180px; object-fit:contain; display:block;" />` : ''}
-                </td>
-                <td colspan="10"></td>
-              </tr>
-              <tr style="height:8px;"><td colspan="14"></td></tr>
-              <tr>
-                <td colspan="2"></td>
-                <td colspan="12" style="font-size:15px; font-weight:700; color:${c.titleText}; padding:2px 0 4px 0;">${escapeAttr(m.title || adjState.fileName || (isRap ? 'RAP' : 'MARK UP RAB'))}</td>
-              </tr>
-              <tr style="font-size:10.5px;">
-                <td colspan="2"></td>
-                <td style="font-weight:600;">Venue</td>
-                <td colspan="11">: ${escapeAttr(m.venue || '-')}</td>
-              </tr>
-              <tr style="font-size:10.5px;">
-                <td colspan="2"></td>
-                <td style="font-weight:600; padding-bottom:6px;">Date</td>
-                <td colspan="11" style="padding-bottom:6px;">: ${escapeAttr(m.date || '-')}</td>
-              </tr>
+            <thead>
               <tr style="background:${c.headerBg}; color:${c.headerText}; font-size:9.5px; font-weight:700; text-align:center;">
                 <th style="border:1px solid #000; padding:5px 2px;">No</th>
                 <th colspan="2" style="border:1px solid #000; padding:5px 3px;">Subject</th>
@@ -1850,6 +1846,8 @@
                 <th style="border:1px solid #000; padding:5px 3px;">Total Lama</th>
                 <th style="border:1px solid #000; padding:5px 3px;">Total Baru</th>
               </tr>
+            </thead>
+            <tbody>
               ${rowsHtml}
               <tr style="background:${c.subTotalBg}; color:${c.subTotalText}; font-weight:700; font-size:10.5px;">
                 <td colspan="10" style="border:none; background:#fff;"></td>
@@ -1929,23 +1927,14 @@
           const rawName = (m.sheetName || `RAP_${shIdx + 1}`).replace(/[:\\\/\?\*\[\]]/g, '').slice(0, 31);
           const ws = wb.addWorksheet(rawName || `Sheet_${shIdx + 1}`);
           ws.columns = [
-            { key: 'A', width: 5 },   // No
-            { key: 'B', width: 5 },   // No Item
-            { key: 'C', width: 32 },  // Subject
-            { key: 'D', width: 36 },  // Notes
-            { key: 'E', width: 5.5 }, // Qty
-            { key: 'F', width: 7.5 }, // Satuan
-            { key: 'G', width: 5.5 }, // Freq
-            { key: 'H', width: 7.5 }, // Satuan
-            { key: 'I', width: 15 },  // Unit Lama
-            { key: 'J', width: 15 },  // Unit Baru
-            { key: 'K', width: 17 },  // Sub Total Lama
-            { key: 'L', width: 17 },  // Sub Total Baru
-            { key: 'M', width: 19 },  // Total Lama
-            { key: 'N', width: 19 }   // Total Baru
+            { key: 'A', width: 5 },   { key: 'B', width: 5 },   { key: 'C', width: 32 },  { key: 'D', width: 36 },
+            { key: 'E', width: 5.5 }, { key: 'F', width: 7.5 }, { key: 'G', width: 5.5 }, { key: 'H', width: 7.5 },
+            { key: 'I', width: 15 },  { key: 'J', width: 15 },  { key: 'K', width: 17 },  { key: 'L', width: 17 },
+            { key: 'M', width: 19 },  { key: 'N', width: 19 }
           ];
+          const maxLogoW = applyLogoHeaderRowsExcel(ws, ADJ_COL_WIDTHS_EXCEL);
           if (sharedLogoId !== null) {
-            ws.addImage(sharedLogoId, { tl: { col: 0.1, row: 0.2 }, ext: { width: 185, height: 68 } });
+            ws.addImage(sharedLogoId, { tl: { col: 0.1, row: 0.25 }, ext: { width: maxLogoW, height: 78 } });
           }
           ws.mergeCells('C6:N6');
           const tc = ws.getCell('C6');
@@ -1977,7 +1966,7 @@
 
           (sh.categories || []).forEach((cat, catIdx) => {
             const catRow = row;
-            ws.mergeCells(`B${catRow}:C${catRow}`);
+            ws.mergeCells(`B${catRow}:L${catRow}`);
             ws.getCell(`A${catRow}`).value = catIdx + 1; ws.getCell(`A${catRow}`).alignment = { horizontal: 'center', vertical: 'middle' };
             ws.getCell(`B${catRow}`).value = cat.name;
             for (let col = 1; col <= 14; col++) {
@@ -2167,26 +2156,6 @@
       state.dbId = entry.id;
       if (entry.fileName) state.fileName = entry.fileName;
 
-      // Simpan jejak asal jika dokumen milik user lain (hasil share) atau salinan editan share
-      const isForeignDoc = typeof fbUser !== 'undefined' && fbUser && entry.ownerId && entry.ownerId !== fbUser.uid;
-      if (isForeignDoc) {
-        state.shareOrigin = {
-          docId: entry.originDocId || entry.id,
-          ownerId: entry.originOwnerId || entry.ownerId,
-          ownerName: entry.originOwnerName || entry.ownerName || '',
-          ownerEmail: entry.originOwnerEmail || entry.ownerEmail || ''
-        };
-      } else if (entry.originDocId && entry.originOwnerId) {
-        state.shareOrigin = {
-          docId: entry.originDocId,
-          ownerId: entry.originOwnerId,
-          ownerName: entry.originOwnerName || '',
-          ownerEmail: entry.originOwnerEmail || ''
-        };
-      } else {
-        state.shareOrigin = null;
-      }
-
       saveState();
       renderSheetTabs(); renderMeta(); renderCategories();
       switchPage('editor');
@@ -2215,11 +2184,25 @@
       showToast('RAB berhasil diduplikat.');
     }
 
-    function deleteRabFromDatabase(id) {
+    async function deleteRabFromDatabase(id) {
+      const target = rabDatabase.find(r => r.id === id);
       rabDatabase = rabDatabase.filter(r => r.id !== id);
       saveDatabase();
       renderDashboard();
-      showToast('RAB dihapus dari Database.');
+
+      if (fbDb && fbUser && window._fbModules) {
+        try {
+          const { doc, deleteDoc } = window._fbModules;
+          const ownerId = target?.ownerId || fbUser.uid;
+          await deleteDoc(doc(fbDb, 'artifacts', APP_ID, 'users', ownerId, 'rab_docs', id));
+          showToast('RAB dihapus permanen dari Database & Cloud.');
+        } catch (err) {
+          console.error('Gagal hapus di Firestore:', err);
+          showToast('Terhapus lokal, tapi gagal hapus di Cloud: ' + err.message);
+        }
+      } else {
+        showToast('RAB dihapus dari Database.');
+      }
     }
 
     function renderDashboard() {
@@ -2302,21 +2285,18 @@
                         const crewLabel = rawOwnerName && !rawOwnerName.includes('@')
                           ? rawOwnerName
                           : (r.ownerEmail ? r.ownerEmail.split('@')[0] : '');
-                        const ownerBadge = crewLabel ? `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400 align-middle">👤 ${escapeAttr(crewLabel)}</span>` : '';
-                        const isSharedToMe = fbUser && r.ownerId && r.ownerId !== fbUser.uid && Array.isArray(r.sharedWith) && r.sharedWith.includes(fbUser.uid);
-                        const sharedBadge = isSharedToMe ? `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/15 text-violet-500 align-middle">Shared</span>` : '';
+                        const ownerBadge = (typeof isCurrentUserAdmin === 'function' && isCurrentUserAdmin() && crewLabel)
+                          ? `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400 align-middle">👤 ${escapeAttr(crewLabel)}</span>`
+                          : '';
                         return `
                         <div class="px-4 py-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200/70 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 hover:border-orange-500/40 transition">
                           <div class="min-w-0 cursor-pointer group" onclick="openRabFromDatabase('${r.id}')" title="Klik untuk membuka file RAB">
-                            <p class="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-orange-500 truncate transition">${escapeAttr(r.fileName || r.title)}${badge}${ownerBadge}${sharedBadge}</p>
+                            <p class="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-orange-500 truncate transition">${escapeAttr(r.fileName || r.title)}${badge}${ownerBadge}</p>
                             <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate"><span class="text-orange-500/90 font-medium">${escapeAttr(r.title || '-')}</span> • ${escapeAttr(r.venue || '-')} • ${(r.sheetCount || 1)} Sheet • Diperbarui ${new Date(r.updatedAt).toLocaleDateString('id-ID')}</p>
                           </div>
                           <div class="flex flex-wrap items-center gap-1.5">
-                            <button onclick="openSharePeopleModal('${r.id}')" title="Share ke user lain" class="p-1.5 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 transition">
-                              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                            </button>
-                            <button onclick="openShareExportModal('${r.id}')" title="Share / Export (Excel, PDF, WA)" class="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 transition">
-                              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                            <button onclick="openShareExportModal('${r.id}')" title="Export (Excel / PDF)" class="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 transition">
+                              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                             </button>
                             <button onclick="openRabFromDatabase('${r.id}')" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold transition">Buka</button>
                             <button onclick="duplicateRabInDatabase('${r.id}')" class="px-3 py-1.5 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs font-medium transition">Duplikat</button>
@@ -2346,7 +2326,7 @@
     // CALCULATION & TOAST
     function calcItemSubTotal(item) { return (Number(item.qty) || 0) * (Number(item.freq) || 0) * (Number(item.unitPrice) || 0); }
     function calcCategoryTotal(cat) {
-      return (cat.items || []).reduce((sum, item) => sum + calcItemSubTotal(item) + (item.children || []).reduce((cs, ch) => cs + (ch.isSpecOnly ? 0 : calcItemSubTotal(ch)), 0), 0);
+      return (cat.items || []).reduce((sum, item) => sum + calcItemSubTotal(item) + (item.children || []).reduce((cs, ch) => cs + ((Number(ch.unitPrice) || 0) > 0 ? calcItemSubTotal(ch) : 0), 0), 0);
     }
     let toastTimer = null;
     function showToast(msg) {
@@ -2548,7 +2528,8 @@
         const itemRows = (cat.items || []).map((item, ii) => {
           const itemSub = calcItemSubTotal(item);
           const childRows = (item.children || []).map(ch => {
-            const chSub = ch.isSpecOnly ? 0 : calcItemSubTotal(ch);
+            const chHasPrice = (Number(ch.unitPrice) || 0) > 0;
+            const chSub = chHasPrice ? calcItemSubTotal(ch) : 0;
             return `
               <tr style="font-size:10px; line-height:1.25;">
                 <td style="border:1px solid #000; padding:3px 4px;"></td>
@@ -2557,10 +2538,10 @@
                 <td style="border:1px solid #000; padding:3px 6px;">${escapeAttr(ch.notes || '')}</td>
                 <td style="border:1px solid #000; padding:3px 3px; text-align:center;">${ch.qty !== '' && ch.qty !== undefined ? ch.qty : ''}</td>
                 <td style="border:1px solid #000; padding:3px 4px; text-align:left;">${escapeAttr(ch.unitQty || '')}</td>
-                <td style="border:1px solid #000; padding:3px 3px; text-align:center;">${ch.isSpecOnly ? '' : (ch.freq || '')}</td>
-                <td style="border:1px solid #000; padding:3px 4px; text-align:left;">${ch.isSpecOnly ? '' : escapeAttr(ch.unitFreq || '')}</td>
-                <td style="border:1px solid #000; padding:3px 5px; text-align:right; white-space:nowrap;">${ch.isSpecOnly ? '' : formatRp(ch.unitPrice)}</td>
-                <td style="border:1px solid #000; padding:3px 5px; text-align:right; white-space:nowrap;">${ch.isSpecOnly ? '' : formatRp(chSub)}</td>
+                <td style="border:1px solid #000; padding:3px 3px; text-align:center;">${ch.freq !== '' && ch.freq !== undefined ? ch.freq : ''}</td>
+                <td style="border:1px solid #000; padding:3px 4px; text-align:left;">${escapeAttr(ch.unitFreq || '')}</td>
+                <td style="border:1px solid #000; padding:3px 5px; text-align:right; white-space:nowrap;">${chHasPrice ? formatRp(ch.unitPrice) : ''}</td>
+                <td style="border:1px solid #000; padding:3px 5px; text-align:right; white-space:nowrap;">${chHasPrice ? formatRp(chSub) : ''}</td>
                 <td style="border:1px solid #000; padding:3px 5px;"></td>
               </tr>
             `;
@@ -2586,8 +2567,7 @@
         return `
           <tr style="background:${c.categoryBg}; color:${c.categoryText}; font-weight:700; font-size:11px;">
             <td style="border:1px solid #000; padding:4px; text-align:center;">${ci + 1}</td>
-            <td colspan="2" style="border:1px solid #000; padding:4px 6px;">${escapeAttr(cat.name || '')}</td>
-            <td colspan="7" style="border:1px solid #000; padding:4px;"></td>
+            <td colspan="9" style="border:1px solid #000; padding:4px 6px;">${escapeAttr(cat.name || '')}</td>
             <td style="border:1px solid #000; padding:4px 5px; text-align:right; white-space:nowrap;">${formatRp(catTotal)}</td>
           </tr>
           ${itemRows}
@@ -2599,13 +2579,13 @@
       const ppnPct = Number(m.ppnPercent) || 0;
       const ppnVal = usePpn ? Math.round(grandSub * (ppnPct / 100)) : 0;
       const grandTotal = grandSub + ppnVal;
+      const logoSpanWidth = getLogoSpanPercentPdf(RAB_COL_PCT_PDF);
 
       areaEl.innerHTML = `
         <div style="font-family:Calibri, Arial, sans-serif; color:#000; background:#fff; width:100%;">
-          <!-- Header Document (Di luar table agar tidak tertukar dengan thead saat Preview/PDF) -->
-          <div style="margin-bottom:10px;">
-            <div style="min-height:58px; display:flex; align-items:center; margin-bottom:10px;">
-              ${logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo" style="max-height:58px; max-width:185px; object-fit:contain; display:block;" />` : ''}
+          <div style="margin-bottom:12px;">
+            <div style="width:${logoSpanWidth}; min-height:92px; padding-bottom:14px; display:flex; align-items:flex-end;">
+              ${logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo" style="max-width:100%; max-height:78px; width:auto; height:auto; object-fit:contain; display:block;" />` : ''}
             </div>
             <div style="padding-left:7%;">
               <div style="font-size:15px; font-weight:700; color:${c.titleText}; margin-bottom:4px; text-align:left;">${escapeAttr(m.title || '')}</div>
@@ -2623,17 +2603,9 @@
           </div>
           <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
             <colgroup>
-              <col style="width:3.5%;" />
-              <col style="width:3.5%;" />
-              <col style="width:20%;" />
-              <col style="width:25%;" />
-              <col style="width:4%;" />
-              <col style="width:5.5%;" />
-              <col style="width:4%;" />
-              <col style="width:5.5%;" />
-              <col style="width:9.5%;" />
-              <col style="width:9.5%;" />
-              <col style="width:10%;" />
+              <col style="width:3.5%;" /> <col style="width:3.5%;" /> <col style="width:20%;" /> <col style="width:25%;" />
+              <col style="width:4%;" /> <col style="width:5.5%;" /> <col style="width:4%;" /> <col style="width:5.5%;" />
+              <col style="width:9.5%;" /> <col style="width:9.5%;" /> <col style="width:10%;" />
             </colgroup>
             <thead>
               <tr style="background:${c.headerBg}; color:${c.headerText}; font-size:11px; font-weight:700; text-align:center;">
@@ -2729,6 +2701,9 @@
     // EDITOR CATEGORIES
     function renderCategories() {
       const container = document.getElementById('categoriesContainer');
+      const catBg = excelColors?.categoryBg || '#EDEDED';
+      const catText = excelColors?.categoryText || '#000000';
+
       container.innerHTML = state.categories.map((cat, catIdx) => {
         const catTotal = calcCategoryTotal(cat);
         return `
@@ -2737,20 +2712,22 @@
             ondragover="onCatDragOver(event)"
             ondragleave="onCatDragLeave(event)"
             ondrop="onCatDrop(event, '${cat.id}')">
-            <div class="px-4 py-3 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+
+            <div class="px-4 py-3 border-b border-zinc-200/80 dark:border-zinc-800/80 flex flex-wrap items-center justify-between gap-2"
+              style="background:${catBg}; color:${catText};">
               <div class="flex items-center gap-2.5 flex-1 min-w-[200px]">
-                <span draggable="true" ondragstart="onCatDragStart(event, '${cat.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan kategori" class="drag-handle text-zinc-400 hover:text-orange-500 px-1 text-sm leading-none">⋮⋮</span>
-                <span class="w-6 h-6 rounded-lg bg-orange-500/15 border border-orange-500/30 text-orange-500 text-xs font-bold flex items-center justify-center shrink-0">${catIdx + 1}</span>
+                <span draggable="true" ondragstart="onCatDragStart(event, '${cat.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan kategori" class="drag-handle opacity-60 hover:opacity-100 px-1 text-sm leading-none">⋮⋮</span>
+                <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 border border-current/25" style="background:rgba(255,255,255,0.35); color:${catText};">${catIdx + 1}</span>
                 <input type="text" value="${escapeAttr(cat.name)}"
                   onfocus="showCategorySuggestions(this, '${cat.id}')"
                   oninput="updateCatName('${cat.id}', this.value); showCategorySuggestions(this, '${cat.id}')"
                   onchange="autoLearnSuggestion('categorySuggestions', this.value)"
-                  class="bg-transparent border border-transparent hover:border-zinc-300 dark:hover:border-zinc-700 focus:border-orange-500 focus:outline-none rounded-lg px-2 py-1 text-sm font-bold tracking-wide text-zinc-900 dark:text-white uppercase w-full max-w-md" />
+                  style="color:${catText};"
+                  class="bg-transparent border border-transparent hover:border-black/20 focus:border-orange-500 focus:outline-none rounded-lg px-2 py-1 text-sm font-bold tracking-wide uppercase w-full max-w-md" />
               </div>
               <div class="flex items-center gap-3">
-                <span class="text-xs sm:text-sm font-bold text-orange-500" id="catTotal_${cat.id}">${formatRp(catTotal)}</span>
-                <button onclick="addItem('${cat.id}')" class="px-2.5 py-1 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-xs font-medium text-zinc-800 dark:text-zinc-200 transition">+ Item</button>
-                <button onclick="deleteCategory('${cat.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-red-500 hover:bg-red-500/10 transition" title="Hapus Kategori">✕</button>
+                <span class="text-xs sm:text-sm font-extrabold" id="catTotal_${cat.id}" style="color:${catText};">${formatRp(catTotal)}</span>
+                <button onclick="deleteCategory('${cat.id}')" class="p-1.5 rounded-lg opacity-70 hover:opacity-100 hover:bg-black/10 transition" title="Hapus Kategori" style="color:${catText};">✕</button>
               </div>
             </div>
 
@@ -2760,14 +2737,14 @@
                   <tr class="text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 bg-zinc-100/70 dark:bg-zinc-900/50 border-b border-zinc-200 dark:border-zinc-800">
                     <th class="px-2 py-2.5 text-center w-14">No</th>
                     <th class="px-2 py-2.5 min-w-[180px]">Subject</th>
-                    <th class="px-2 py-2.5 min-w-[200px]">Notes / Spesifikasi</th>
+                    <th class="px-2 py-2.5 min-w-[230px]">Notes / Spesifikasi</th>
                     <th class="px-1 py-2.5 text-center w-16">Qty</th>
                     <th class="px-1 py-2.5 w-20">Satuan</th>
                     <th class="px-1 py-2.5 text-center w-16">Freq</th>
                     <th class="px-1 py-2.5 w-20">Satuan</th>
                     <th class="px-2 py-2.5 text-right w-32">Unit Price</th>
                     <th class="px-3 py-2.5 text-right w-32">Sub Total</th>
-                    <th class="px-2 py-2.5 text-center w-32">Aksi</th>
+                    <th class="px-2 py-2.5 text-center w-10"></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2783,19 +2760,41 @@
                           <td class="px-2 py-1 text-center text-[10px] text-zinc-400 whitespace-nowrap">
                             <span draggable="true" ondragstart="onChildDragStart(event, '${cat.id}', '${item.id}', '${ch.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan spec" class="drag-handle inline-block mr-0.5 text-zinc-400 hover:text-orange-500">⋮⋮</span>↳
                           </td>
-                          <td class="px-2 py-1">
-                            <button onclick="toggleChildSpec('${cat.id}','${item.id}','${ch.id}')" class="px-2 py-0.5 rounded text-[10px] font-semibold border transition ${ch.isSpecOnly ? 'bg-zinc-200 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300' : 'bg-orange-500/15 border-orange-500/30 text-orange-500'}">
-                              ${ch.isSpecOnly ? 'Spec' : 'Harga'}
-                            </button>
+                          <td class="px-2 py-1 text-[10px] text-zinc-400 italic pl-3">
+                            ${ch.isSpecOnly ? 'Desc' : 'Desc (Harga)'}
                           </td>
-                          <td class="px-2 py-1"><input type="text" value="${escapeAttr(ch.notes)}" onfocus="showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','notes',this.value); showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')" onchange="autoLearnSuggestion('noteSuggestions', this.value)" placeholder="Spesifikasi..." class="cell-input text-xs text-zinc-700 dark:text-zinc-300" /></td>
+                          <td class="px-2 py-1">
+                            <input type="text" value="${escapeAttr(ch.notes)}"
+                              onfocus="showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')"
+                              oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','notes',this.value); showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')"
+                              onkeydown="handleRabEnterKey(event, 'child-notes', '${cat.id}', '${item.id}', '${ch.id}')"
+                              onchange="autoLearnSuggestion('noteSuggestions', this.value)"
+                              placeholder="Spesifikasi / deskripsi..." data-cat="${cat.id}" data-item="${item.id}" data-child="${ch.id}" data-role="child-notes"
+                              class="cell-input text-xs text-zinc-700 dark:text-zinc-300" />
+                          </td>
                           <td class="px-1 py-1"><input type="number" value="${escapeAttr(ch.qty)}" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','qty',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
                           <td class="px-1 py-1"><input type="text" value="${escapeAttr(ch.unitQty)}" onfocus="showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitQty','${ch.id}')" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitQty',this.value); showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitQty','${ch.id}')" onchange="autoLearnSuggestion('unitSuggestions', this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
-                          <td class="px-1 py-1">${ch.isSpecOnly ? `<div class="text-center text-[11px] text-zinc-400">—</div>` : `<input type="number" value="${escapeAttr(ch.freq)}" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','freq',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" />`}</td>
-                          <td class="px-1 py-1">${ch.isSpecOnly ? `<div class="text-center text-[11px] text-zinc-400">—</div>` : `<input type="text" value="${escapeAttr(ch.unitFreq)}" onfocus="showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitFreq',this.value); showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')" onchange="autoLearnSuggestion('unitSuggestions', this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" />`}</td>
-                          <td class="px-2 py-1">${ch.isSpecOnly ? `<div class="text-right text-[11px] text-zinc-400">—</div>` : `<input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(ch.unitPrice))}" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); updateChildField('${cat.id}','${item.id}','${ch.id}','unitPrice',num);" class="cell-input text-xs text-right tabular-nums text-zinc-800 dark:text-zinc-200" />`}</td>
+                          <td class="px-1 py-1">
+                            <input type="number" value="${ch.isSpecOnly ? '' : escapeAttr(ch.freq)}" placeholder="—"
+                              oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','freq',Number(this.value)||0)"
+                              class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" />
+                          </td>
+                          <td class="px-1 py-1">
+                            <input type="text" value="${ch.isSpecOnly ? '' : escapeAttr(ch.unitFreq)}" placeholder="—"
+                              onfocus="showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')"
+                              oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitFreq',this.value); showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')"
+                              onchange="autoLearnSuggestion('unitSuggestions', this.value)"
+                              class="cell-input text-xs text-zinc-500 dark:text-zinc-400" />
+                          </td>
+                          <td class="px-2 py-1">
+                            <input type="text" inputmode="numeric"
+                              value="${ch.isSpecOnly ? '' : escapeAttr(formatThousands(ch.unitPrice))}"
+                              placeholder="0 (Spec)"
+                              oninput="updateChildPriceSmart(this, '${cat.id}', '${item.id}', '${ch.id}')"
+                              class="cell-input text-xs text-right tabular-nums text-zinc-800 dark:text-zinc-200" />
+                          </td>
                           <td class="px-3 py-1 text-right text-xs font-medium ${ch.isSpecOnly ? 'text-zinc-400' : 'text-zinc-700 dark:text-zinc-300'}" id="chSub_${ch.id}">${ch.isSpecOnly ? '—' : formatRp(chSub)}</td>
-                          <td class="px-2 py-1 text-center"><button onclick="deleteChild('${cat.id}','${item.id}','${ch.id}')" class="p-1 text-zinc-400 hover:text-red-500">✕</button></td>
+                          <td class="px-2 py-1 text-center"><button onclick="deleteChild('${cat.id}','${item.id}','${ch.id}')" class="p-1 text-zinc-400 hover:text-red-500" title="Hapus Desc">✕</button></td>
                         </tr>
                       `;
                     }).join('');
@@ -2808,18 +2807,21 @@
                         <td class="px-2 py-2 text-center text-xs font-semibold text-zinc-400 whitespace-nowrap">
                           <span draggable="true" ondragstart="onItemDragStart(event, '${cat.id}', '${item.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan item" class="drag-handle inline-block mr-1 text-zinc-400 hover:text-orange-500">⋮⋮</span>${idx + 1}
                         </td>
-                        <td class="px-2 py-1.5 min-w-[180px]"><input type="text" value="${escapeAttr(item.subject)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" oninput="updateItemField('${cat.id}','${item.id}','subject',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" onchange="autoLearnSuggestion('subjectSuggestions',this.value)" placeholder="Nama item / paket..." class="cell-input text-xs sm:text-sm font-medium text-zinc-900 dark:text-white" /></td>
-                        <td class="px-2 py-1.5 min-w-[200px]"><input type="text" value="${escapeAttr(item.notes)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" oninput="updateItemField('${cat.id}','${item.id}','notes',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" onchange="autoLearnSuggestion('noteSuggestions',this.value)" placeholder="Notes / varian..." class="cell-input text-xs text-zinc-700 dark:text-zinc-300" /></td>
+                        <td class="px-2 py-1.5 min-w-[180px]"><input type="text" value="${escapeAttr(item.subject)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" oninput="updateItemField('${cat.id}','${item.id}','subject',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" onkeydown="handleRabEnterKey(event, 'subject', '${cat.id}', '${item.id}')" onchange="autoLearnSuggestion('subjectSuggestions',this.value)" placeholder="Nama item / paket..." data-cat="${cat.id}" data-item="${item.id}" data-role="subject" class="cell-input text-xs sm:text-sm font-medium text-zinc-900 dark:text-white" /></td>
+                        <td class="px-2 py-1.5 min-w-[230px]">
+                          <div class="flex items-center gap-1.5">
+                            <input type="text" value="${escapeAttr(item.notes)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" oninput="updateItemField('${cat.id}','${item.id}','notes',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" onkeydown="handleRabEnterKey(event, 'item-notes', '${cat.id}', '${item.id}')" onchange="autoLearnSuggestion('noteSuggestions',this.value)" placeholder="Notes / varian..." data-cat="${cat.id}" data-item="${item.id}" data-role="item-notes" class="cell-input text-xs text-zinc-700 dark:text-zinc-300 flex-1 min-w-0" />
+                            <button type="button" onclick="addChild('${cat.id}','${item.id}',true)" title="Tambah Deskripsi / Spec (otomatis berharga jika isi Unit Price > 0)" class="px-2 py-1 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-orange-500/20 hover:text-orange-500 text-[10px] font-semibold text-zinc-700 dark:text-zinc-200 shrink-0 transition">+Desc</button>
+                          </div>
+                        </td>
                         <td class="px-1 py-1.5 w-16"><input type="number" value="${escapeAttr(item.qty)}" oninput="updateItemField('${cat.id}','${item.id}','qty',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
                         <td class="px-1 py-1.5 w-20"><input type="text" value="${escapeAttr(item.unitQty)}" onfocus="showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitQty')" oninput="updateItemField('${cat.id}','${item.id}','unitQty',this.value); showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitQty')" onchange="autoLearnSuggestion('unitSuggestions',this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
                         <td class="px-1 py-1.5 w-16"><input type="number" value="${escapeAttr(item.freq)}" oninput="updateItemField('${cat.id}','${item.id}','freq',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
                         <td class="px-1 py-1.5 w-20"><input type="text" value="${escapeAttr(item.unitFreq)}" onfocus="showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitFreq')" oninput="updateItemField('${cat.id}','${item.id}','unitFreq',this.value); showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitFreq')" onchange="autoLearnSuggestion('unitSuggestions',this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
                         <td class="px-2 py-1.5 w-32"><input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(item.unitPrice))}" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); updateItemField('${cat.id}','${item.id}','unitPrice',num);" class="cell-input text-xs text-right tabular-nums text-zinc-800 dark:text-zinc-200" /></td>
                         <td class="px-3 py-1.5 w-32 text-right text-xs font-semibold text-zinc-900 dark:text-white" id="itemSub_${item.id}">${formatRp(itemSub)}</td>
-                        <td class="px-2 py-1.5 w-32 text-center whitespace-nowrap">
-                          <button onclick="addChild('${cat.id}','${item.id}',true)" title="Tambah Spec (tanpa harga)" class="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-[10px] font-semibold text-zinc-700 dark:text-zinc-200 mr-1">+Spec</button>
-                          <button onclick="addChild('${cat.id}','${item.id}',false)" title="Tambah Sub-item berharga" class="px-1.5 py-0.5 rounded bg-orange-500/15 hover:bg-orange-500/25 text-[10px] font-semibold text-orange-500 mr-1">+Sub</button>
-                          <button onclick="deleteItem('${cat.id}','${item.id}')" title="Hapus Item" class="p-1 text-zinc-400 hover:text-red-500">✕</button>
+                        <td class="px-2 py-1.5 w-10 text-center">
+                          <button onclick="deleteItem('${cat.id}','${item.id}')" title="Hapus Subject" class="p-1 text-zinc-400 hover:text-red-500">✕</button>
                         </td>
                       </tr>
                       ${childrenHtml}
@@ -2828,15 +2830,50 @@
                 </tbody>
               </table>
             </div>
+
+            <div class="px-4 py-2.5 bg-zinc-50/80 dark:bg-[#18181b]/70 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-start">
+              <button type="button" onclick="addItem('${cat.id}')" class="px-3 py-1.5 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-orange-500 hover:text-white text-xs font-semibold text-zinc-700 dark:text-zinc-200 transition">
+                + Subject
+              </button>
+            </div>
           </section>
         `;
       }).join('');
     }
 
-    function addCategory() {
+    function updateChildPriceSmart(inputEl, catId, itemId, childId) {
+      const cat = state.categories.find(c => c.id === catId);
+      const item = cat?.items.find(i => i.id === itemId);
+      const ch = item?.children.find(x => x.id === childId);
+      if (!ch) return;
+
       const prev = snapshotState();
-      state.categories.push({ id: uid(), name: 'KATEGORI BARU', items: [{ id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, children: [] }] });
-      saveState(); pushHistory(prev); renderCategories();
+      const num = parseThousands(inputEl.value);
+      inputEl.value = num === 0 && inputEl.value === '' ? '' : formatThousands(num);
+
+      if (num > 0) {
+        ch.isSpecOnly = false;
+        ch.unitPrice = num;
+        if (!ch.freq || Number(ch.freq) === 0) ch.freq = 1;
+        if (!ch.unitFreq) ch.unitFreq = 'hari';
+      } else {
+        ch.isSpecOnly = true;
+        ch.unitPrice = '';
+        ch.freq = '';
+        ch.unitFreq = '';
+      }
+
+      saveState();
+      pushHistory(prev);
+
+      const subEl = document.getElementById(`chSub_${ch.id}`);
+      if (subEl) {
+        subEl.textContent = ch.isSpecOnly ? '—' : formatRp(calcItemSubTotal(ch));
+        subEl.className = `px-3 py-1 text-right text-xs font-medium ${ch.isSpecOnly ? 'text-zinc-400' : 'text-zinc-700 dark:text-zinc-300'}`;
+      }
+      const catEl = document.getElementById(`catTotal_${cat.id}`);
+      if (catEl) catEl.textContent = formatRp(calcCategoryTotal(cat));
+      renderSummary();
     }
     function updateCatName(catId, val) {
       const cat = state.categories.find(c => c.id === catId); if (!cat) return;
@@ -2848,6 +2885,48 @@
       state.categories = state.categories.filter(c => c.id !== catId);
       saveState(); pushHistory(prev); renderCategories(); renderSummary();
     }
+    function handleRabEnterKey(e, role, catId, itemId, childId = '') {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      hideSuggestions();
+
+      const cat = state.categories.find(c => c.id === catId);
+      if (!cat) return;
+
+      if (role === 'subject') {
+        autoLearnSuggestion('subjectSuggestions', e.target.value);
+        const prev = snapshotState();
+        const newItem = { id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, children: [] };
+        const idx = cat.items.findIndex(i => i.id === itemId);
+        if (idx >= 0) cat.items.splice(idx + 1, 0, newItem);
+        else cat.items.push(newItem);
+        saveState(); pushHistory(prev); renderCategories();
+        setTimeout(() => {
+          const el = document.querySelector(`input[data-role="subject"][data-item="${newItem.id}"]`);
+          if (el) el.focus();
+        }, 20);
+      } else if (role === 'item-notes' || role === 'child-notes') {
+        autoLearnSuggestion('noteSuggestions', e.target.value);
+        const item = cat.items.find(i => i.id === itemId);
+        if (!item) return;
+        const prev = snapshotState();
+        if (!Array.isArray(item.children)) item.children = [];
+        const newChild = { id: uid(), isSpecOnly: true, notes: '', qty: 1, unitQty: 'unit', freq: '', unitFreq: '', unitPrice: '' };
+        if (role === 'child-notes' && childId) {
+          const cIdx = item.children.findIndex(ch => ch.id === childId);
+          if (cIdx >= 0) item.children.splice(cIdx + 1, 0, newChild);
+          else item.children.push(newChild);
+        } else {
+          item.children.push(newChild);
+        }
+        saveState(); pushHistory(prev); renderCategories();
+        setTimeout(() => {
+          const el = document.querySelector(`input[data-role="child-notes"][data-child="${newChild.id}"]`);
+          if (el) el.focus();
+        }, 20);
+      }
+    }
+
     function addItem(catId) {
       const cat = state.categories.find(c => c.id === catId); if (!cat) return;
       const prev = snapshotState();
@@ -2879,14 +2958,6 @@
       item.children.push({ id: uid(), isSpecOnly, notes: '', qty: 1, unitQty: 'unit', freq: isSpecOnly ? '' : 1, unitFreq: isSpecOnly ? '' : 'hari', unitPrice: isSpecOnly ? '' : 0 });
       saveState(); pushHistory(prev); renderCategories();
     }
-    function toggleChildSpec(catId, itemId, childId) {
-      const ch = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId)?.children.find(x => x.id === childId); if (!ch) return;
-      const prev = snapshotState();
-      ch.isSpecOnly = !ch.isSpecOnly;
-      if (ch.isSpecOnly) { ch.freq = ''; ch.unitFreq = ''; ch.unitPrice = ''; }
-      else { ch.freq = ch.freq || 1; ch.unitFreq = ch.unitFreq || 'hari'; ch.unitPrice = ch.unitPrice || 0; }
-      saveState(); pushHistory(prev); renderCategories(); renderSummary();
-    }
     function deleteChild(catId, itemId, childId) {
       const item = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId); if (!item) return;
       const prev = snapshotState();
@@ -2899,9 +2970,18 @@
       const ch = item?.children.find(x => x.id === childId); if (!ch) return;
       const prev = snapshotState();
       ch[field] = val;
+      if (field === 'unitPrice') {
+        const num = Number(val) || 0;
+        ch.isSpecOnly = !(num > 0);
+      }
       saveState(); pushHistory(prev);
-      if (['qty','freq','unitPrice'].includes(field) && !ch.isSpecOnly) {
-        const subEl = document.getElementById(`chSub_${ch.id}`); if (subEl) subEl.textContent = formatRp(calcItemSubTotal(ch));
+      if (['qty','freq','unitPrice'].includes(field)) {
+        const hasPrice = (Number(ch.unitPrice) || 0) > 0;
+        const subEl = document.getElementById(`chSub_${ch.id}`);
+        if (subEl) {
+          subEl.textContent = hasPrice ? formatRp(calcItemSubTotal(ch)) : '—';
+          subEl.className = `px-3 py-1 text-right text-xs font-medium ${hasPrice ? 'text-zinc-700 dark:text-zinc-300' : 'text-zinc-400'}`;
+        }
         const catEl = document.getElementById(`catTotal_${cat.id}`); if (catEl) catEl.textContent = formatRp(calcCategoryTotal(cat));
         renderSummary();
       }
@@ -3057,196 +3137,131 @@
           return sl.includes(q) && !tplSubjectSet.has(sl);
         });
         const subjHtml = subjectMatches.map(s => {
-          const safe = escapeAttr(String(s));
-          return `<button type="button" data-val="${safe}" onmousedown="updateItemField('${catId}','${itemId}','subject',this.dataset.val); renderCategories(); hideSuggestions();" class="w-full text-left px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${safe}</button>`;
+          const safe = escapeAttr(String(s || ''));
+          return `<button type="button" onmousedown="updateItemField('${catId}','${itemId}','subject','${safe}'); renderCategories(); hideSuggestions();" class="w-full text-left px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${safe}</button>`;
         }).join('');
 
-        const combined = tplHtml + subjHtml;
-        if (!combined) return hideSuggestions();
-        dd.innerHTML = combined;
+        const html = tplHtml + subjHtml;
+        if (!html) return hideSuggestions();
+        dd.innerHTML = html;
         positionDropdown(inputEl);
         return;
       }
 
-      if (!tpls.length) {
-        if (fieldType === 'notes') return showNoteSuggestions(inputEl, 'item', catId, itemId);
-        return hideSuggestions();
-      }
-      dd.innerHTML = tpls.map(t => `<button type="button" onmousedown="applyTemplateToItem('${catId}','${itemId}','${t.id}')" class="w-full text-left px-3 py-2 hover:bg-orange-500/15 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">
+      const noteMatches = (masterData.noteSuggestions || []).filter(n => n.toLowerCase().includes(q));
+      const tplHtml = tpls.map(t => `<button type="button" onmousedown="applyTemplateToItem('${catId}','${itemId}','${t.id}')" class="w-full text-left px-3 py-2 hover:bg-orange-500/15 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">
         <div class="flex justify-between gap-2 text-xs font-semibold text-zinc-900 dark:text-white"><span>${escapeAttr(t.subject)} — ${escapeAttr(t.notes)}</span><span class="text-orange-500">${formatRp(t.unitPrice)}</span></div>
         <div class="text-[10px] text-zinc-500">${(t.specs || []).length} spesifikasi otomatis</div>
       </button>`).join('');
+      const noteHtml = noteMatches.map(n => `<button type="button" onmousedown="updateItemField('${catId}','${itemId}','notes','${escapeAttr(n)}'); renderCategories(); hideSuggestions();" class="w-full text-left px-3 py-2 text-xs text-zinc-700 dark:text-zinc-300 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${escapeAttr(n)}</button>`).join('');
+      if (!tplHtml && !noteHtml) return hideSuggestions();
+      dd.innerHTML = tplHtml + noteHtml;
       positionDropdown(inputEl);
     }
     function showNoteSuggestions(inputEl, targetType, catId, itemId, childId = '') {
-      const q = (inputEl.value || '').toLowerCase();
-      const matches = (masterData.noteSuggestions || []).filter(n => !q || String(n).toLowerCase().includes(q));
+      const q = (inputEl.value || '').trim().toLowerCase();
+      if (!q) return hideSuggestions();
+      const matches = (masterData.noteSuggestions || []).filter(n => n.toLowerCase().includes(q));
       const dd = document.getElementById('suggestionDropdown');
-      if (!dd || !matches.length) return hideSuggestions();
+      if (!matches.length) return hideSuggestions();
       dd.innerHTML = matches.map(n => {
-        const safe = escapeAttr(String(n));
-        const onSelect = targetType === 'child'
-          ? `updateChildField('${catId}','${itemId}','${childId}','notes',this.dataset.val); renderCategories(); hideSuggestions();`
-          : `updateItemField('${catId}','${itemId}','notes',this.dataset.val); renderCategories(); hideSuggestions();`;
-        return `<button type="button" data-val="${safe}" onmousedown="${onSelect}" class="w-full text-left px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${safe}</button>`;
+        const safe = escapeAttr(n);
+        const onSelect = targetType === 'child' ? `updateChildField('${catId}','${itemId}','${childId}','notes','${safe}'); renderCategories(); hideSuggestions();` : `updateItemField('${catId}','${itemId}','notes','${safe}'); renderCategories(); hideSuggestions();`;
+        return `<button type="button" onmousedown="${onSelect}" class="w-full text-left px-3 py-2 text-xs text-zinc-700 dark:text-zinc-300 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${safe}</button>`;
       }).join('');
       positionDropdown(inputEl);
     }
     function applyTemplateToItem(catId, itemId, tplId) {
+      const tpl = (masterData.templates || []).find(t => t.id === tplId);
       const item = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId);
-      const tpl = masterData.templates.find(t => t.id === tplId);
-      if (!item || !tpl) return;
-      item.subject = tpl.subject; item.notes = tpl.notes; item.qty = tpl.qty ?? 1; item.unitQty = tpl.unitQty || 'paket';
-      item.freq = tpl.freq ?? 1; item.unitFreq = tpl.unitFreq || 'hari'; item.unitPrice = tpl.unitPrice ?? 0;
+      if (!tpl || !item) return;
+      const prev = snapshotState();
+      item.subject = tpl.subject; item.notes = tpl.notes; item.qty = tpl.qty; item.unitQty = tpl.unitQty; item.freq = tpl.freq; item.unitFreq = tpl.unitFreq; item.unitPrice = tpl.unitPrice;
       item.children = (tpl.specs || []).map(sp => ({ id: uid(), isSpecOnly: true, notes: sp.notes, qty: sp.qty, unitQty: sp.unitQty, freq: '', unitFreq: '', unitPrice: '' }));
-      saveState(); renderCategories(); hideSuggestions(); showToast(`Template "${tpl.subject}" diterapkan!`);
+      saveState(); pushHistory(prev); hideSuggestions(); renderCategories(); renderSummary(); showToast(`Template "${tpl.subject} — ${tpl.notes}" diterapkan!`);
     }
 
-    // SETTINGS TABS & MANAGERS
+    // SETTINGS PAGE TABS & MANAGERS
     function switchSettingsTab(tab) {
-      ['categories','templates','subjects','notes','units','colors','ai','cloud','crew'].forEach(k => {
-        const cap = k.charAt(0).toUpperCase() + k.slice(1);
-        document.getElementById('settingsTab' + cap)?.classList.toggle('hidden', k !== tab);
-        const btn = document.getElementById('tabBtn' + cap);
-        if (btn) btn.className = `px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 transition shrink-0 ${k === tab ? 'border-orange-500 text-orange-500' : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'}`;
+      const map = { categories: 'Categories', templates: 'Templates', subjects: 'Subjects', notes: 'Notes', units: 'Units', colors: 'Colors', ai: 'Ai', crew: 'Crew' };
+      Object.entries(map).forEach(([k, suf]) => {
+        const panel = document.getElementById(`settingsTab${suf}`);
+        const btn = document.getElementById(`tabBtn${suf}`);
+        if (panel) panel.classList.toggle('hidden', k !== tab);
+        if (btn) btn.className = k === tab ? 'px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-orange-500 text-orange-500 transition shrink-0' : 'px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0';
       });
+      if (tab === 'crew' && typeof renderCrewManagementList === 'function') {
+        renderCrewManagementList();
+      }
     }
-    function renderExcelColorsManager() {
-      const el = document.getElementById('excelColorsForm'); if (!el) return;
-      const items = [
-        { label: 'Judul Blok (Row 6)', bgKey: 'titleBg', textKey: 'titleText' },
-        { label: 'Header Kolom', bgKey: 'headerBg', textKey: 'headerText' },
-        { label: 'Baris Kategori', bgKey: 'categoryBg', textKey: 'categoryText' },
-        { label: 'Sub Total & PPN', bgKey: 'subTotalBg', textKey: 'subTotalText' },
-        { label: 'Grand Total', bgKey: 'grandTotalBg', textKey: 'grandTotalText' }
-      ];
-      el.innerHTML = items.map(it => `
-        <div class="bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-3 space-y-2.5">
-          <div class="rounded-lg px-3 py-1.5 text-xs font-bold text-center border border-zinc-300/50" style="background:${excelColors[it.bgKey]}; color:${excelColors[it.textKey]};">${it.label}</div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <label class="flex items-center justify-between bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 rounded-xl px-2 py-1"><span class="text-zinc-500">Bg</span><input type="color" value="${excelColors[it.bgKey]}" oninput="excelColors['${it.bgKey}']=this.value.toUpperCase(); saveExcelColors(); renderExcelColorsManager();" class="w-6 h-6 bg-transparent border-0 cursor-pointer" /></label>
-            <label class="flex items-center justify-between bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 rounded-xl px-2 py-1"><span class="text-zinc-500">Teks</span><input type="color" value="${excelColors[it.textKey]}" oninput="excelColors['${it.textKey}']=this.value.toUpperCase(); saveExcelColors(); renderExcelColorsManager();" class="w-6 h-6 bg-transparent border-0 cursor-pointer" /></label>
+    function renderCategorySuggestionsManager() {
+      const el = document.getElementById('catSuggestionsList'); if (!el) return;
+      el.innerHTML = (masterData.categorySuggestions || []).map((c, i) => `<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 text-xs"><span class="truncate pr-2 text-zinc-800 dark:text-zinc-200">${escapeAttr(c)}</span><button onclick="masterData.categorySuggestions.splice(${i},1); saveMasterData(); renderCategorySuggestionsManager();" class="text-red-500 hover:text-red-400">✕</button></div>`).join('');
+    }
+    function addCategorySuggestion() {
+      const inp = document.getElementById('newCatSuggestionInput'); const v = (inp?.value || '').trim(); if (!v) return;
+      masterData.categorySuggestions.push(v); inp.value = ''; saveMasterData(); renderCategorySuggestionsManager(); showToast('Suggestion kategori ditambahkan.');
+    }
+    function renderSimpleSuggestionsManager(key, targetId) {
+      const el = document.getElementById(targetId); if (!el) return;
+      const arr = masterData[key] || [];
+      el.innerHTML = arr.map((v, i) => `<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 text-xs"><span class="truncate pr-2 text-zinc-800 dark:text-zinc-200">${escapeAttr(v)}</span><button onclick="masterData['${key}'].splice(${i},1); saveMasterData(); renderSimpleSuggestionsManager('${key}','${targetId}');" class="text-red-500 hover:text-red-400">✕</button></div>`).join('');
+    }
+    function addSimpleSuggestion(key, inputId) {
+      const inp = document.getElementById(inputId); const v = (inp?.value || '').trim(); if (!v) return;
+      if (!Array.isArray(masterData[key])) masterData[key] = [];
+      masterData[key].push(v); inp.value = ''; saveMasterData();
+      const mapId = { subjectSuggestions: 'subjectSuggestionsList', noteSuggestions: 'noteSuggestionsList', unitSuggestions: 'unitSuggestionsList' };
+      renderSimpleSuggestionsManager(key, mapId[key]); showToast('Suggestion ditambahkan.');
+    }
+    function renderTemplatesManager() {
+      const el = document.getElementById('templatesList'); if (!el) return;
+      el.innerHTML = (masterData.templates || []).map((t, ti) => `
+        <div class="bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
+            <input type="text" value="${escapeAttr(t.subject)}" oninput="masterData.templates[${ti}].subject=this.value; saveMasterData();" placeholder="Subject (mis: Sound System)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
+            <input type="text" value="${escapeAttr(t.notes)}" oninput="masterData.templates[${ti}].notes=this.value; saveMasterData();" placeholder="Varian (mis: 3000 Watt)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
+            <input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(t.unitPrice))}" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); masterData.templates[${ti}].unitPrice = num; saveMasterData();" placeholder="Unit Price" class="px-3 py-2 rounded-xl bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-right tabular-nums text-zinc-900 dark:text-white" />
+            <button onclick="masterData.templates.splice(${ti},1); saveMasterData(); renderTemplatesManager();" class="px-3 py-2 rounded-xl bg-red-500/15 text-red-500 text-xs font-semibold">Hapus</button>
           </div>
+          <div class="space-y-1.5">
+            ${(t.specs || []).map((sp, si) => `
+              <div class="grid grid-cols-12 gap-2 items-center">
+                <input type="text" value="${escapeAttr(sp.notes)}" oninput="masterData.templates[${ti}].specs[${si}].notes=this.value; saveMasterData();" placeholder="Item spesifikasi" class="col-span-7 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
+                <input type="number" value="${escapeAttr(sp.qty)}" oninput="masterData.templates[${ti}].specs[${si}].qty=Number(this.value); saveMasterData();" class="col-span-2 px-2 py-1.5 rounded-lg bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-center text-zinc-900 dark:text-white" />
+                <input type="text" value="${escapeAttr(sp.unitQty)}" oninput="masterData.templates[${ti}].specs[${si}].unitQty=this.value; saveMasterData();" class="col-span-2 px-2 py-1.5 rounded-lg bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
+                <button onclick="masterData.templates[${ti}].specs.splice(${si},1); saveMasterData(); renderTemplatesManager();" class="col-span-1 text-red-500 text-xs">✕</button>
+              </div>
+            `).join('')}
+          </div>
+          <button onclick="masterData.templates[${ti}].specs.push({notes:'',qty:1,unitQty:'unit'}); saveMasterData(); renderTemplatesManager();" class="text-xs font-semibold text-orange-500 hover:text-orange-400">+ Baris Spesifikasi</button>
         </div>
       `).join('');
     }
-    function resetExcelColors() { excelColors = getDefaultExcelColors(); saveExcelColors(); renderExcelColorsManager(); showToast('Warna Excel direset.'); }
-    function renderCategorySuggestionsManager() {
-      document.getElementById('catSuggestionsList').innerHTML = masterData.categorySuggestions.map((n, i) => `<div class="flex items-center gap-2 bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2"><input type="text" value="${escapeAttr(n)}" onchange="masterData.categorySuggestions[${i}]=this.value.toUpperCase(); saveMasterData();" class="flex-1 bg-transparent text-xs text-zinc-900 dark:text-white focus:outline-none" /><button onclick="masterData.categorySuggestions.splice(${i},1); saveMasterData(); renderCategorySuggestionsManager();" class="text-xs text-red-500">Hapus</button></div>`).join('');
-    }
-    function addCategorySuggestion() {
-      const inp = document.getElementById('newCatSuggestionInput'); const v = inp.value.trim().toUpperCase(); if (!v) return;
-      masterData.categorySuggestions.push(v); inp.value = ''; saveMasterData(); renderCategorySuggestionsManager();
-    }
-    function renderSimpleSuggestionsManager(key, cid) {
-      const el = document.getElementById(cid); if (!el) return;
-      el.innerHTML = (masterData[key] || []).map((v, i) => `<div class="flex items-center gap-2 bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2"><input type="text" value="${escapeAttr(v)}" onchange="masterData['${key}'][${i}]=this.value; saveMasterData();" class="flex-1 bg-transparent text-xs text-zinc-900 dark:text-white focus:outline-none" /><button onclick="masterData['${key}'].splice(${i},1); saveMasterData(); renderSimpleSuggestionsManager('${key}','${cid}');" class="text-xs text-red-500">Hapus</button></div>`).join('');
-    }
-    function addSimpleSuggestion(key, iid) {
-      const inp = document.getElementById(iid); const v = inp.value.trim(); if (!v) return;
-      if (!Array.isArray(masterData[key])) masterData[key] = [];
-      masterData[key].push(v); inp.value = ''; saveMasterData();
-      const map = { subjectSuggestions: 'subjectSuggestionsList', noteSuggestions: 'noteSuggestionsList', unitSuggestions: 'unitSuggestionsList' };
-      renderSimpleSuggestionsManager(key, map[key] || '');
-    }
-
-    function resetMasterData() {
-      masterData = getDefaultMasterData();
-      saveMasterData();
-      initSettingsPage('categories');
-      showToast('Master data direset ke default.');
-    }
-
-    let expandedTemplateIds = new Set();
-
-    function toggleTemplateAccordion(tplId) {
-      if (expandedTemplateIds.has(tplId)) expandedTemplateIds.delete(tplId);
-      else expandedTemplateIds.add(tplId);
-      renderTemplatesManager();
-    }
-
-    function renderTemplatesManager() {
-      const el = document.getElementById('templatesList');
-      if (!el) return;
-      const tpls = masterData.templates || [];
-      if (!tpls.length) {
-        el.innerHTML = `<div class="text-xs text-zinc-500 text-center py-4">Belum ada template. Klik "+ Template Baru" untuk menambahkan.</div>`;
-        return;
-      }
-      el.innerHTML = tpls.map((t, ti) => {
-        const tplId = t.id || String(ti);
-        t.id = tplId;
-        const isOpen = expandedTemplateIds.has(tplId);
-        const specCount = (t.specs || []).length;
-        return `
-        <div class="bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden transition">
-          <div onclick="toggleTemplateAccordion('${tplId}')" class="px-4 py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60 select-none transition">
-            <div class="flex items-center gap-3 min-w-0">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-zinc-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-orange-500' : ''}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-sm font-bold text-zinc-900 dark:text-white truncate">${escapeAttr(t.subject || 'Tanpa Subject')}</span>
-                  ${t.notes ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">${escapeAttr(t.notes)}</span>` : ''}
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-orange-500/15 text-orange-500">${specCount} Spec</span>
-                </div>
-                <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Harga Paket: <span class="font-semibold text-zinc-700 dark:text-zinc-200">${formatRp(t.unitPrice)}</span> • ${t.qty || 1} ${escapeAttr(t.unitQty || 'paket')} × ${t.freq || 1} ${escapeAttr(t.unitFreq || 'hari')}</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation();">
-              <button onclick="toggleTemplateAccordion('${tplId}')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:border-orange-500 transition">${isOpen ? 'Tutup' : 'Edit'}</button>
-              <button onclick="expandedTemplateIds.delete('${tplId}'); masterData.templates.splice(${ti},1); saveMasterData(); renderTemplatesManager();" class="px-2.5 py-1 rounded-lg text-xs text-red-500 hover:bg-red-500/10 transition">Hapus</button>
-            </div>
-          </div>
-
-          <div class="${isOpen ? '' : 'hidden'} px-4 pb-4 pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-4 bg-white/60 dark:bg-[#111113]/60">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
-                <label class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Subject</label>
-                <input type="text" value="${escapeAttr(t.subject)}" placeholder="Subject" onchange="masterData.templates[${ti}].subject=this.value; saveMasterData();" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Varian / Notes</label>
-                <input type="text" value="${escapeAttr(t.notes)}" placeholder="Contoh: 3000 Watt" onchange="masterData.templates[${ti}].notes=this.value; saveMasterData();" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Harga Paket</label>
-                <input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(t.unitPrice))}" placeholder="Harga Paket" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); masterData.templates[${ti}].unitPrice=num; saveMasterData();" class="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-xs text-right tabular-nums font-semibold text-orange-500 focus:outline-none focus:border-orange-500" />
-              </div>
-            </div>
-
-            <div class="space-y-2 pl-3 border-l-2 border-orange-500/40">
-              <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">Daftar Spesifikasi Otomatis</p>
-              ${(t.specs || []).map((sp, si) => `
-                <div class="flex items-center gap-2 text-xs">
-                  <input type="text" value="${escapeAttr(sp.notes)}" placeholder="Nama Spec" onchange="masterData.templates[${ti}].specs[${si}].notes=this.value; saveMasterData();" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
-                  <input type="number" value="${escapeAttr(sp.qty)}" placeholder="Qty" onchange="masterData.templates[${ti}].specs[${si}].qty=Number(this.value)||0; saveMasterData();" class="w-16 px-2 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-center text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
-                  <input type="text" value="${escapeAttr(sp.unitQty)}" placeholder="Satuan" onchange="masterData.templates[${ti}].specs[${si}].unitQty=this.value; saveMasterData();" class="w-24 px-2 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
-                  <button onclick="masterData.templates[${ti}].specs.splice(${si},1); saveMasterData(); renderTemplatesManager();" class="text-zinc-400 hover:text-red-500 px-1.5 py-1">✕</button>
-                </div>
-              `).join('')}
-              <button onclick="masterData.templates[${ti}].specs.push({notes:'',qty:1,unitQty:'unit'}); saveMasterData(); renderTemplatesManager();" class="text-xs font-semibold text-orange-500 hover:underline pt-1">+ Tambah Spec</button>
-            </div>
-          </div>
+    function addNewTemplate() { masterData.templates.unshift({ id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, specs: [{ notes: '', qty: 1, unitQty: 'unit' }] }); saveMasterData(); renderTemplatesManager(); }
+    function resetMasterData() { masterData = getDefaultMasterData(); saveMasterData(); initSettingsPage('categories'); showToast('Master data direset ke default.'); }
+    function renderExcelColorsManager() {
+      const el = document.getElementById('excelColorsForm'); if (!el) return;
+      const fields = [
+        ['titleBg', 'Background Judul (Row 6)'], ['titleText', 'Teks Judul (Row 6)'],
+        ['headerBg', 'Background Header Tabel'], ['headerText', 'Teks Header Tabel'],
+        ['categoryBg', 'Background Baris Kategori'], ['categoryText', 'Teks Baris Kategori'],
+        ['subTotalBg', 'Background Sub Total & PPN'], ['subTotalText', 'Teks Sub Total & PPN'],
+        ['grandTotalBg', 'Background Grand Total'], ['grandTotalText', 'Teks Grand Total']
+      ];
+      el.innerHTML = fields.map(([k, label]) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800">
+          <span class="text-xs font-medium text-zinc-700 dark:text-zinc-300">${label}</span>
+          <input type="color" value="${escapeAttr(excelColors[k])}" oninput="excelColors['${k}']=this.value; saveExcelColors(); if (currentPage === 'editor') renderCategories();" class="w-10 h-8 rounded cursor-pointer bg-transparent border-0" />
         </div>
-      `;
-      }).join('');
+      `).join('');
     }
+    function resetExcelColors() { excelColors = getDefaultExcelColors(); saveExcelColors(); renderExcelColorsManager(); if (currentPage === 'editor') renderCategories(); showToast('Warna Excel direset ke default.'); }
 
-    function addNewTemplate() {
-      if (!Array.isArray(masterData.templates)) masterData.templates = [];
-      const newTpl = {
-        id: uid(), subject: 'Paket Baru', notes: 'Varian', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0,
-        specs: [{ notes: 'Item Spec 1', qty: 1, unitQty: 'unit' }]
-      };
-      masterData.templates.unshift(newTpl);
-      expandedTemplateIds.add(newTpl.id);
-      saveMasterData();
-      renderTemplatesManager();
-    }
-
-    // EXPORT XLSX
-    async function buildRabWorkbookBuffer() {
-      const wb = new ExcelJS.Workbook();
+    // EXPORT XLSX (EXCELJS)
+    async function exportXlsx() {
+      try {
+        const wb = new ExcelJS.Workbook();
         let sharedLogoId = null;
         if (logoDataUrl) {
           const isPng = logoDataUrl.includes('image/png');
@@ -3263,15 +3278,13 @@
           const rawName = (m.sheetName || `RAB_${shIdx + 1}`).replace(/[:\\\/\?\*\[\]]/g, '').slice(0, 31);
           const ws = wb.addWorksheet(rawName || `Sheet_${shIdx + 1}`);
           ws.columns = [
-            { key: 'A', width: 5.5 }, { key: 'B', width: 6 }, { key: 'C', width: 39.5 }, { key: 'D', width: 46.8 },
-            { key: 'E', width: 5.5 }, { key: 'F', width: 7.5 }, { key: 'G', width: 5.5 }, { key: 'H', width: 7.5 },
-            { key: 'I', width: 15.5 }, { key: 'J', width: 16.3 }, { key: 'K', width: 24.3 }
+            { key: 'A', width: 5 }, { key: 'B', width: 5 }, { key: 'C', width: 34 }, { key: 'D', width: 42 },
+            { key: 'E', width: 6 }, { key: 'F', width: 8 }, { key: 'G', width: 6 }, { key: 'H', width: 8 },
+            { key: 'I', width: 16 }, { key: 'J', width: 18 }, { key: 'K', width: 20 }
           ];
+          const maxLogoW = applyLogoHeaderRowsExcel(ws, RAB_COL_WIDTHS_EXCEL);
           if (sharedLogoId !== null) {
-            ws.addImage(sharedLogoId, {
-              tl: { col: 0.1, row: 0.2 },
-              ext: { width: 185, height: 68 }
-            });
+            ws.addImage(sharedLogoId, { tl: { col: 0.1, row: 0.25 }, ext: { width: maxLogoW, height: 78 } });
           }
           ws.mergeCells('C6:K6');
           const tc = ws.getCell('C6');
@@ -3286,86 +3299,81 @@
           [['A10','No'],['B10','Subject'],['D10','Notes'],['E10','Qty'],['G10','Freq'],['I10','Unit'],['J10','Sub Total'],['K10','Total']].forEach(([coord, text]) => {
             const c = ws.getCell(coord); c.value = text;
             c.font = { name: 'Calibri', size: 11, bold: true, color: { argb: hexToArgb(excelColors.headerText, 'FF000000') } };
-            c.alignment = { horizontal: 'center', vertical: 'middle' };
+            c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
             c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(excelColors.headerBg, 'FFD9E1F2') } };
           });
           for (let r = 10; r <= 11; r++) for (let col = 1; col <= 11; col++) ws.getCell(r, col).border = thinBorder;
 
-          let row = 12;
-          const catTotalCells = [];
-          let sheetSubTotalVal = 0;
+          let row = 12; const catTotalCells = []; let grandSubVal = 0;
+
           (sh.categories || []).forEach((cat, catIdx) => {
             const catRow = row;
-            ws.mergeCells(`B${catRow}:C${catRow}`);
+            ws.mergeCells(`B${catRow}:J${catRow}`);
             ws.getCell(`A${catRow}`).value = catIdx + 1; ws.getCell(`A${catRow}`).alignment = { horizontal: 'center', vertical: 'middle' };
             ws.getCell(`B${catRow}`).value = cat.name;
             for (let col = 1; col <= 11; col++) {
               const cell = ws.getCell(catRow, col);
-              cell.font = { name: 'Calibri', size: 12, bold: true, color: { argb: hexToArgb(excelColors.categoryText, 'FF000000') } };
+              cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: hexToArgb(excelColors.categoryText, 'FF000000') } };
               cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(excelColors.categoryBg, 'FFEDEDED') } };
               cell.border = thinBorder;
             }
-            row++; const startItemRow = row;
-            let catSumVal = 0;
-            (cat.items || []).forEach((item, itemIdx) => {
-              const qVal = Number(item.qty) || 0;
-              const fVal = Number(item.freq) || 0;
-              const pVal = Number(item.unitPrice) || 0;
-              const itemSubVal = qVal * fVal * pVal;
-              catSumVal += itemSubVal;
+            row++; const startItemRow = row; let catSumVal = 0;
 
+            (cat.items || []).forEach((item, itemIdx) => {
+              const iSub = (Number(item.qty) || 0) * (Number(item.freq) || 0) * (Number(item.unitPrice) || 0);
+              catSumVal += iSub;
               ws.getCell(`B${row}`).value = itemIdx + 1; ws.getCell(`B${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
-              ws.getCell(`C${row}`).value = item.subject || ''; ws.getCell(`D${row}`).value = item.notes || '';
-              ws.getCell(`E${row}`).value = qVal; ws.getCell(`F${row}`).value = item.unitQty || '';
-              ws.getCell(`G${row}`).value = fVal; ws.getCell(`H${row}`).value = item.unitFreq || '';
-              ws.getCell(`I${row}`).value = pVal; ws.getCell(`I${row}`).numFmt = rpFmt;
-              ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: itemSubVal }; ws.getCell(`J${row}`).numFmt = rpFmt;
+              ws.getCell(`C${row}`).value = item.subject || '';
+              ws.getCell(`D${row}`).value = item.notes || '';
+              ws.getCell(`E${row}`).value = Number(item.qty) || 0; ws.getCell(`F${row}`).value = item.unitQty || '';
+              ws.getCell(`G${row}`).value = Number(item.freq) || 0; ws.getCell(`H${row}`).value = item.unitFreq || '';
+              ws.getCell(`I${row}`).value = Number(item.unitPrice) || 0; ws.getCell(`I${row}`).numFmt = rpFmt;
+              ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: iSub }; ws.getCell(`J${row}`).numFmt = rpFmt;
               for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
               row++;
+
               (item.children || []).forEach(ch => {
-                const cqVal = Number(ch.qty) || 0;
+                const hasPrice = !ch.isSpecOnly && (Number(ch.unitPrice) || 0) > 0;
+                const cSub = hasPrice ? (Number(ch.qty) || 0) * (Number(ch.freq) || 0) * (Number(ch.unitPrice) || 0) : 0;
+                if (hasPrice) catSumVal += cSub;
                 ws.getCell(`D${row}`).value = ch.notes || '';
-                ws.getCell(`E${row}`).value = Number(ch.qty) || ''; ws.getCell(`F${row}`).value = ch.unitQty || '';
-                if (!ch.isSpecOnly) {
-                  const cfVal = Number(ch.freq) || 0;
-                  const cpVal = Number(ch.unitPrice) || 0;
-                  const chSubVal = cqVal * cfVal * cpVal;
-                  catSumVal += chSubVal;
-                  ws.getCell(`G${row}`).value = cfVal; ws.getCell(`H${row}`).value = ch.unitFreq || '';
-                  ws.getCell(`I${row}`).value = cpVal; ws.getCell(`I${row}`).numFmt = rpFmt;
-                  ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: chSubVal }; ws.getCell(`J${row}`).numFmt = rpFmt;
+                if (ch.qty !== '' && ch.qty !== undefined) ws.getCell(`E${row}`).value = Number(ch.qty) || 0;
+                ws.getCell(`F${row}`).value = ch.unitQty || '';
+                if (hasPrice) {
+                  ws.getCell(`G${row}`).value = Number(ch.freq) || 0;
+                  ws.getCell(`H${row}`).value = ch.unitFreq || '';
+                  ws.getCell(`I${row}`).value = Number(ch.unitPrice) || 0; ws.getCell(`I${row}`).numFmt = rpFmt;
+                  ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: cSub }; ws.getCell(`J${row}`).numFmt = rpFmt;
                 }
                 for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
                 row++;
               });
             });
+
             const endItemRow = row - 1;
             const totalCell = ws.getCell(`K${catRow}`);
             totalCell.value = endItemRow >= startItemRow ? { formula: `SUM(J${startItemRow}:J${endItemRow})`, result: catSumVal } : 0;
             totalCell.numFmt = rpFmt;
             catTotalCells.push(`K${catRow}`);
-            sheetSubTotalVal += catSumVal;
+            grandSubVal += catSumVal;
             row++;
           });
 
           const usePpn = m.includePpn !== false;
-          const ppnPct = Number(m.ppnPercent) || 0;
-          const ppnVal = usePpn ? Math.round(sheetSubTotalVal * (ppnPct / 100)) : 0;
-          const grandVal = sheetSubTotalVal + ppnVal;
+          const ppnRate = (Number(m.ppnPercent) || 0) / 100;
+          const ppnVal = usePpn ? Math.round(grandSubVal * ppnRate) : 0;
+          const grandVal = grandSubVal + ppnVal;
           const subRow = row;
           const ppnRow = usePpn ? row + 1 : null;
           const grandRow = usePpn ? row + 2 : row + 1;
 
-          ws.mergeCells(`I${subRow}:J${subRow}`);
-          ws.getCell(`I${subRow}`).value = 'SUB TOTAL';
-          ws.getCell(`K${subRow}`).value = { formula: catTotalCells.length ? catTotalCells.join('+') : '0', result: sheetSubTotalVal };
+          ws.mergeCells(`I${subRow}:J${subRow}`); ws.getCell(`I${subRow}`).value = 'SUB TOTAL';
+          ws.getCell(`K${subRow}`).value = { formula: catTotalCells.length ? catTotalCells.join('+') : '0', result: grandSubVal };
           if (usePpn) {
-            ws.mergeCells(`I${ppnRow}:J${ppnRow}`);
-            ws.getCell(`I${ppnRow}`).value = `PPN (${ppnPct}%)`;
-            ws.getCell(`K${ppnRow}`).value = { formula: `K${subRow}*${ppnPct / 100}`, result: ppnVal };
+            ws.mergeCells(`I${ppnRow}:J${ppnRow}`); ws.getCell(`I${ppnRow}`).value = `PPN (${m.ppnPercent ?? 11}%)`;
+            ws.getCell(`K${ppnRow}`).value = { formula: `K${subRow}*${ppnRate}`, result: ppnVal };
           }
-          ws.mergeCells(`I${grandRow}:J${grandRow}`);
-          ws.getCell(`I${grandRow}`).value = 'TOTAL';
+          ws.mergeCells(`I${grandRow}:J${grandRow}`); ws.getCell(`I${grandRow}`).value = 'TOTAL';
           ws.getCell(`K${grandRow}`).value = { formula: usePpn ? `K${subRow}+K${ppnRow}` : `K${subRow}`, result: grandVal };
 
           const rowsToStyle = usePpn ? [subRow, ppnRow, grandRow] : [subRow, grandRow];
@@ -3373,7 +3381,7 @@
             for (let col = 9; col <= 11; col++) {
               const c = ws.getCell(r, col);
               const isGrand = r === grandRow;
-              c.font = { name: 'Calibri', size: 14, bold: true, color: { argb: hexToArgb(isGrand ? excelColors.grandTotalText : excelColors.subTotalText, 'FF000000') } };
+              c.font = { name: 'Calibri', size: isGrand ? 13 : 12, bold: true, color: { argb: hexToArgb(isGrand ? excelColors.grandTotalText : excelColors.subTotalText, 'FF000000') } };
               c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(isGrand ? excelColors.grandTotalBg : excelColors.subTotalBg, isGrand ? 'FFFFE699' : 'FFD9E1F2') } };
               c.border = thinBorder;
               if (col === 9) c.alignment = { horizontal: 'center', vertical: 'middle' };
@@ -3382,338 +3390,414 @@
           });
         });
 
-      const buf = await wb.xlsx.writeBuffer();
-      const exportBase = (state.fileName || state.sheets[0]?.meta?.sheetName || 'RAB').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
-      return { buf, exportBase };
-    }
-
-    async function exportXlsx() {
-      try {
-        const { buf, exportBase } = await buildRabWorkbookBuffer();
+        const buf = await wb.xlsx.writeBuffer();
         const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
         const a = document.createElement('a');
         a.href = blobUrl;
+        const exportBase = (state.fileName || state.sheets[0]?.meta?.sheetName || 'RAB').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
         a.download = `${exportBase}.xlsx`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
         showToast(`Berhasil export ${exportBase}.xlsx (${state.sheets.length} sheet)!`);
+      } catch (err) { console.error(err); showToast('Gagal export XLSX: ' + err.message); }
+    }
+
+    // EXPORT MODAL (EXCEL & PDF)
+    let shareExportTargetId = '';
+    function openShareExportModal(rabId) {
+      const entry = rabDatabase.find(r => r.id === rabId);
+      if (!entry) return;
+      shareExportTargetId = rabId;
+      const lbl = document.getElementById('shareExportRabTitle');
+      if (lbl) lbl.textContent = entry.fileName || entry.title || 'RAB';
+      document.getElementById('shareExportModal')?.classList.remove('hidden');
+    }
+    function closeShareExportModal() {
+      shareExportTargetId = '';
+      document.getElementById('shareExportModal')?.classList.add('hidden');
+    }
+    async function buildRabWorkbookBuffer(rabEntry) {
+      const src = normalizeState(JSON.parse(JSON.stringify(rabEntry.data)));
+      const wb = new ExcelJS.Workbook();
+      let sharedLogoId = null;
+      if (logoDataUrl) {
+        const isPng = logoDataUrl.includes('image/png');
+        const ext = isPng ? 'png' : 'jpeg';
+        const base64Clean = String(logoDataUrl).replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+        sharedLogoId = wb.addImage({ base64: base64Clean, extension: ext });
+      }
+      const thinBorder = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+      const rpFmt = '_("Rp"* #,##0_);_("Rp"* \\(#,##0\\);_("Rp"* "-"_);_(@_)';
+
+      src.sheets.forEach((sh, shIdx) => {
+        const m = sh.meta || {};
+        const rawName = (m.sheetName || `RAB_${shIdx + 1}`).replace(/[:\\\/\?\*\[\]]/g, '').slice(0, 31);
+        const ws = wb.addWorksheet(rawName || `Sheet_${shIdx + 1}`);
+        ws.columns = [
+          { key: 'A', width: 5 }, { key: 'B', width: 5 }, { key: 'C', width: 34 }, { key: 'D', width: 42 },
+          { key: 'E', width: 6 }, { key: 'F', width: 8 }, { key: 'G', width: 6 }, { key: 'H', width: 8 },
+          { key: 'I', width: 16 }, { key: 'J', width: 18 }, { key: 'K', width: 20 }
+        ];
+        const maxLogoW = applyLogoHeaderRowsExcel(ws, RAB_COL_WIDTHS_EXCEL);
+        if (sharedLogoId !== null) {
+          ws.addImage(sharedLogoId, { tl: { col: 0.1, row: 0.25 }, ext: { width: maxLogoW, height: 78 } });
+        }
+        ws.mergeCells('C6:K6');
+        const tc = ws.getCell('C6');
+        tc.value = m.title || '';
+        tc.font = { name: 'Calibri', size: 16, bold: true, color: { argb: hexToArgb(excelColors.titleText, 'FF000000') } };
+        tc.alignment = { horizontal: 'left', vertical: 'middle' };
+        ws.getCell('C7').value = 'Venue'; ws.getCell('D7').value = ': ' + (m.venue || '');
+        ws.getCell('C8').value = 'Date'; ws.getCell('D8').value = ': ' + (m.date || '');
+
+        ['A10:A11','B10:C11','D10:D11','E10:F11','G10:H11','I10:I11','J10:J11','K10:K11'].forEach(rg => ws.mergeCells(rg));
+        [['A10','No'],['B10','Subject'],['D10','Notes'],['E10','Qty'],['G10','Freq'],['I10','Unit'],['J10','Sub Total'],['K10','Total']].forEach(([coord, text]) => {
+          const c = ws.getCell(coord); c.value = text;
+          c.font = { name: 'Calibri', size: 11, bold: true, color: { argb: hexToArgb(excelColors.headerText, 'FF000000') } };
+          c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(excelColors.headerBg, 'FFD9E1F2') } };
+        });
+        for (let r = 10; r <= 11; r++) for (let col = 1; col <= 11; col++) ws.getCell(r, col).border = thinBorder;
+
+        let row = 12; const catTotalCells = []; let grandSubVal = 0;
+        (sh.categories || []).forEach((cat, catIdx) => {
+          const catRow = row;
+          ws.mergeCells(`B${catRow}:J${catRow}`);
+          ws.getCell(`A${catRow}`).value = catIdx + 1; ws.getCell(`A${catRow}`).alignment = { horizontal: 'center', vertical: 'middle' };
+          ws.getCell(`B${catRow}`).value = cat.name;
+          for (let col = 1; col <= 11; col++) {
+            const cell = ws.getCell(catRow, col);
+            cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: hexToArgb(excelColors.categoryText, 'FF000000') } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(excelColors.categoryBg, 'FFEDEDED') } };
+            cell.border = thinBorder;
+          }
+          row++; const startItemRow = row; let catSumVal = 0;
+          (cat.items || []).forEach((item, itemIdx) => {
+            const iSub = (Number(item.qty) || 0) * (Number(item.freq) || 0) * (Number(item.unitPrice) || 0);
+            catSumVal += iSub;
+            ws.getCell(`B${row}`).value = itemIdx + 1; ws.getCell(`B${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
+            ws.getCell(`C${row}`).value = item.subject || '';
+            ws.getCell(`D${row}`).value = item.notes || '';
+            ws.getCell(`E${row}`).value = Number(item.qty) || 0; ws.getCell(`F${row}`).value = item.unitQty || '';
+            ws.getCell(`G${row}`).value = Number(item.freq) || 0; ws.getCell(`H${row}`).value = item.unitFreq || '';
+            ws.getCell(`I${row}`).value = Number(item.unitPrice) || 0; ws.getCell(`I${row}`).numFmt = rpFmt;
+            ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: iSub }; ws.getCell(`J${row}`).numFmt = rpFmt;
+            for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
+            row++;
+            (item.children || []).forEach(ch => {
+              const hasPrice = !ch.isSpecOnly && (Number(ch.unitPrice) || 0) > 0;
+              const cSub = hasPrice ? (Number(ch.qty) || 0) * (Number(ch.freq) || 0) * (Number(ch.unitPrice) || 0) : 0;
+              if (hasPrice) catSumVal += cSub;
+              ws.getCell(`D${row}`).value = ch.notes || '';
+              if (ch.qty !== '' && ch.qty !== undefined) ws.getCell(`E${row}`).value = Number(ch.qty) || 0;
+              ws.getCell(`F${row}`).value = ch.unitQty || '';
+              if (hasPrice) {
+                ws.getCell(`G${row}`).value = Number(ch.freq) || 0;
+                ws.getCell(`H${row}`).value = ch.unitFreq || '';
+                ws.getCell(`I${row}`).value = Number(ch.unitPrice) || 0; ws.getCell(`I${row}`).numFmt = rpFmt;
+                ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: cSub }; ws.getCell(`J${row}`).numFmt = rpFmt;
+              }
+              for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
+              row++;
+            });
+          });
+          const endItemRow = row - 1;
+          const totalCell = ws.getCell(`K${catRow}`);
+          totalCell.value = endItemRow >= startItemRow ? { formula: `SUM(J${startItemRow}:J${endItemRow})`, result: catSumVal } : 0;
+          totalCell.numFmt = rpFmt;
+          catTotalCells.push(`K${catRow}`);
+          grandSubVal += catSumVal;
+          row++;
+        });
+        const usePpn = m.includePpn !== false;
+        const ppnRate = (Number(m.ppnPercent) || 0) / 100;
+        const ppnVal = usePpn ? Math.round(grandSubVal * ppnRate) : 0;
+        const grandVal = grandSubVal + ppnVal;
+        const subRow = row;
+        const ppnRow = usePpn ? row + 1 : null;
+        const grandRow = usePpn ? row + 2 : row + 1;
+        ws.mergeCells(`I${subRow}:J${subRow}`); ws.getCell(`I${subRow}`).value = 'SUB TOTAL';
+        ws.getCell(`K${subRow}`).value = { formula: catTotalCells.length ? catTotalCells.join('+') : '0', result: grandSubVal };
+        if (usePpn) {
+          ws.mergeCells(`I${ppnRow}:J${ppnRow}`); ws.getCell(`I${ppnRow}`).value = `PPN (${m.ppnPercent ?? 11}%)`;
+          ws.getCell(`K${ppnRow}`).value = { formula: `K${subRow}*${ppnRate}`, result: ppnVal };
+        }
+        ws.mergeCells(`I${grandRow}:J${grandRow}`); ws.getCell(`I${grandRow}`).value = 'TOTAL';
+        ws.getCell(`K${grandRow}`).value = { formula: usePpn ? `K${subRow}+K${ppnRow}` : `K${subRow}`, result: grandVal };
+        (usePpn ? [subRow, ppnRow, grandRow] : [subRow, grandRow]).forEach(r => {
+          for (let col = 9; col <= 11; col++) {
+            const c = ws.getCell(r, col);
+            const isGrand = r === grandRow;
+            c.font = { name: 'Calibri', size: isGrand ? 13 : 12, bold: true, color: { argb: hexToArgb(isGrand ? excelColors.grandTotalText : excelColors.subTotalText, 'FF000000') } };
+            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(isGrand ? excelColors.grandTotalBg : excelColors.subTotalBg, isGrand ? 'FFFFE699' : 'FFD9E1F2') } };
+            c.border = thinBorder;
+            if (col === 9) c.alignment = { horizontal: 'center', vertical: 'middle' };
+            if (col === 11) c.numFmt = rpFmt;
+          }
+        });
+      });
+      return wb.xlsx.writeBuffer();
+    }
+
+    async function doShareExport(mode) {
+      const entry = rabDatabase.find(r => r.id === shareExportTargetId);
+      if (!entry) return;
+      const baseName = (entry.fileName || entry.title || 'RAB').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
+      closeShareExportModal();
+
+      if (mode === 'excel') {
+        try {
+          const buf = await buildRabWorkbookBuffer(entry);
+          const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = `${baseName}.xlsx`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+          showToast(`Berhasil export ${baseName}.xlsx`);
+        } catch (err) {
+          showToast('Gagal export Excel: ' + err.message);
+        }
+        return;
+      }
+
+      if (mode === 'pdf') {
+        const src = normalizeState(JSON.parse(JSON.stringify(entry.data)));
+        const prevSheets = state.sheets;
+        const prevActive = state.activeSheetIndex;
+        state.sheets = src.sheets;
+        state.activeSheetIndex = 0;
+        openPreviewModal();
+        setTimeout(() => {
+          window.print();
+          state.sheets = prevSheets;
+          state.activeSheetIndex = prevActive;
+        }, 180);
+      }
+    }
+
+    // IMPORT XLSX (STRICT)
+    async function handleImportXlsx(e) {
+      const file = e.target.files?.[0]; if (!file) return;
+      try {
+        const buf = await file.arrayBuffer();
+        const wb = new ExcelJS.Workbook();
+        await wb.xlsx.load(buf);
+        const importedSheets = [];
+
+        wb.worksheets.forEach((ws, wsIdx) => {
+          const rows = [];
+          ws.eachRow({ includeEmpty: false }, (r, rowNumber) => {
+            const vals = [];
+            for (let c = 1; c <= 11; c++) vals.push(r.getCell(c).value);
+            rows.push({ rowNumber, vals });
+          });
+
+          const getText = (v) => {
+            if (!v) return '';
+            if (typeof v === 'object') {
+              if (v.richText) return v.richText.map(x => x.text).join('');
+              if (v.result !== undefined) return String(v.result);
+              if (v.text !== undefined) return String(v.text);
+            }
+            return String(v);
+          };
+          const getNum = (v) => {
+            if (typeof v === 'number') return v;
+            if (typeof v === 'object' && v?.result !== undefined) return Number(v.result) || 0;
+            return Number(String(v || '').replace(/[^0-9.-]/g, '')) || 0;
+          };
+
+          const title = getText(rows.find(r => r.rowNumber === 6)?.vals[2]).trim() || ws.name;
+          const venue = getText(rows.find(r => r.rowNumber === 7)?.vals[3]).replace(/^:\s*/, '').trim();
+          const date = getText(rows.find(r => r.rowNumber === 8)?.vals[3]).replace(/^:\s*/, '').trim();
+
+          const categories = [];
+          let currentCat = null, lastItem = null;
+
+          rows.forEach(({ rowNumber, vals }) => {
+            if (rowNumber < 12) return;
+            const colA = getText(vals[0]).trim(), colB = getText(vals[1]).trim(), colC = getText(vals[2]).trim(), colD = getText(vals[3]).trim();
+            const colE = vals[4], colF = getText(vals[5]).trim(), colG = vals[6], colH = getText(vals[7]).trim(), colI = vals[8];
+            const iText = colI ? getText(colI).trim() : '';
+            if (['SUB TOTAL', 'TOTAL'].includes(iText.toUpperCase()) || iText.toUpperCase().startsWith('PPN')) return;
+
+            if (/^\d+$/.test(colA) && colB) {
+              currentCat = { id: uid(), name: colB, items: [] };
+              categories.push(currentCat); lastItem = null; return;
+            }
+            if (!currentCat) return;
+            if (/^\d+$/.test(colB) && (colC || colD)) {
+              lastItem = { id: uid(), subject: colC, notes: colD, qty: getNum(colE) || 1, unitQty: colF || 'paket', freq: getNum(colG) || 1, unitFreq: colH || 'hari', unitPrice: getNum(colI), children: [] };
+              currentCat.items.push(lastItem);
+              autoLearnSuggestion('subjectSuggestions', colC); autoLearnSuggestion('noteSuggestions', colD); autoLearnSuggestion('unitSuggestions', colF); autoLearnSuggestion('unitSuggestions', colH);
+              return;
+            }
+            if (lastItem && colD) {
+              const hasPrice = getNum(colI) > 0;
+              lastItem.children.push({ id: uid(), isSpecOnly: !hasPrice, notes: colD, qty: colE !== null && colE !== undefined ? getNum(colE) : 1, unitQty: colF || 'unit', freq: hasPrice ? (getNum(colG) || 1) : '', unitFreq: hasPrice ? (colH || 'hari') : '', unitPrice: hasPrice ? getNum(colI) : '' });
+              autoLearnSuggestion('noteSuggestions', colD);
+            }
+          });
+
+          importedSheets.push({
+            id: uid(),
+            meta: { sheetName: ws.name || `Sheet ${wsIdx + 1}`, title, venue, date, folderMonth: currentMonthStr(), includePpn: true, ppnPercent: 11 },
+            categories
+          });
+        });
+
+        if (!importedSheets.length) {
+          showImportError('Format Excel Tidak Dikenali', 'Tidak ditemukan sheet atau baris item RAB yang valid pada file yang diunggah.');
+          return;
+        }
+        const prev = snapshotState();
+        const fileBaseName = file.name.replace(/\.xlsx$/i, '').trim() || 'RAB_Import';
+        state = normalizeState({ dbId: uid(), fileName: fileBaseName, activeSheetIndex: 0, sheets: importedSheets });
+        saveState(); pushHistory(prev);
+        renderSheetTabs(); renderMeta(); renderCategories();
+        switchPage('editor');
+        showToast(`Import berhasil! (${importedSheets.length} sheet)`);
       } catch (err) {
         console.error(err);
-        showToast('Gagal export Excel: ' + err.message);
+        showImportError('Gagal Membaca File XLSX', err?.message || 'File rusak atau tidak dapat dibaca oleh parser Excel.');
       }
+      e.target.value = '';
     }
 
-    // IMPORT XLSX
-    function getCellValue(cell) {
-      if (!cell || cell.value == null) return '';
-      const v = cell.value;
-      if (typeof v === 'object') {
-        if ('result' in v) return v.result ?? '';
-        if ('richText' in v && Array.isArray(v.richText)) return v.richText.map(t => t.text).join('');
-        if ('text' in v) return v.text ?? '';
-      }
-      return v;
-    }
-    function getCellText(cell) { return String(getCellValue(cell) ?? '').trim(); }
-    function toNumber(val) {
-      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
-      const n = Number(String(val ?? '').replace(/[^0-9.-]/g, ''));
-      return Number.isFinite(n) ? n : 0;
-    }
-
-    function showAiLoading(title = 'Memproses Import AI...', desc = 'Gemini sedang membaca struktur Excel dan memetakan kategori, item, serta spesifikasi otomatis.') {
+    // IMPORT AI (GEMINI)
+    function setAiLoading(show, title = 'Memproses Import AI...', desc = 'Gemini sedang membaca struktur Excel dan memetakan kategori, item, serta spesifikasi otomatis.') {
       const ov = document.getElementById('aiLoadingOverlay');
+      if (!ov) return;
       const t = document.getElementById('aiLoadingTitle');
       const d = document.getElementById('aiLoadingDesc');
       if (t) t.textContent = title;
       if (d) d.textContent = desc;
-      ov?.classList.remove('hidden');
+      ov.classList.toggle('hidden', !show);
     }
-    function hideAiLoading() {
-      document.getElementById('aiLoadingOverlay')?.classList.add('hidden');
-    }
-    function showImportErrorModal(title, message) {
+
+    function showImportError(title, message) {
       const t = document.getElementById('importErrorTitle');
       const m = document.getElementById('importErrorMessage');
       if (t) t.textContent = title || 'Gagal Import File';
-      if (m) m.textContent = message || 'Terjadi kesalahan saat membaca file Excel.';
+      if (m) m.textContent = message || 'Terjadi kesalahan saat mengimport file.';
       document.getElementById('importErrorModal')?.classList.remove('hidden');
     }
+
     function closeImportErrorModal() {
       document.getElementById('importErrorModal')?.classList.add('hidden');
     }
 
-    async function handleImportXlsx(e) {
-      const file = e.target.files?.[0]; if (!file) return;
-      try {
-        const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
-        if (!wb.worksheets.length) throw new Error('Sheet tidak ditemukan di dalam file.');
-        const importedSheets = [];
-
-        wb.worksheets.forEach(ws => {
-          const meta = {
-            sheetName: ws.name || 'RAB',
-            title: getCellText(ws.getCell('C6')) || getCellText(ws.getCell('C4')) || getCellText(ws.getCell('A9')) || ws.name || 'JUDUL RAB',
-            venue: (getCellText(ws.getCell('D7')) || getCellText(ws.getCell('D5'))).replace(/^:\s*/, ''),
-            date: (getCellText(ws.getCell('D8')) || getCellText(ws.getCell('D6'))).replace(/^:\s*/, ''),
-            folderMonth: state.meta.folderMonth || currentMonthStr(),
-            includePpn: true,
-            ppnPercent: state.meta.ppnPercent ?? 11
-          };
-          const cats = []; let curCat = null, curItem = null;
-          for (let r = 12; r <= ws.rowCount; r++) {
-            const aRaw = getCellValue(ws.getCell(r, 1)), bRaw = getCellValue(ws.getCell(r, 2));
-            const aNum = aRaw !== '' && !isNaN(Number(aRaw)) ? Number(aRaw) : null;
-            const bNum = bRaw !== '' && !isNaN(Number(bRaw)) ? Number(bRaw) : null;
-            const bText = getCellText(ws.getCell(r, 2)), c = getCellText(ws.getCell(r, 3)), d = getCellText(ws.getCell(r, 4));
-            const eRaw = getCellValue(ws.getCell(r, 5)), fUnit = getCellText(ws.getCell(r, 6));
-            const gRaw = getCellValue(ws.getCell(r, 7)), hUnit = getCellText(ws.getCell(r, 8)), iRaw = getCellValue(ws.getCell(r, 9));
-            if (String(iRaw ?? '').toUpperCase().includes('SUB TOTAL')) break;
-
-            if (aNum !== null && bText) { curCat = { id: uid(), name: bText, items: [] }; cats.push(curCat); curItem = null; }
-            else if (curCat && bNum !== null && c) { curItem = { id: uid(), subject: c, notes: d, qty: toNumber(eRaw), unitQty: fUnit, freq: toNumber(gRaw), unitFreq: hUnit, unitPrice: toNumber(iRaw), children: [] }; curCat.items.push(curItem); }
-            else if (curItem && (d || eRaw !== '')) {
-              const hasPrice = iRaw !== '' && toNumber(iRaw) > 0;
-              curItem.children.push({ id: uid(), isSpecOnly: !hasPrice, notes: d, qty: eRaw !== '' ? toNumber(eRaw) : '', unitQty: fUnit, freq: hasPrice ? toNumber(gRaw) : '', unitFreq: hasPrice ? hUnit : '', unitPrice: hasPrice ? toNumber(iRaw) : '' });
-            }
-          }
-          if (cats.length) importedSheets.push({ id: uid(), meta, categories: cats });
-        });
-
-        if (importedSheets.length) {
-          if (typeof saveCurrentToDatabase === 'function') await saveCurrentToDatabase();
-          const importedFileName = file.name.replace(/\.xlsx$/i, '');
-          state = normalizeState({ dbId: uid(), fileName: importedFileName, activeSheetIndex: 0, sheets: importedSheets });
-          saveState(); renderSheetTabs(); renderMeta(); renderCategories(); switchPage('editor');
-          showToast(`RAB sebelumnya tersimpan. Berhasil import "${importedFileName}" sebagai file baru!`);
-        } else {
-          showImportErrorModal('Format File Tidak Cocok', 'Struktur kolom atau baris pada file Excel tidak sesuai dengan template standar RAB Studio.\nSilakan coba gunakan tombol Import AI (Gemini).');
-        }
-      } catch (err) {
-        showImportErrorModal('Gagal Import XLSX', err?.message || 'File rusak atau tidak dapat dibaca.');
-      } finally {
-        e.target.value = '';
-      }
-    }
-
     async function handleImportXlsxWithAI(e) {
       const file = e.target.files?.[0]; if (!file) return;
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) {
+        e.target.value = '';
+        showImportError('Gemini API Key Belum Diatur', 'Silakan masukkan Gemini API Key di menu Pengaturan → AI Import terlebih dahulu.');
+        openSettingsModal('ai');
+        return;
+      }
+      setAiLoading(true, 'Membaca File Excel...', 'Mengekstrak sheet dan baris data sebelum dikirim ke Gemini.');
       try {
-        const apiKey = getGeminiApiKey();
-        if (!apiKey) {
-          openSettingsModal('ai');
-          showImportErrorModal('API Key Gemini Belum Diatur', 'Masukkan Gemini API Key terlebih dahulu di menu Pengaturan → AI Import sebelum menggunakan fitur Import AI.');
-          return;
-        }
-        showAiLoading('Membaca File Excel...', `Sedang menganalisis "${file.name}" dengan Gemini AI...`);
-        const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
-        if (!wb.worksheets.length) throw new Error('Sheet tidak ditemukan di dalam file.');
-        // Baca SEMUA worksheet dan seluruh area data yang benar-benar terisi.
-        // Tidak ada lagi batas 180 baris / 14 kolom atau ketergantungan pada sheet pertama.
-        const workbookSheets = [];
-        const rows = [];
-        const columnName = (index) => {
-          let n = index;
-          let name = '';
-          while (n > 0) {
-            const rem = (n - 1) % 26;
-            name = String.fromCharCode(65 + rem) + name;
-            n = Math.floor((n - 1) / 26);
-          }
-          return name;
-        };
-
-        for (const sheet of wb.worksheets) {
-          const sheetRows = [];
-          const lastRow = sheet.actualRowCount || sheet.rowCount || 0;
-          const lastCol = sheet.actualColumnCount || sheet.columnCount || 0;
-
-          for (let r = 1; r <= lastRow; r++) {
-            const cells = [];
-            for (let c = 1; c <= lastCol; c++) {
-              const value = getCellText(sheet.getCell(r, c));
-              if (value !== '') cells.push(`${columnName(c)}=${value}`);
+        const buf = await file.arrayBuffer();
+        const wb = new ExcelJS.Workbook();
+        await wb.xlsx.load(buf);
+        const sheetsDump = [];
+        wb.worksheets.forEach(ws => {
+          const rows = [];
+          ws.eachRow({ includeEmpty: false }, r => {
+            const arr = [];
+            for (let c = 1; c <= 14; c++) {
+              const v = r.getCell(c).value;
+              arr.push(typeof v === 'object' && v !== null ? (v.result ?? v.text ?? v.richText?.map(x => x.text).join('') ?? '') : (v ?? ''));
             }
-            if (cells.length) {
-              const rowText = `R${r}: ${cells.join(' | ')}`;
-              sheetRows.push(rowText);
-              rows.push(`[SHEET: ${sheet.name}] ${rowText}`);
-            }
-          }
-
-          if (sheetRows.length) {
-            workbookSheets.push({ name: sheet.name, rowCount: sheetRows.length });
-          }
-        }
-
-        if (!rows.length) throw new Error('Tidak ada data yang terbaca di seluruh worksheet file Excel.');
-
-        showAiLoading('Memetakan Data RAB...', `Gemini AI sedang menganalisis ${workbookSheets.length} worksheet dan ${rows.length} baris data...`);
-        const rabSystemPrompt = `Kamu adalah RAB ANALYST, spesialis membaca dan menormalisasi dokumen Rencana Anggaran Biaya (RAB) untuk aplikasi RAB Studio.
-
-TUJUAN UTAMA
-Ubah data workbook menjadi struktur RAB Studio tanpa mengubah makna, urutan, atau nilai sumber.
-
-CARA MENGANALISIS
-1. Analisis seluruh worksheet yang disediakan. Penanda [SHEET: ...] adalah nama sheet dan R<n> adalah nomor baris asli. Huruf A, B, C, dan seterusnya menunjukkan posisi kolom.
-2. Temukan header berdasarkan isi dan konteks, bukan berdasarkan nomor baris tetap. Nama header dapat berupa variasi bahasa Indonesia/Inggris atau singkatan.
-3. Petakan sinonim kolom: nama/uraian/description/item/pekerjaan/subject → subject atau notes; volume/qty/quantity/jumlah → qty; satuan/unit/uom → unitQty; frekuensi/freq/kali/durasi → freq; satuan frekuensi/day/hari → unitFreq; harga satuan/unit price/rate/price → unitPrice.
-4. Bedakan judul dan metadata, kategori, subkategori, item utama, rincian spesifikasi, baris catatan, subtotal, pajak, dan grand total.
-5. Baris yang hanya berisi judul kategori tidak boleh dibuat menjadi item. Baris subtotal/total/pajak tidak boleh dibuat menjadi item pekerjaan.
-6. Jika satu item memiliki beberapa baris rincian, hubungkan sebagai children pada item yang benar. Gunakan isSpecOnly=true untuk rincian spesifikasi yang bukan komponen berharga tersendiri. Gunakan isSpecOnly=false hanya jika rincian benar-benar memiliki kuantitas/frekuensi/harga tersendiri.
-7. Pertahankan urutan kategori, item, dan rincian sesuai urutan kemunculan di workbook.
-8. Jika beberapa sheet merupakan kelanjutan dari satu RAB, gabungkan kategori yang sama secara hati-hati dan pertahankan urutannya. Jangan menghapus item hanya karena namanya mirip. Jika sheet merupakan RAB independen, tetap masukkan seluruh item ke struktur yang sama dan cantumkan nama sheet sumber pada notes bila diperlukan.
-
-ATURAN NILAI
-- Jangan pernah mengarang nama, spesifikasi, volume, satuan, frekuensi, atau harga.
-- Jangan mengubah angka sumber. Nilai numerik harus berupa angka JSON; data yang kosong/tidak ditemukan gunakan null.
-- Jangan menghitung atau memperkirakan nilai yang tidak tersedia.
-- Jangan menukar qty dengan freq. Qty adalah jumlah/volume item; freq adalah jumlah pengulangan/durasi bila memang ada di sumber.
-- Jangan mengasumsikan PPN 11%. Isi ppnPercent hanya jika persentase pajak tertulis jelas di sumber; selain itu gunakan null.
-- Jika satu kolom ambigu, pilih pemetaan paling kuat berdasarkan header dan isi baris. Jangan menebak nilai; gunakan null jika tidak dapat dipastikan.
-
-OUTPUT WAJIB
-Kembalikan hanya JSON sesuai response schema. Setiap kategori harus memiliki name dan items. Setiap item harus memiliki subject, notes, qty, unitQty, freq, unitFreq, unitPrice, dan children. Jangan menambahkan markdown atau penjelasan di luar JSON.`;
-
-        const rabInput = `${rabSystemPrompt}
-
-INFORMASI WORKBOOK:
-${workbookSheets.map(s => `- ${s.name}: ${s.rowCount} baris berisi data`).join('\n')}
-
-DATA WORKBOOK:
-${rows.join('\n')}`;
-        const rabResponseSchema = {
-          type: 'OBJECT',
-          properties: {
-            meta: {
-              type: 'OBJECT',
-              properties: {
-                sheetName: { type: 'STRING', nullable: true },
-                title: { type: 'STRING', nullable: true },
-                venue: { type: 'STRING', nullable: true },
-                date: { type: 'STRING', nullable: true },
-                ppnPercent: { type: 'NUMBER', nullable: true }
-              }
-            },
-            categories: {
-              type: 'ARRAY',
-              items: {
-                type: 'OBJECT',
-                properties: {
-                  name: { type: 'STRING' },
-                  items: {
-                    type: 'ARRAY',
-                    items: {
-                      type: 'OBJECT',
-                      properties: {
-                        subject: { type: 'STRING', nullable: true },
-                        notes: { type: 'STRING', nullable: true },
-                        qty: { type: 'NUMBER', nullable: true },
-                        unitQty: { type: 'STRING', nullable: true },
-                        freq: { type: 'NUMBER', nullable: true },
-                        unitFreq: { type: 'STRING', nullable: true },
-                        unitPrice: { type: 'NUMBER', nullable: true },
-                        children: {
-                          type: 'ARRAY',
-                          items: {
-                            type: 'OBJECT',
-                            properties: {
-                              isSpecOnly: { type: 'BOOLEAN' },
-                              notes: { type: 'STRING', nullable: true },
-                              qty: { type: 'NUMBER', nullable: true },
-                              unitQty: { type: 'STRING', nullable: true },
-                              freq: { type: 'NUMBER', nullable: true },
-                              unitFreq: { type: 'STRING', nullable: true },
-                              unitPrice: { type: 'NUMBER', nullable: true }
-                            },
-                            required: ['isSpecOnly', 'notes', 'qty', 'unitQty', 'freq', 'unitFreq', 'unitPrice']
-                          }
-                        }
-                      },
-                      required: ['subject', 'notes', 'qty', 'unitQty', 'freq', 'unitFreq', 'unitPrice', 'children']
-                    }
-                  }
-                },
-                required: ['name', 'items']
-              }
-            }
-          },
-          required: ['meta', 'categories']
-        };
-
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: rabInput }] }],
-            generationConfig: {
-              responseMimeType: 'application/json',
-              responseSchema: rabResponseSchema,
-              temperature: 0.1
-            }
-          })
+            if (arr.some(x => String(x).trim() !== '')) rows.push(arr);
+          });
+          sheetsDump.push({ sheetName: ws.name, rows: rows.slice(0, 250) });
         });
-        if (!res.ok) throw new Error(`Gagal menghubungi Gemini API (Kode status: ${res.status}). Periksa kembali API Key atau kuota Anda.`);
-        const data = await res.json();
-        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        if (!raw) throw new Error('AI tidak mengembalikan data JSON yang valid.');
-        const parsed = JSON.parse(raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
-        if (typeof saveCurrentToDatabase === 'function') await saveCurrentToDatabase();
-        const newMeta = {
-          sheetName: parsed.meta?.sheetName || workbookSheets.map(s => s.name).join(', ') || 'RAB AI',
-          title: parsed.meta?.title || file.name.replace(/\.xlsx$/i, '') || 'JUDUL RAB',
-          venue: parsed.meta?.venue || '',
-          date: parsed.meta?.date || '',
-          folderMonth: currentMonthStr(),
-          includePpn: true,
-          ppnPercent: parsed.meta?.ppnPercent != null && Number.isFinite(Number(parsed.meta.ppnPercent)) ? Number(parsed.meta.ppnPercent) : (state.meta.ppnPercent ?? 11)
-        };
-        const newCategories = (parsed.categories || []).map(c => ({
-          id: uid(), name: (c.name || 'KATEGORI').toUpperCase(),
-          items: (c.items || []).map(it => ({
-            id: uid(), subject: it.subject || '', notes: it.notes || '', qty: Number(it.qty) || 0, unitQty: it.unitQty || 'paket',
-            freq: Number(it.freq) || 1, unitFreq: it.unitFreq || 'hari', unitPrice: Number(it.unitPrice) || 0,
-            children: (it.children || []).map(ch => ({ id: uid(), isSpecOnly: !!ch.isSpecOnly, notes: ch.notes || '', qty: Number(ch.qty) || '', unitQty: ch.unitQty || 'unit', freq: ch.isSpecOnly ? '' : (Number(ch.freq) || 1), unitFreq: ch.isSpecOnly ? '' : (ch.unitFreq || 'hari'), unitPrice: ch.isSpecOnly ? '' : (Number(ch.unitPrice) || 0) }))
+
+        setAiLoading(true, 'Memproses Import AI...', 'Gemini sedang memetakan kategori, subject, notes, qty, freq, dan unit price.');
+        const prompt = `Ubah data Excel berikut menjadi JSON valid dengan struktur:
+{"sheets":[{"sheetName":"","meta":{"title":"","venue":"","date":"","includePpn":true,"ppnPercent":11},"categories":[{"name":"","items":[{"subject":"","notes":"","qty":1,"unitQty":"paket","freq":1,"unitFreq":"hari","unitPrice":0,"children":[{"isSpecOnly":true,"notes":"","qty":1,"unitQty":"unit","freq":"","unitFreq":"","unitPrice":""}]}]}]}]}
+Abaikan baris SUB TOTAL, PPN, dan TOTAL. Output HANYA JSON valid tanpa markdown.
+Data: ${JSON.stringify(sheetsDump)}`;
+
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+        const parsed = JSON.parse(cleaned);
+        if (!Array.isArray(parsed.sheets) || !parsed.sheets.length) throw new Error('Struktur JSON AI tidak valid.');
+
+        const prev = snapshotState();
+        const fileBaseName = file.name.replace(/\.xlsx$/i, '').trim() || 'RAB_AI_Import';
+        state = normalizeState({
+          dbId: uid(),
+          fileName: fileBaseName,
+          activeSheetIndex: 0,
+          sheets: parsed.sheets.map((sh, i) => ({
+            id: uid(),
+            meta: { sheetName: sh.sheetName || `Sheet ${i + 1}`, title: sh.meta?.title || '', venue: sh.meta?.venue || '', date: sh.meta?.date || '', folderMonth: currentMonthStr(), includePpn: sh.meta?.includePpn !== false, ppnPercent: Number(sh.meta?.ppnPercent) || 11 },
+            categories: (sh.categories || []).map(cat => ({
+              id: uid(), name: cat.name || 'KATEGORI',
+              items: (cat.items || []).map(it => ({
+                id: uid(), subject: it.subject || '', notes: it.notes || '', qty: Number(it.qty) || 1, unitQty: it.unitQty || 'paket', freq: Number(it.freq) || 1, unitFreq: it.unitFreq || 'hari', unitPrice: Number(it.unitPrice) || 0,
+                children: (it.children || []).map(ch => ({ id: uid(), isSpecOnly: ch.isSpecOnly !== false && !(Number(ch.unitPrice) > 0), notes: ch.notes || '', qty: ch.qty ?? 1, unitQty: ch.unitQty || 'unit', freq: ch.freq ?? '', unitFreq: ch.unitFreq || '', unitPrice: ch.unitPrice ?? '' }))
+              }))
+            }))
           }))
-        }));
-        const importedFileName = file.name.replace(/\.xlsx$/i, '');
-        state = normalizeState({ dbId: uid(), fileName: importedFileName, activeSheetIndex: 0, sheets: [{ id: uid(), meta: newMeta, categories: newCategories }] });
-        saveState(); renderSheetTabs(); renderMeta(); renderCategories(); switchPage('editor');
-        showToast(`RAB sebelumnya tersimpan. Import AI "${importedFileName}" berhasil sebagai file baru!`);
+        });
+        saveState(); pushHistory(prev);
+        renderSheetTabs(); renderMeta(); renderCategories();
+        switchPage('editor');
+        showToast(`Import AI berhasil! (${state.sheets.length} sheet)`);
       } catch (err) {
-        showImportErrorModal('Gagal Import AI (Gemini)', err?.message || 'Terjadi kesalahan saat memproses file dengan AI.');
+        console.error(err);
+        showImportError('Gagal Import AI (Gemini)', err?.message || 'Respons AI tidak valid atau koneksi terputus.');
       } finally {
-        hideAiLoading();
+        setAiLoading(false);
         e.target.value = '';
       }
     }
 
     // INIT
     setTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'dark');
-    saveDatabase();
-    updateHistoryButtons();
-    renderSheetTabs();
-    renderMeta();
-    renderCategories();
-    switchPage('editor');
+    renderSheetTabs(); renderMeta(); renderCategories(); saveDatabase(); updateHistoryButtons();
   </script>
-  <!-- FIREBASE GOOGLE AUTH + ROLE ADMIN/CREW/BLOCK + CLOUD SETTINGS + SHARE -->
+
+  <!-- FIREBASE CLOUD SYNC & GOOGLE AUTH (MODULAR v11) -->
   <script type="module">
-    import { initializeApp, getApps, deleteApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-    import { getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, collectionGroup, query, where } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+    import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, collectionGroup } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
 
-    let fbUnsubAuth = null;
-    let unsubSnapshot = null;
-    let unsubSettings = null;
-    let isAuthBusy = false;
-    let currentUserRole = 'crew'; // 'admin' | 'crew' | 'blocked'
-    let allUsersCache = [];
-    let activeSharePeopleRabId = '';
-    let activeShareExportRabId = '';
+    window._fbModules = { collection, doc, getDoc, getDocs, setDoc, deleteDoc, collectionGroup };
 
-    function isCurrentUserAdmin() {
-      return currentUserRole === 'admin';
+    function getSavedFirebaseConfig() {
+      try {
+        const raw = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return DEFAULT_FIREBASE_CONFIG;
     }
+
+    function updateCloudStatusUI(connected = false, label = 'Belum Terhubung') {
+      const badge = document.getElementById('cloudStatusBadge');
+      if (!badge) return;
+      badge.textContent = label;
+      badge.className = connected
+        ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-500'
+        : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300';
+    }
+
+    let currentUserRole = 'crew';
+    let currentUserBlocked = false;
+    let crewUsersCache = [];
+    window.isCurrentUserAdmin = function () { return currentUserRole === 'admin'; };
 
     function setAuthError(msg = '') {
       const box = document.getElementById('authErrorBox');
@@ -3727,718 +3811,381 @@ ${rows.join('\n')}`;
       }
     }
 
-    function setAuthButtonsBusy(busy) {
-      isAuthBusy = busy;
+    function setAuthButtonsLoading(loading) {
       const gateBtn = document.getElementById('gateLoginBtn');
-      const gateLbl = document.getElementById('gateLoginLabel');
-      const sbBtn = document.getElementById('sidebarLoginBtn');
-      const mobBtn = document.getElementById('mobileAuthBtn');
-      if (gateBtn) gateBtn.disabled = busy;
-      if (gateLbl) gateLbl.textContent = busy ? 'Membuka Google Login...' : 'Masuk dengan Google';
-      if (sbBtn) {
-        sbBtn.disabled = busy;
-        sbBtn.textContent = busy ? 'Login...' : 'Login Google';
-      }
-      if (mobBtn && !fbUser) mobBtn.textContent = busy ? '...' : 'Login';
+      const gateLabel = document.getElementById('gateLoginLabel');
+      const sideBtn = document.getElementById('sidebarLoginBtn');
+      if (gateBtn) gateBtn.disabled = loading;
+      if (sideBtn) sideBtn.disabled = loading;
+      if (gateLabel) gateLabel.textContent = loading ? 'Membuka Google Login...' : 'Masuk dengan Google';
     }
 
-    function stopSettingsListener() {
-      if (typeof unsubSettings === 'function') {
-        unsubSettings();
-        unsubSettings = null;
-      }
-    }
-
-    function stopCloudListener() {
-      if (typeof unsubSnapshot === 'function') {
-        unsubSnapshot();
-        unsubSnapshot = null;
-      }
-      stopSettingsListener();
-    }
-
-    window.updateCloudStatusUI = function (text, cls) {
-      const badge = document.getElementById('cloudStatusBadge');
-      if (!badge) return;
-      badge.textContent = text || (fbDb ? (fbUser ? `Terhubung (${fbUser.email})` : 'Menunggu Login') : 'Belum Terhubung');
-      badge.className = cls || (fbDb && fbUser
-        ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500'
-        : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300');
-    };
-
-    window.applyAuthGateUI = function () {
-      const overlay = document.getElementById('authGateOverlay');
+    function updateAuthUI(user) {
+      const avatar = document.getElementById('sidebarUserAvatar');
+      const nameEl = document.getElementById('sidebarUserName');
+      const emailEl = document.getElementById('sidebarUserEmail');
+      const roleBadge = document.getElementById('sidebarUserRoleBadge');
+      const crewTabBtn = document.getElementById('tabBtnCrew');
+      const loginBtn = document.getElementById('sidebarLoginBtn');
+      const logoutBtn = document.getElementById('sidebarLogoutBtn');
+      const mobileAuthBtn = document.getElementById('mobileAuthBtn');
+      const gateOverlay = document.getElementById('authGateOverlay');
       const blockedOverlay = document.getElementById('blockedUserOverlay');
-      const sbLogin = document.getElementById('sidebarLoginBtn');
-      const sbLogout = document.getElementById('sidebarLogoutBtn');
-      const sbName = document.getElementById('sidebarUserName');
-      const sbEmail = document.getElementById('sidebarUserEmail');
-      const sbAvatar = document.getElementById('sidebarUserAvatar');
-      const sbRole = document.getElementById('sidebarUserRoleBadge');
-      const mobBtn = document.getElementById('mobileAuthBtn');
-      const tabCrew = document.getElementById('tabBtnCrew');
 
-      const pages = ['page-dashboard', 'page-editor', 'page-adj', 'page-settings'];
-      if (fbUser && currentUserRole === 'blocked') {
-        if (overlay) overlay.classList.add('hidden');
-        if (blockedOverlay) blockedOverlay.classList.remove('hidden');
-        pages.forEach(id => document.getElementById(id)?.classList.add('hidden'));
-        return;
-      }
-      if (blockedOverlay) blockedOverlay.classList.add('hidden');
-
-      if (tabCrew) tabCrew.classList.toggle('hidden', !isCurrentUserAdmin());
-
-      if (fbUser) {
-        if (overlay) overlay.classList.add('hidden');
-        pages.forEach(id => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          const show = (id === 'page-dashboard' && currentPage === 'dashboard')
-            || (id === 'page-editor' && currentPage === 'editor')
-            || (id === 'page-adj' && (currentPage === 'markup' || currentPage === 'rap'))
-            || (id === 'page-settings' && currentPage === 'settings');
-          el.classList.toggle('hidden', !show);
-        });
-        if (sbLogin) sbLogin.classList.add('hidden');
-        if (sbLogout) sbLogout.classList.remove('hidden');
-        if (sbName) sbName.textContent = fbUser.displayName || 'Akun Google';
-        if (sbEmail) sbEmail.textContent = fbUser.email || '';
-        if (sbRole) {
-          sbRole.classList.remove('hidden');
-          sbRole.textContent = isCurrentUserAdmin() ? 'ADMIN' : 'CREW';
-          sbRole.className = isCurrentUserAdmin()
-            ? 'inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-500'
-            : 'inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-blue-500/15 text-blue-500';
-        }
-        if (sbAvatar) {
-          if (fbUser.photoURL) {
-            sbAvatar.innerHTML = `<img src="${fbUser.photoURL}" alt="avatar" class="w-full h-full object-cover" />`;
+      if (user) {
+        if (nameEl) nameEl.textContent = user.displayName || 'User Google';
+        if (emailEl) emailEl.textContent = user.email || '';
+        if (avatar) {
+          if (user.photoURL) {
+            avatar.innerHTML = `<img src="${escapeAttr(user.photoURL)}" alt="Avatar" class="w-full h-full object-cover" />`;
           } else {
-            sbAvatar.textContent = (fbUser.displayName || fbUser.email || 'U').slice(0, 2).toUpperCase();
+            avatar.textContent = (user.displayName || user.email || 'U').slice(0, 2).toUpperCase();
           }
         }
-        if (mobBtn) {
-          mobBtn.textContent = 'Logout';
-          mobBtn.onclick = () => logoutGoogle();
+        if (roleBadge) {
+          roleBadge.classList.remove('hidden');
+          roleBadge.textContent = currentUserBlocked ? 'BLOCKED' : currentUserRole.toUpperCase();
+          roleBadge.className = currentUserBlocked
+            ? 'inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-red-500/20 text-red-500'
+            : (currentUserRole === 'admin'
+              ? 'inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-orange-500/20 text-orange-500'
+              : 'inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-blue-500/20 text-blue-500');
+        }
+        if (crewTabBtn) crewTabBtn.classList.toggle('hidden', currentUserRole !== 'admin' || currentUserBlocked);
+        if (loginBtn) loginBtn.classList.add('hidden');
+        if (logoutBtn) logoutBtn.classList.remove('hidden');
+        if (mobileAuthBtn) {
+          mobileAuthBtn.textContent = 'Keluar';
+          mobileAuthBtn.onclick = () => logoutGoogle();
+        }
+        if (blockedOverlay) blockedOverlay.classList.toggle('hidden', !currentUserBlocked);
+        if (gateOverlay) gateOverlay.classList.add('hidden');
+        if (!currentUserBlocked) {
+          switchPage(currentPage || 'editor');
+        } else {
+          document.getElementById('page-dashboard')?.classList.add('hidden');
+          document.getElementById('page-editor')?.classList.add('hidden');
+          document.getElementById('page-adj')?.classList.add('hidden');
+          document.getElementById('page-settings')?.classList.add('hidden');
         }
       } else {
-        if (overlay) overlay.classList.remove('hidden');
-        pages.forEach(id => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          el.classList.toggle('hidden', !(id === 'page-settings' && currentPage === 'settings'));
-        });
-        if (currentPage === 'settings' && overlay) overlay.classList.add('hidden');
-        if (sbLogin) sbLogin.classList.remove('hidden');
-        if (sbLogout) sbLogout.classList.add('hidden');
-        if (sbRole) sbRole.classList.add('hidden');
-        if (sbName) sbName.textContent = 'Belum Login';
-        if (sbEmail) sbEmail.textContent = 'Masuk dengan Google';
-        if (sbAvatar) sbAvatar.textContent = 'RS';
-        if (mobBtn) {
-          mobBtn.textContent = 'Login';
-          mobBtn.onclick = () => loginWithGoogle();
+        currentUserRole = 'crew';
+        currentUserBlocked = false;
+        if (nameEl) nameEl.textContent = 'Belum Login';
+        if (emailEl) emailEl.textContent = 'Masuk dengan Google';
+        if (roleBadge) roleBadge.classList.add('hidden');
+        if (crewTabBtn) crewTabBtn.classList.add('hidden');
+        if (avatar) avatar.textContent = 'RS';
+        if (loginBtn) loginBtn.classList.remove('hidden');
+        if (logoutBtn) logoutBtn.classList.add('hidden');
+        if (mobileAuthBtn) {
+          mobileAuthBtn.textContent = 'Login';
+          mobileAuthBtn.onclick = () => loginWithGoogle();
         }
+        if (blockedOverlay) blockedOverlay.classList.add('hidden');
+        if (gateOverlay) gateOverlay.classList.remove('hidden');
+        document.getElementById('page-dashboard')?.classList.add('hidden');
+        document.getElementById('page-editor')?.classList.add('hidden');
+        document.getElementById('page-adj')?.classList.add('hidden');
+        document.getElementById('page-settings')?.classList.add('hidden');
       }
-    };
-
-    // --- SHARED CLOUD SETTINGS (milik bersama seluruh admin & crew, realtime sync) ---
-    window.saveSettingsToCloud = async function () {
-      if (!fbDb || !fbUser || currentUserRole === 'blocked') return;
-      try {
-        const cleanName = (fbUser.displayName || '').trim() || (fbUser.email ? fbUser.email.split('@')[0] : 'User');
-        const payload = {
-          masterData,
-          excelColors,
-          geminiApiKey: window._cloudGeminiKey || '',
-          updatedAt: new Date().toISOString(),
-          updatedBy: cleanName,
-          updatedByEmail: fbUser.email || '',
-          updatedByUid: fbUser.uid
-        };
-        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app'), payload, { merge: true });
-      } catch (err) {
-        console.error('saveSettingsToCloud error:', err);
-      }
-    };
-
-    function subscribeSharedSettings() {
-      stopSettingsListener();
-      if (!fbDb || !fbUser) return;
-
-      const settingsRef = doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app');
-      unsubSettings = onSnapshot(settingsRef, (snap) => {
-        if (!snap.exists()) return;
-        const d = snap.data() || {};
-        if (d.masterData) masterData = { ...getDefaultMasterData(), ...d.masterData };
-        if (d.excelColors) excelColors = { ...getDefaultExcelColors(), ...d.excelColors };
-        if (typeof d.geminiApiKey === 'string') window._cloudGeminiKey = d.geminiApiKey;
-
-        if (currentPage === 'settings') {
-          renderCategorySuggestionsManager();
-          renderTemplatesManager();
-          renderSimpleSuggestionsManager('subjectSuggestions', 'subjectSuggestionsList');
-          renderSimpleSuggestionsManager('noteSuggestions', 'noteSuggestionsList');
-          renderSimpleSuggestionsManager('unitSuggestions', 'unitSuggestionsList');
-          renderExcelColorsManager();
-          const k = document.getElementById('geminiApiKeyInput');
-          if (k) k.value = window._cloudGeminiKey || '';
-        }
-      }, (err) => {
-        console.error('subscribeSharedSettings error:', err);
-      });
     }
 
-    // --- REGISTER USER & FIRST-USER-IS-ADMIN LOGIC ---
     async function ensureUserProfile(user) {
+      if (!fbDb || !user) return;
       const userRef = doc(fbDb, 'artifacts', APP_ID, 'users_directory', user.uid);
       const snap = await getDoc(userRef);
-      if (snap.exists()) {
-        const data = snap.data();
-        currentUserRole = data.role || 'crew';
-        await setDoc(userRef, {
-          displayName: user.displayName || data.displayName || 'User',
-          email: user.email || data.email || '',
-          photoURL: user.photoURL || data.photoURL || '',
-          lastLoginAt: new Date().toISOString()
-        }, { merge: true });
-        return currentUserRole;
-      }
-
-      // User baru: cek apakah sudah ada user lain / admin. User pertama otomatis admin, berikutnya crew.
-      let assignedRole = 'crew';
-      try {
-        const dirSnap = await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users_directory'));
-        if (dirSnap.empty) assignedRole = 'admin';
-      } catch (err) {
-        console.warn('Tidak bisa baca users_directory saat cek admin pertama:', err?.message || err);
-      }
-
-      await setDoc(userRef, {
-        uid: user.uid,
-        displayName: user.displayName || 'User',
-        email: user.email || '',
-        photoURL: user.photoURL || '',
-        role: assignedRole,
-        createdAt: new Date().toISOString(),
-        lastLoginAt: new Date().toISOString()
-      });
-      currentUserRole = assignedRole;
-      return assignedRole;
-    }
-
-    // --- CREW MANAGEMENT (ADMIN ONLY) ---
-    window.refreshCrewList = async function () {
-      const el = document.getElementById('crewManagementList');
-      if (!el || !fbDb) return;
-      try {
-        const snap = await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users_directory'));
-        allUsersCache = [];
-        snap.forEach(d => allUsersCache.push({ uid: d.id, ...d.data() }));
-        const roleRank = { admin: 0, crew: 1, blocked: 2 };
-        allUsersCache.sort((a, b) => {
-          const ra = roleRank[a.role || 'crew'] ?? 1;
-          const rb = roleRank[b.role || 'crew'] ?? 1;
-          if (ra !== rb) return ra - rb;
-          return (a.displayName || a.email || '').localeCompare(b.displayName || b.email || '');
-        });
-        if (!allUsersCache.length) {
-          el.innerHTML = `<div class="text-xs text-zinc-500 text-center py-4">Belum ada user terdaftar.</div>`;
-          return;
-        }
-        el.innerHTML = allUsersCache.map(u => {
-          const isMe = fbUser && u.uid === fbUser.uid;
-          const roleColor = u.role === 'admin' ? 'text-amber-500 bg-amber-500/15' : (u.role === 'blocked' ? 'text-red-500 bg-red-500/15' : 'text-blue-500 bg-blue-500/15');
-          return `
-            <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-9 h-9 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden flex items-center justify-center text-xs font-bold text-zinc-600 dark:text-zinc-300 shrink-0">
-                  ${u.photoURL ? `<img src="${u.photoURL}" class="w-full h-full object-cover" />` : escapeAttr((u.displayName || u.email || 'U').slice(0,2).toUpperCase())}
-                </div>
-                <div class="min-w-0">
-                  <p class="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white truncate">${escapeAttr(u.displayName || 'User')} ${isMe ? '<span class="text-[10px] text-orange-500">(Anda)</span>' : ''}</p>
-                  <p class="text-[11px] text-zinc-500 truncate">${escapeAttr(u.email || u.uid)}</p>
-                </div>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${roleColor}">${escapeAttr(u.role || 'crew')}</span>
-                <select ${isMe ? 'disabled' : ''} onchange="setUserRole('${u.uid}', this.value)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 disabled:opacity-50">
-                  <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
-                  <option value="crew" ${!u.role || u.role === 'crew' ? 'selected' : ''}>Crew</option>
-                  <option value="blocked" ${u.role === 'blocked' ? 'selected' : ''}>Block</option>
-                </select>
-              </div>
-            </div>
-          `;
-        }).join('');
-      } catch (err) {
-        console.error(err);
-        el.innerHTML = `<div class="text-xs text-red-500 py-2">Gagal memuat daftar crew: ${escapeAttr(err.message)}</div>`;
-      }
-    };
-
-    window.setUserRole = async function (targetUid, newRole) {
-      if (!isCurrentUserAdmin() || !fbDb) return;
-      try {
-        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users_directory', targetUid), { role: newRole }, { merge: true });
-        showToast(`Peran user berhasil diubah ke ${newRole.toUpperCase()}.`);
-        refreshCrewList();
-      } catch (err) {
-        showToast('Gagal mengubah peran: ' + err.message);
-      }
-    };
-
-    // --- SHARE TO USER (PEOPLE ICON) ---
-    window.openSharePeopleModal = async function (rabId) {
-      const target = rabDatabase.find(r => r.id === rabId);
-      if (!target || !fbDb || !fbUser) return showToast('Login Google terlebih dahulu.');
-      activeSharePeopleRabId = rabId;
-      document.getElementById('sharePeopleRabTitle').textContent = target.fileName || target.title || 'RAB';
-      const listEl = document.getElementById('sharePeopleUserList');
-      listEl.innerHTML = `<div class="text-xs text-zinc-400">Memuat daftar user...</div>`;
-      document.getElementById('sharePeopleModal')?.classList.remove('hidden');
-
-      try {
-        const snap = await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users_directory'));
-        const sharedSet = new Set(Array.isArray(target.sharedWith) ? target.sharedWith : []);
-        const rows = [];
-        snap.forEach(d => {
-          const u = { uid: d.id, ...d.data() };
-          if (u.uid === fbUser.uid || u.uid === target.ownerId) return;
-          const cleanShareName = (u.displayName || '').trim() && !(u.displayName || '').includes('@')
-            ? u.displayName.trim()
-            : (u.email ? u.email.split('@')[0] : 'User');
-          rows.push(`
-            <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 cursor-pointer hover:border-blue-500/40 transition">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <input type="checkbox" class="share-user-checkbox w-4 h-4 accent-blue-600" value="${u.uid}" ${sharedSet.has(u.uid) ? 'checked' : ''} />
-                <div class="min-w-0">
-                  <p class="text-xs font-semibold text-zinc-900 dark:text-white truncate">${escapeAttr(cleanShareName)}</p>
-                </div>
-              </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-amber-500/15 text-amber-500' : 'bg-blue-500/15 text-blue-500'}">${escapeAttr(u.role || 'crew')}</span>
-            </label>
-          `);
-        });
-        listEl.innerHTML = rows.length ? rows.join('') : `<div class="text-xs text-zinc-500 text-center py-3">Belum ada user lain terdaftar.</div>`;
-      } catch (err) {
-        listEl.innerHTML = `<div class="text-xs text-red-500">${escapeAttr(err.message)}</div>`;
-      }
-    };
-    window.closeSharePeopleModal = function () {
-      document.getElementById('sharePeopleModal')?.classList.add('hidden');
-      activeSharePeopleRabId = '';
-    };
-    window.saveSharePeople = async function () {
-      const target = rabDatabase.find(r => r.id === activeSharePeopleRabId);
-      if (!target || !fbDb) return;
-      const checked = Array.from(document.querySelectorAll('.share-user-checkbox:checked')).map(el => el.value);
-      const ownerUid = target.ownerId || fbUser.uid;
-      try {
-        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', ownerUid, 'rab_docs', target.id), { sharedWith: checked }, { merge: true });
-        target.sharedWith = checked;
-        showToast(`RAB dibagikan ke ${checked.length} user.`);
-        closeSharePeopleModal();
-        if (currentPage === 'dashboard') renderDashboard();
-      } catch (err) {
-        showToast('Gagal menyimpan share: ' + err.message);
-      }
-    };
-
-    // --- SHARE / EXPORT MODAL (EXCEL / PDF / EXCEL BY WA) ---
-    window.openShareExportModal = function (rabId) {
-      const target = rabDatabase.find(r => r.id === rabId);
-      if (!target) return;
-      activeShareExportRabId = rabId;
-      document.getElementById('shareExportRabTitle').textContent = target.fileName || target.title || 'RAB';
-      document.getElementById('shareExportModal')?.classList.remove('hidden');
-    };
-    window.closeShareExportModal = function () {
-      document.getElementById('shareExportModal')?.classList.add('hidden');
-      activeShareExportRabId = '';
-    };
-
-    window.doShareExport = async function (mode) {
-      const target = rabDatabase.find(r => r.id === activeShareExportRabId);
-      if (!target) return;
-      // Muat sementara ke state agar export/preview menggunakan data RAB yang dipilih
-      state = normalizeState(JSON.parse(JSON.stringify(target.data)));
-      state.dbId = target.id;
-      if (target.fileName) state.fileName = target.fileName;
-      renderSheetTabs(); renderMeta(); renderCategories();
-      closeShareExportModal();
-
-      if (mode === 'pdf') {
-        exportPdf();
-        return;
-      }
-      if (mode === 'excel') {
-        await exportXlsx();
-        return;
-      }
-      if (mode === 'wa_excel') {
-        // Export Excel lengkap (logo, warna, rumus, spec) lalu share via Web Share API / WA
-        try {
-          const { buf, exportBase } = await buildRabWorkbookBuffer();
-          const fileName = `${exportBase}.xlsx`;
-          const file = new File([buf], fileName, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              title: state.fileName || 'File RAB',
-              text: `Berikut file RAB: ${state.fileName || 'RAB'}`,
-              files: [file]
-            });
-          } else {
-            // Fallback desktop: download file & buka WhatsApp
-            const blobUrl = URL.createObjectURL(file);
-            const a = document.createElement('a');
-            a.href = blobUrl;
-            a.download = fileName;
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
-            const waText = encodeURIComponent(`Halo, berikut file RAB *${state.fileName || 'RAB'}* (file Excel ${fileName} sudah diunduh, silakan lampirkan).`);
-            window.open(`https://wa.me/?text=${waText}`, '_blank');
-            showToast('Excel lengkap diunduh & WhatsApp dibuka. Silakan lampirkan file.');
-          }
-        } catch (err) {
-          showToast('Gagal share Excel ke WA: ' + err.message);
-        }
-      }
-    };
-
-    function resetMemoryForUserSwitch() {
-      undoStack = [];
-      redoStack = [];
-      updateHistoryButtons();
-      renderSheetTabs();
-      renderMeta();
-      renderCategories();
-      renderAdjWorkspace();
-      if (currentPage === 'dashboard') renderDashboard();
-    }
-
-    // --- LOAD RAB DOCS (ADMIN: SEMUA, CREW: MILIK SENDIRI + SHARED) ---
-    function subscribeRabDocs() {
-      stopCloudListener();
-      if (!fbDb || !fbUser) return;
-      if (isCurrentUserAdmin()) {
-        const qRef = query(collectionGroup(fbDb, 'rab_docs'));
-        unsubSnapshot = onSnapshot(qRef, (snap) => {
-          const cloudDocs = [];
-          snap.forEach(d => cloudDocs.push({ id: d.id, ...d.data() }));
-          cloudDocs.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-          rabDatabase = cloudDocs;
-          const badge = document.getElementById('navRabCountBadge');
-          if (badge) badge.textContent = rabDatabase.length;
-          if (currentPage === 'dashboard') renderDashboard();
-        }, (err) => console.error('Admin snapshot error:', err));
-      } else {
-        // Crew: gabungkan RAB milik sendiri + RAB yang di-share ke uid-nya
-        const ownRef = collection(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs');
-        const sharedRef = query(collectionGroup(fbDb, 'rab_docs'), where('sharedWith', 'array-contains', fbUser.uid));
-        let ownDocs = [];
-        let sharedDocs = [];
-        const mergeAndRender = () => {
-          const map = new Map();
-          ownDocs.forEach(d => map.set(d.id, d));
-          sharedDocs.forEach(d => map.set(d.id, d));
-          rabDatabase = Array.from(map.values()).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-          const badge = document.getElementById('navRabCountBadge');
-          if (badge) badge.textContent = rabDatabase.length;
-          if (currentPage === 'dashboard') renderDashboard();
+      const nowIso = new Date().toISOString();
+      if (!snap.exists()) {
+        const profile = {
+          uid: user.uid,
+          email: user.email || '',
+          displayName: user.displayName || 'Crew',
+          photoURL: user.photoURL || '',
+          role: 'crew',
+          blocked: false,
+          createdAt: nowIso,
+          lastLoginAt: nowIso
         };
-        const u1 = onSnapshot(ownRef, (snap) => {
-          ownDocs = []; snap.forEach(d => ownDocs.push({ id: d.id, ...d.data() })); mergeAndRender();
-        });
-        const u2 = onSnapshot(sharedRef, (snap) => {
-          sharedDocs = []; snap.forEach(d => sharedDocs.push({ id: d.id, ...d.data() })); mergeAndRender();
-        }, () => {});
-        unsubSnapshot = () => { u1(); u2(); };
-      }
-    }
-
-    async function initFirebase(cfgInput) {
-      stopCloudListener();
-      if (!cfgInput) { fbDb = null; fbAuth = null; updateCloudStatusUI(); return; }
-      try {
-        const cfg = typeof cfgInput === 'string' ? JSON.parse(cfgInput) : cfgInput;
-        if (!cfg || !cfg.projectId || !cfg.apiKey) throw new Error('Config Firebase tidak lengkap.');
-        for (const app of getApps()) await deleteApp(app);
-
-        const app = initializeApp(cfg);
-        fbAuth = getAuth(app);
-        fbDb = getFirestore(app);
-        window._fbModules = { collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, collectionGroup, query, where };
-
-        if (typeof fbUnsubAuth === 'function') fbUnsubAuth();
-        fbUnsubAuth = onAuthStateChanged(fbAuth, async (user) => {
-          stopCloudListener();
-          fbUser = user || null;
-          setAuthError('');
-
-          if (!fbUser) {
-            currentUserRole = 'crew';
-            rabDatabase = [];
-            const badge = document.getElementById('navRabCountBadge');
-            if (badge) badge.textContent = '0';
-            applyAuthGateUI();
-            updateCloudStatusUI('Belum Login', 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-500');
-            return;
-          }
-
-          // Langsung sembunyikan layar login begitu user terautentikasi
-          applyAuthGateUI();
-          try {
-            await ensureUserProfile(fbUser);
-          } catch (err) {
-            console.error('ensureUserProfile error:', err);
-          }
-          applyAuthGateUI();
-          if (currentUserRole === 'blocked') return;
-
-          subscribeSharedSettings();
-          resetMemoryForUserSwitch();
-          updateCloudStatusUI(`Terhubung (${fbUser.email}) • ${currentUserRole.toUpperCase()}`, 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500');
-          subscribeRabDocs();
-          if (isCurrentUserAdmin()) refreshCrewList();
-        });
-      } catch (err) {
-        console.error(err);
-        fbDb = null; fbAuth = null;
-        setAuthError('Konfigurasi Firebase error: ' + (err?.message || err));
-        updateCloudStatusUI('Config Error', 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-500/15 text-red-500');
+        await setDoc(userRef, profile);
+        currentUserRole = 'crew';
+        currentUserBlocked = false;
+      } else {
+        const data = snap.data() || {};
+        currentUserRole = data.role === 'admin' ? 'admin' : 'crew';
+        currentUserBlocked = !!data.blocked;
+        await setDoc(userRef, {
+          email: user.email || data.email || '',
+          displayName: user.displayName || data.displayName || 'Crew',
+          photoURL: user.photoURL || data.photoURL || '',
+          lastLoginAt: nowIso
+        }, { merge: true });
       }
     }
 
     window.loginWithGoogle = async function () {
-      if (isAuthBusy) return;
       setAuthError('');
-      setAuthButtonsBusy(true);
+      setAuthButtonsLoading(true);
       try {
+        if (!fbAuth) initFirebaseCloud(getSavedFirebaseConfig());
         if (!fbAuth) {
-          const saved = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
-          await initFirebase(saved ? JSON.parse(saved) : DEFAULT_FIREBASE_CONFIG);
+          throw new Error('Firebase Auth belum siap. Cek konfigurasi Firebase.');
         }
-        if (!fbAuth) throw new Error('Konfigurasi Firebase belum siap.');
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
-        const cred = await signInWithPopup(fbAuth, provider);
-        fbUser = cred.user;
-        applyAuthGateUI();
-        showToast(`Login berhasil: ${cred.user.displayName || cred.user.email}`);
+        await signInWithPopup(fbAuth, provider);
       } catch (err) {
-        console.error(err);
+        console.error('Login Google gagal:', err);
         const code = err?.code || '';
-        let msg = err?.message || 'Gagal login Google.';
-        if (code === 'auth/popup-closed-by-user') msg = 'Popup login ditutup sebelum selesai.';
-        else if (code === 'auth/popup-blocked') msg = 'Popup login diblokir browser. Izinkan pop-up untuk situs ini.';
-        else if (code === 'auth/unauthorized-domain') msg = 'Domain ini belum terdaftar di Firebase Authentication > Authorized domains.';
-        setAuthError(msg);
-        showToast(msg);
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+          try {
+            const provider = new GoogleAuthProvider();
+            await signInWithRedirect(fbAuth, provider);
+            return;
+          } catch (redirErr) {
+            setAuthError('Gagal membuka login Google: ' + (redirErr?.message || redirErr));
+          }
+        } else if (code === 'auth/unauthorized-domain') {
+          setAuthError('Domain ini belum diizinkan di Firebase Console → Authentication → Settings → Authorized domains.');
+        } else if (code === 'auth/popup-closed-by-user') {
+          setAuthError('Jendela login Google ditutup sebelum selesai.');
+        } else {
+          setAuthError('Login Google gagal: ' + (err?.message || code || 'Unknown error'));
+        }
+        showToast('Login Google gagal.');
       } finally {
-        setAuthButtonsBusy(false);
+        setAuthButtonsLoading(false);
       }
     };
 
     window.logoutGoogle = async function () {
-      if (isAuthBusy) return;
-      setAuthButtonsBusy(true);
-      stopCloudListener();
-      try { if (fbAuth) await signOut(fbAuth); } catch (err) {}
-      finally {
-        fbUser = null;
-        currentUserRole = 'crew';
-        rabDatabase = [];
-        try {
-          localStorage.removeItem(DB_STORAGE_KEY);
-          localStorage.removeItem(STORAGE_KEY);
-          localStorage.removeItem(ADJ_STORAGE_KEY);
-        } catch (_) {}
-        const badge = document.getElementById('navRabCountBadge');
-        if (badge) badge.textContent = '0';
-        setAuthError('');
-        applyAuthGateUI();
-        setAuthButtonsBusy(false);
+      if (!fbAuth) return;
+      try {
+        await signOut(fbAuth);
         showToast('Berhasil keluar dari akun Google.');
+      } catch (err) {
+        showToast('Gagal logout: ' + err.message);
       }
     };
 
-    window.connectFirebaseFromUI = async function () {
-      const raw = (document.getElementById('firebaseConfigInput')?.value || '').trim();
-      if (!raw) return showToast('Tempelkan JSON firebaseConfig terlebih dahulu.');
+    async function loadSharedSettingsFromCloud() {
+      if (!fbDb) return;
+      try {
+        const ref = doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app');
+        const snap = await getDoc(ref);
+        if (!snap.exists()) return;
+        const d = snap.data() || {};
+        if (d.masterData) {
+          masterData = { ...getDefaultMasterData(), ...d.masterData };
+          localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(masterData));
+        }
+        if (d.excelColors) {
+          excelColors = { ...getDefaultExcelColors(), ...d.excelColors };
+          localStorage.setItem(COLORS_STORAGE_KEY, JSON.stringify(excelColors));
+        }
+        if (typeof d.geminiApiKey === 'string') {
+          window._cloudGeminiKey = d.geminiApiKey;
+        }
+        if (currentPage === 'editor') renderCategories();
+        if (currentPage === 'settings') initSettingsPage('categories');
+      } catch (e) {
+        console.error('Gagal load shared settings:', e);
+      }
+    }
+
+    window.saveSettingsToCloud = async function () {
+      if (!fbDb || !fbUser || currentUserBlocked) return;
+      try {
+        const ref = doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app');
+        await setDoc(ref, {
+          masterData,
+          excelColors,
+          geminiApiKey: getGeminiApiKey(),
+          updatedAt: new Date().toISOString(),
+          updatedBy: fbUser.uid
+        }, { merge: true });
+      } catch (e) {
+        console.error('Gagal simpan shared settings:', e);
+      }
+    };
+
+    window.refreshCrewList = async function () {
+      if (!fbDb || !fbUser || currentUserRole !== 'admin') return;
+      try {
+        const snap = await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users_directory'));
+        crewUsersCache = snap.docs.map(d => ({ uid: d.id, ...(d.data() || {}) }));
+        renderCrewManagementList();
+      } catch (e) {
+        console.error('Gagal memuat daftar crew:', e);
+        showToast('Gagal memuat daftar crew.');
+      }
+    };
+
+    window.renderCrewManagementList = function () {
+      const el = document.getElementById('crewManagementList');
+      if (!el) return;
+      if (!crewUsersCache.length) {
+        el.innerHTML = `<div class="text-xs text-zinc-500 py-6 text-center">Belum ada data user. Klik Refresh Daftar.</div>`;
+        return;
+      }
+      el.innerHTML = crewUsersCache.map(u => {
+        const isSelf = fbUser && u.uid === fbUser.uid;
+        const role = u.role === 'admin' ? 'admin' : 'crew';
+        const blocked = !!u.blocked;
+        return `
+          <div class="px-4 py-3 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white truncate">${escapeAttr(u.displayName || 'Crew')} ${isSelf ? '<span class="text-[10px] text-orange-500">(Anda)</span>' : ''}</p>
+              <p class="text-[11px] text-zinc-500 truncate">${escapeAttr(u.email || u.uid)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select ${isSelf ? 'disabled' : ''} onchange="setCrewRole('${u.uid}', this.value)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                <option value="crew" ${role === 'crew' ? 'selected' : ''}>Crew</option>
+                <option value="admin" ${role === 'admin' ? 'selected' : ''}>Admin</option>
+              </select>
+              <button ${isSelf ? 'disabled' : ''} onclick="toggleCrewBlock('${u.uid}', ${!blocked})" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${blocked ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-red-500/15 hover:bg-red-500/25 text-red-500'} disabled:opacity-40">
+                ${blocked ? 'Unblock' : 'Block'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.setCrewRole = async function (uidTarget, role) {
+      if (!fbDb || currentUserRole !== 'admin') return;
+      try {
+        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users_directory', uidTarget), { role: role === 'admin' ? 'admin' : 'crew' }, { merge: true });
+        await refreshCrewList();
+        showToast('Role crew diperbarui.');
+      } catch (e) {
+        showToast('Gagal ubah role: ' + e.message);
+      }
+    };
+
+    window.toggleCrewBlock = async function (uidTarget, blocked) {
+      if (!fbDb || currentUserRole !== 'admin') return;
+      try {
+        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users_directory', uidTarget), { blocked: !!blocked }, { merge: true });
+        await refreshCrewList();
+        showToast(blocked ? 'User diblokir.' : 'Blokir user dibuka.');
+      } catch (e) {
+        showToast('Gagal ubah status blokir: ' + e.message);
+      }
+    };
+
+    function initFirebaseCloud(cfg) {
+      if (!cfg || !cfg.projectId) return false;
+      try {
+        const app = getApps().length ? getApps()[0] : initializeApp(cfg);
+        fbDb = getFirestore(app);
+        fbAuth = getAuth(app);
+        getRedirectResult(fbAuth).catch((err) => {
+          if (err?.code) setAuthError('Login redirect gagal: ' + (err.message || err.code));
+        });
+        onAuthStateChanged(fbAuth, async (user) => {
+          fbUser = user || null;
+          if (fbUser) {
+            setAuthError('');
+            await ensureUserProfile(fbUser);
+            if (currentUserBlocked) {
+              updateCloudStatusUI(false, 'Diblokir');
+              updateAuthUI(fbUser);
+              return;
+            }
+            updateCloudStatusUI(true, `Cloud (${currentUserRole.toUpperCase()})`);
+            updateAuthUI(fbUser);
+            await loadSharedSettingsFromCloud();
+            await window.syncDatabaseFromCloud();
+            if (currentUserRole === 'admin') await refreshCrewList();
+          } else {
+            updateCloudStatusUI(false, 'Belum Login');
+            updateAuthUI(null);
+          }
+        });
+        return true;
+      } catch (e) {
+        console.error(e);
+        updateCloudStatusUI(false, 'Error Config');
+        return false;
+      }
+    }
+
+    window.connectFirebaseFromUI = function () {
+      const raw = document.getElementById('firebaseConfigInput')?.value || '';
       try {
         const parsed = JSON.parse(raw);
+        if (!parsed.projectId || !parsed.apiKey) return showToast('Config JSON harus memiliki apiKey dan projectId.');
         localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(parsed, null, 2));
-        await initFirebase(parsed);
-        showToast('Konfigurasi Firebase tersimpan.');
-      } catch (err) {
-        showToast('JSON firebaseConfig tidak valid: ' + err.message);
+        if (initFirebaseCloud(parsed)) {
+          showToast('Firebase Cloud terhubung! Silakan login Google.');
+        }
+      } catch (e) {
+        showToast('Format JSON Firebase Config tidak valid.');
       }
     };
 
-    window.disconnectFirebase = async function () {
-      stopCloudListener();
-      if (fbAuth) { try { await signOut(fbAuth); } catch (_) {} }
+    window.disconnectFirebase = function () {
       localStorage.removeItem(FB_CONFIG_STORAGE_KEY);
-      fbDb = null; fbAuth = null; fbUser = null;
-      updateCloudStatusUI('Belum Terhubung');
-      applyAuthGateUI();
-      showToast('Koneksi Cloud diputus.');
+      fbDb = null;
+      updateCloudStatusUI(false, 'Terputus');
+      showToast('Koneksi Firebase diputus.');
+    };
+
+    const origSaveDb = window.saveDatabase;
+    window.saveDatabase = function () {
+      origSaveDb();
+      if (!fbDb || !fbUser || currentUserBlocked) return;
+      const latest = rabDatabase[0];
+      if (!latest) return;
+      const ownerId = latest.ownerId || fbUser.uid;
+      const payload = {
+        ...latest,
+        ownerId,
+        ownerEmail: latest.ownerEmail || fbUser.email || '',
+        ownerName: latest.ownerName || fbUser.displayName || fbUser.email || 'Crew'
+      };
+      setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', ownerId, 'rab_docs', payload.id), payload).catch(err => console.error('Cloud save error:', err));
     };
 
     window.syncDatabaseFromCloud = async function () {
-      if (!fbDb || !fbUser) return showToast('Login Google terlebih dahulu.');
-      subscribeRabDocs();
-      showToast('Sinkronisasi cloud aktif.');
-    };
-
-    const _origSwitchPage = window.switchPage;
-    if (typeof _origSwitchPage === 'function') {
-      window.switchPage = function (page) {
-        _origSwitchPage(page);
-        if (typeof window.applyAuthGateUI === 'function') window.applyAuthGateUI();
-        if (page === 'settings' && isCurrentUserAdmin()) refreshCrewList();
-      };
-    }
-
-    let isSavingToDb = false;
-    const origSaveDb = window.saveCurrentToDatabase;
-    window.saveCurrentToDatabase = async function () {
-      if (!fbUser || currentUserRole === 'blocked') return showToast('Login Google terlebih dahulu untuk menyimpan.');
-      if (isSavingToDb) return;
-      isSavingToDb = true;
+      if (!fbDb || !fbUser || currentUserBlocked) return;
       try {
-        const prevId = state.dbId;
-        const prevEntry = rabDatabase.find(r => r.id === prevId);
-        const isSharedForeignEdit = !!(
-          prevEntry &&
-          prevEntry.ownerId &&
-          prevEntry.ownerId !== fbUser.uid &&
-          !isCurrentUserAdmin()
-        );
-
-        const originMeta = isSharedForeignEdit
-          ? {
-              originDocId: prevEntry.originDocId || prevEntry.id,
-              originOwnerId: prevEntry.originOwnerId || prevEntry.ownerId,
-              originOwnerName: prevEntry.originOwnerName || prevEntry.ownerName || '',
-              originOwnerEmail: prevEntry.originOwnerEmail || prevEntry.ownerEmail || ''
-            }
-          : (state.shareOrigin
-              ? {
-                  originDocId: state.shareOrigin.docId,
-                  originOwnerId: state.shareOrigin.ownerId,
-                  originOwnerName: state.shareOrigin.ownerName || '',
-                  originOwnerEmail: state.shareOrigin.ownerEmail || ''
-                }
-              : null);
-
-        const cleanDisplayName = (fbUser.displayName || '').trim() || (fbUser.email ? fbUser.email.split('@')[0] : 'User');
-        let targetDocId = prevId;
-        let isNewEditCopy = false;
-
-        // Jika mengedit data share milik user lain, buat dokumen baru agar data asal TIDAK terhapus/tertimpa
-        if (isSharedForeignEdit) {
-          const baseOriginId = prevEntry.originDocId || prevEntry.id;
-          const deterministicCopyId = `edit_${fbUser.uid}_${baseOriginId}`;
-          const existingCopy = rabDatabase.find(
-            r => r.id === deterministicCopyId || (r.ownerId === fbUser.uid && r.originDocId === baseOriginId)
-          );
-          if (existingCopy) {
-            targetDocId = existingCopy.id;
-          } else {
-            targetDocId = deterministicCopyId;
-            isNewEditCopy = true;
-            state.fileName = `${state.fileName || prevEntry.fileName || 'RAB'} (Edit ${cleanDisplayName})`;
-          }
-          state.dbId = targetDocId;
+        let docs = [];
+        if (currentUserRole === 'admin') {
+          const snap = await getDocs(collectionGroup(fbDb, 'rab_docs'));
+          docs = snap.docs
+            .filter(d => d.ref.path.startsWith(`artifacts/${APP_ID}/users/`))
+            .map(d => {
+              const parts = d.ref.path.split('/');
+              const uidFromPath = parts[3] || fbUser.uid;
+              return { id: d.id, ownerId: uidFromPath, ...(d.data() || {}) };
+            });
+        } else {
+          const colRef = collection(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs');
+          const snap = await getDocs(colRef);
+          docs = snap.docs.map(d => ({ id: d.id, ownerId: fbUser.uid, ...(d.data() || {}) }));
         }
-
-        await origSaveDb();
-
-        if (!fbDb || !fbUser) return;
-        const entry = rabDatabase.find(r => r.id === state.dbId);
-        if (!entry) return;
-
-        // 1. Simpan dokumen milik user yang sedang mengedit
-        entry.id = state.dbId;
-        entry.data.dbId = state.dbId;
-        entry.ownerId = isSharedForeignEdit ? fbUser.uid : (entry.ownerId || fbUser.uid);
-        entry.ownerEmail = isSharedForeignEdit ? (fbUser.email || '') : (entry.ownerEmail || fbUser.email || '');
-        entry.ownerName = isSharedForeignEdit ? cleanDisplayName : ((entry.ownerName && !entry.ownerName.includes('@')) ? entry.ownerName : cleanDisplayName);
-
-        if (originMeta) {
-          entry.originDocId = originMeta.originDocId;
-          entry.originOwnerId = originMeta.originOwnerId;
-          entry.originOwnerName = originMeta.originOwnerName;
-          entry.originOwnerEmail = originMeta.originOwnerEmail;
-          entry.isEditedFromShare = true;
-        }
-
-        entry.sharedWith = Array.from(new Set([
-          ...(Array.isArray(entry.sharedWith) ? entry.sharedWith : []),
-          ...(originMeta?.originOwnerId ? [originMeta.originOwnerId] : [])
-        ]));
-        entry.updatedAt = new Date().toISOString();
-
-        try {
-          await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', entry.ownerId, 'rab_docs', entry.id), entry, { merge: true });
-
-          // 2. Auto-share balik ke user asal sebagai dokumen baru terpisah (tidak menimpa data asli)
-          if (originMeta && originMeta.originOwnerId && originMeta.originOwnerId !== fbUser.uid) {
-            const returnDocId = `return_${originMeta.originDocId}_${fbUser.uid}`;
-            const returnEntry = {
-              ...JSON.parse(JSON.stringify(entry)),
-              id: returnDocId,
-              data: { ...JSON.parse(JSON.stringify(entry.data)), dbId: returnDocId },
-              fileName: `${entry.fileName} — dari ${cleanDisplayName}`,
-              ownerId: originMeta.originOwnerId,
-              editorId: fbUser.uid,
-              editorName: cleanDisplayName,
-              editorEmail: fbUser.email || '',
-              isReturnedEdit: true,
-              sourceCopyId: entry.id,
-              sharedWith: [fbUser.uid],
-              updatedAt: new Date().toISOString()
-            };
-
-            await setDoc(
-              doc(fbDb, 'artifacts', APP_ID, 'users', originMeta.originOwnerId, 'rab_docs', returnDocId),
-              returnEntry,
-              { merge: true }
-            );
-            showToast(isNewEditCopy
-              ? 'Disimpan sebagai data baru & otomatis di-share balik ke user asal.'
-              : 'Perubahan tersimpan & otomatis tersinkron ke user asal.');
-          }
-        } catch (err) {
-          console.error('Firestore save error:', err);
-          showToast('Gagal simpan ke Firestore: ' + (err?.message || err));
-        }
-      } finally {
-        isSavingToDb = false;
+        docs.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+        rabDatabase = docs;
+        localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(rabDatabase));
+        const badge = document.getElementById('navRabCountBadge');
+        if (badge) badge.textContent = rabDatabase.length;
+        if (currentPage === 'dashboard') renderDashboard();
+        showToast(`Sinkronisasi cloud selesai (${docs.length} RAB).`);
+      } catch (e) {
+        console.error(e);
+        showToast('Gagal tarik data dari cloud.');
       }
     };
 
-    const origDeleteDb = window.deleteRabFromDatabase;
-    window.deleteRabFromDatabase = async function (id) {
-      const target = rabDatabase.find(r => r.id === id);
-      origDeleteDb(id);
-      if (fbDb && fbUser && target) {
-        const ownerUid = target.ownerId || fbUser.uid;
-        try { await deleteDoc(doc(fbDb, 'artifacts', APP_ID, 'users', ownerUid, 'rab_docs', id)); } catch (err) { console.error(err); }
-      }
-    };
-
-    applyAuthGateUI();
-    const savedCfg = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
-    if (savedCfg) {
-      try { await initFirebase(JSON.parse(savedCfg)); } catch (_) { await initFirebase(DEFAULT_FIREBASE_CONFIG); }
-    } else {
-      await initFirebase(DEFAULT_FIREBASE_CONFIG);
+    const initialConfig = getSavedFirebaseConfig();
+    if (initialConfig) {
+      const ta = document.getElementById('firebaseConfigInput');
+      if (ta && !ta.value) ta.value = JSON.stringify(initialConfig, null, 2);
+      initFirebaseCloud(initialConfig);
     }
+    updateAuthUI(null);
   </script>
 </body>
 </html>
