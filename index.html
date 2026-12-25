@@ -2163,17 +2163,34 @@
     function openRabFromDatabase(id) {
       const entry = rabDatabase.find(r => r.id === id);
       if (!entry) return;
-      if (state && state.dbId !== id) {
-        saveCurrentToDatabase();
-      }
       state = normalizeState(JSON.parse(JSON.stringify(entry.data)));
       state.dbId = entry.id;
       if (entry.fileName) state.fileName = entry.fileName;
-      saveState();
-      renderSheetTabs(); renderMeta(); renderCategories();
-      switchPage('editor');
-      showToast(`Membuka "${entry.fileName || entry.title}"`);
-    }
+
+      // Simpan jejak asal jika ini dokumen milik user lain (hasil share)
+     const isForeignDoc = fbUser && entry.ownerId && entry.ownerId !== fbUser.uid;
+     state.shareOrigin = isForeignDoc
+        ? {
+           docId: entry.originDocId || entry.id,
+           ownerId: entry.originOwnerId || entry.ownerId,
+           ownerName: entry.originOwnerName || entry.ownerName || '',
+           ownerEmail: entry.originOwnerEmail || entry.ownerEmail || ''
+         }
+       : (entry.originDocId && entry.originOwnerId
+            ? {
+                docId: entry.originDocId,
+                ownerId: entry.originOwnerId,
+                ownerName: entry.originOwnerName || '',
+               ownerEmail: entry.originOwnerEmail || ''
+              }
+            : null);
+
+  saveState();
+  renderSheetTabs(); renderMeta(); renderCategories();
+  switchPage('editor');
+  showToast(`Membuka "${entry.fileName || entry.title}"`);
+}
+
 
     function duplicateRabInDatabase(id) {
       const entry = rabDatabase.find(r => r.id === id);
@@ -3752,7 +3769,9 @@
       try {
         const dirSnap = await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users_directory'));
         if (dirSnap.empty) assignedRole = 'admin';
-      } catch (_) {}
+      } catch (err) {
+        console.warn('Tidak bisa baca users_directory saat cek admin pertama:', err?.message || err);
+      }
 
       await setDoc(userRef, {
         uid: user.uid,
@@ -3845,16 +3864,18 @@
         snap.forEach(d => {
           const u = { uid: d.id, ...d.data() };
           if (u.uid === fbUser.uid || u.uid === target.ownerId) return;
+          const cleanShareName = (u.displayName || '').trim() && !(u.displayName || '').includes('@')
+            ? u.displayName.trim()
+            : (u.email ? u.email.split('@')[0] : 'User');
           rows.push(`
             <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 cursor-pointer hover:border-blue-500/40 transition">
               <div class="flex items-center gap-2.5 min-w-0">
                 <input type="checkbox" class="share-user-checkbox w-4 h-4 accent-blue-600" value="${u.uid}" ${sharedSet.has(u.uid) ? 'checked' : ''} />
                 <div class="min-w-0">
-                  <p class="text-xs font-semibold text-zinc-900 dark:text-white truncate">${escapeAttr(u.displayName || 'User')}</p>
-                  <p class="text-[11px] text-zinc-500 truncate">${escapeAttr(u.email || u.uid)}</p>
+                  <p class="text-xs font-semibold text-zinc-900 dark:text-white truncate">${escapeAttr(cleanShareName)}</p>
                 </div>
               </div>
-              <span class="text-[10px] font-bold uppercase text-zinc-400">${escapeAttr(u.role || 'crew')}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-amber-500/15 text-amber-500' : 'bg-blue-500/15 text-blue-500'}">${escapeAttr(u.role || 'crew')}</span>
             </label>
           `);
         });
@@ -4025,7 +4046,13 @@
             return;
           }
 
-          await ensureUserProfile(fbUser);
+          // Langsung sembunyikan layar login begitu user terautentikasi
+          applyAuthGateUI();
+          try {
+            await ensureUserProfile(fbUser);
+          } catch (err) {
+            console.error('ensureUserProfile error:', err);
+          }
           applyAuthGateUI();
           if (currentUserRole === 'blocked') return;
 
@@ -4056,6 +4083,8 @@
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
         const cred = await signInWithPopup(fbAuth, provider);
+        fbUser = cred.user;
+        applyAuthGateUI();
         showToast(`Login berhasil: ${cred.user.displayName || cred.user.email}`);
       } catch (err) {
         console.error(err);
@@ -4133,47 +4162,128 @@
     }
 
     let isSavingToDb = false;
-    const origSaveDb = window.saveCurrentToDatabase;
-    window.saveCurrentToDatabase = async function () {
-      if (!fbUser || currentUserRole === 'blocked') return showToast('Login Google terlebih dahulu untuk menyimpan.');
-      if (isSavingToDb) return;
-      isSavingToDb = true;
-      try {
-        await origSaveDb();
-        if (fbDb && fbUser) {
-          const entry = rabDatabase.find(r => r.id === state.dbId);
-          if (entry) {
-            const cleanDisplayName = (fbUser.displayName || '').trim() || (fbUser.email ? fbUser.email.split('@')[0] : 'Crew');
-            entry.ownerId = entry.ownerId || fbUser.uid;
-            entry.ownerEmail = entry.ownerEmail || fbUser.email || '';
-            entry.ownerName = (entry.ownerName && !entry.ownerName.includes('@')) ? entry.ownerName : cleanDisplayName;
-            try {
-              await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', entry.ownerId, 'rab_docs', entry.id), entry, { merge: true });
-            } catch (err) { console.error(err); }
-          }
+const origSaveDb = window.saveCurrentToDatabase;
+
+window.saveCurrentToDatabase = async function () {
+  if (!fbUser || currentUserRole === 'blocked') {
+    return showToast('Login Google terlebih dahulu untuk menyimpan.');
+  }
+  if (isSavingToDb) return;
+  isSavingToDb = true;
+
+  try {
+    const prevId = state.dbId;
+    const prevEntry = rabDatabase.find(r => r.id === prevId);
+    const isSharedForeignEdit = !!(
+      prevEntry &&
+      prevEntry.ownerId &&
+      prevEntry.ownerId !== fbUser.uid &&
+      !isCurrentUserAdmin()
+    );
+
+    const originMeta = isSharedForeignEdit
+      ? {
+          originDocId: prevEntry.originDocId || prevEntry.id,
+          originOwnerId: prevEntry.originOwnerId || prevEntry.ownerId,
+          originOwnerName: prevEntry.originOwnerName || prevEntry.ownerName || '',
+          originOwnerEmail: prevEntry.originOwnerEmail || prevEntry.ownerEmail || ''
         }
-      } finally {
-        isSavingToDb = false;
-      }
-    };
+      : (state.shareOrigin
+          ? {
+              originDocId: state.shareOrigin.docId,
+              originOwnerId: state.shareOrigin.ownerId,
+              originOwnerName: state.shareOrigin.ownerName || '',
+              originOwnerEmail: state.shareOrigin.ownerEmail || ''
+            }
+          : null);
 
-    const origDeleteDb = window.deleteRabFromDatabase;
-    window.deleteRabFromDatabase = async function (id) {
-      const target = rabDatabase.find(r => r.id === id);
-      origDeleteDb(id);
-      if (fbDb && fbUser && target) {
-        const ownerUid = target.ownerId || fbUser.uid;
-        try { await deleteDoc(doc(fbDb, 'artifacts', APP_ID, 'users', ownerUid, 'rab_docs', id)); } catch (err) { console.error(err); }
+    // Jika mengedit data share milik user lain, buat ID baru agar TIDAK menimpa data asal di lokal/cloud
+    let targetDocId = prevId;
+    let isNewEditCopy = false;
+    if (isSharedForeignEdit) {
+      targetDocId = `edit_${fbUser.uid}_${prevEntry.originDocId || prevEntry.id}`;
+      // Jika sudah pernah diedit sebelumnya oleh user ini, pakai ID editan yang sama agar auto-sync update
+      const existingCopy = rabDatabase.find(
+        r => r.id === targetDocId || (r.ownerId === fbUser.uid && r.originDocId === (prevEntry.originDocId || prevEntry.id))
+      );
+      if (existingCopy) {
+        targetDocId = existingCopy.id;
+      } else {
+        isNewEditCopy = true;
+        state.fileName = `${state.fileName || prevEntry.fileName || 'RAB'} (Edit ${fbUser.displayName || 'User'})`;
       }
-    };
-
-    applyAuthGateUI();
-    const savedCfg = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
-    if (savedCfg) {
-      try { await initFirebase(JSON.parse(savedCfg)); } catch (_) { await initFirebase(DEFAULT_FIREBASE_CONFIG); }
-    } else {
-      await initFirebase(DEFAULT_FIREBASE_CONFIG);
+      state.dbId = targetDocId;
     }
+
+    await origSaveDb();
+
+    if (!fbDb || !fbUser) return;
+    const entry = rabDatabase.find(r => r.id === state.dbId);
+    if (!entry) return;
+
+    const cleanDisplayName = (fbUser.displayName || '').trim() || (fbUser.email ? fbUser.email.split('@')[0] : 'User');
+    const { doc, setDoc } = window._fbModules;
+
+    // 1. Simpan sebagai dokumen baru/milik user yang mengedit (data asal tidak disentuh)
+    entry.id = state.dbId;
+    entry.data.dbId = state.dbId;
+    entry.ownerId = isSharedForeignEdit ? fbUser.uid : (entry.ownerId || fbUser.uid);
+    entry.ownerEmail = isSharedForeignEdit ? (fbUser.email || '') : (entry.ownerEmail || fbUser.email || '');
+    entry.ownerName = isSharedForeignEdit ? cleanDisplayName : ((entry.ownerName && !entry.ownerName.includes('@')) ? entry.ownerName : cleanDisplayName);
+    if (originMeta) {
+      entry.originDocId = originMeta.originDocId;
+      entry.originOwnerId = originMeta.originOwnerId;
+      entry.originOwnerName = originMeta.originOwnerName;
+      entry.originOwnerEmail = originMeta.originOwnerEmail;
+      entry.isEditedFromShare = true;
+    }
+    entry.sharedWith = Array.from(new Set([
+      ...(Array.isArray(entry.sharedWith) ? entry.sharedWith : []),
+      ...(originMeta?.originOwnerId ? [originMeta.originOwnerId] : [])
+    ]));
+    entry.updatedAt = new Date().toISOString();
+
+    await setDoc(
+      doc(fbDb, 'artifacts', APP_ID, 'users', entry.ownerId, 'rab_docs', entry.id),
+      entry,
+      { merge: true }
+    );
+
+    // 2. Auto-share balik ke user asal sebagai dokumen terpisah (tidak menimpa dokumen asli)
+    if (originMeta && originMeta.originOwnerId && originMeta.originOwnerId !== fbUser.uid) {
+      const returnDocId = `return_${originMeta.originDocId}_${fbUser.uid}`;
+      const returnEntry = {
+        ...JSON.parse(JSON.stringify(entry)),
+        id: returnDocId,
+        data: { ...JSON.parse(JSON.stringify(entry.data)), dbId: returnDocId },
+        fileName: `${entry.fileName} — dari ${cleanDisplayName}`,
+        ownerId: originMeta.originOwnerId,
+        editorId: fbUser.uid,
+        editorName: cleanDisplayName,
+        editorEmail: fbUser.email || '',
+        isReturnedEdit: true,
+        sourceCopyId: entry.id,
+        sharedWith: [fbUser.uid],
+        updatedAt: new Date().toISOString()
+      };
+
+      await setDoc(
+        doc(fbDb, 'artifacts', APP_ID, 'users', originMeta.originOwnerId, 'rab_docs', returnDocId),
+        returnEntry,
+        { merge: true }
+      );
+      showToast(isNewEditCopy
+        ? 'Disimpan sebagai data baru & otomatis di-share balik ke user asal.'
+        : 'Perubahan tersimpan & otomatis tersinkron ke user asal.');
+    }
+  } catch (err) {
+    console.error('Firestore save/auto-share error:', err);
+    showToast('Gagal simpan/auto-share: ' + (err?.message || err));
+  } finally {
+    isSavingToDb = false;
+  }
+};
+
   </script>
 </body>
 </html>
