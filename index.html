@@ -198,6 +198,14 @@
 
     <!-- BOTTOM: THEME TOGGLE & PROFILE -->
     <div class="p-3 border-t border-zinc-200 dark:border-zinc-800 space-y-3">
+      <button onclick="openSettingsModal('templates')" data-tooltip="Pengaturan" class="sb-item w-full flex items-center justify-start gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-left text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800/80 hover:bg-orange-500/15 hover:text-orange-500 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="sb-label truncate">Pengaturan</span>
+      </button>
+
       <!-- Expanded Theme Switch -->
       <div class="sb-theme-full grid grid-cols-2 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-800/90 text-xs font-medium">
         <button onclick="setTheme('light')" id="themeBtnLight" class="flex items-center justify-center gap-1.5 py-1.5 rounded-lg transition">
@@ -222,14 +230,6 @@
           <p class="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">Siap simpan ke browser</p>
         </div>
       </div>
-
-      <button onclick="openSettingsModal('templates')" data-tooltip="Pengaturan & Master" class="sb-item w-full flex items-center justify-start gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-left text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800/80 hover:bg-orange-500/15 hover:text-orange-500 transition">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-        <span class="sb-label truncate">Pengaturan & Master</span>
-      </button>
     </div>
   </aside>
 
@@ -598,6 +598,118 @@
     </div>
   </div>
 
+  <!-- SETTINGS / MASTER MODAL -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-zinc-900 dark:text-white">Pengaturan & Master Data</h3>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">Kelola suggestion, template auto-spec, warna Excel, dan API Key Gemini</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="resetMasterData()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 transition">Reset Master</button>
+          <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex items-center overflow-x-auto bg-zinc-100/70 dark:bg-[#18181b]/60 border-b border-zinc-200 dark:border-zinc-800 px-3">
+        <button id="tabBtnCategories" onclick="switchSettingsTab('categories')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-orange-500 text-orange-500 transition shrink-0">Kategori</button>
+        <button id="tabBtnTemplates" onclick="switchSettingsTab('templates')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Template Auto-Spec</button>
+        <button id="tabBtnSubjects" onclick="switchSettingsTab('subjects')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Subject</button>
+        <button id="tabBtnNotes" onclick="switchSettingsTab('notes')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Notes</button>
+        <button id="tabBtnUnits" onclick="switchSettingsTab('units')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Satuan</button>
+        <button id="tabBtnColors" onclick="switchSettingsTab('colors')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Warna Excel</button>
+        <button id="tabBtnAi" onclick="switchSettingsTab('ai')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">AI Import</button>
+        <button id="tabBtnCloud" onclick="switchSettingsTab('cloud')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Cloud Sync</button>
+      </div>
+
+      <!-- Tab Content -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-4">
+        <div id="settingsTabCategories" class="space-y-3">
+          <div class="flex gap-2">
+            <input id="newCatSuggestionInput" type="text" placeholder="Tambah suggestion kategori baru..." class="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
+            <button onclick="addCategorySuggestion()" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs sm:text-sm font-semibold text-white transition">Tambah</button>
+          </div>
+          <div id="catSuggestionsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <div id="settingsTabTemplates" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">Saat dipilih di kolom Subject/Notes, harga & semua baris spesifikasi otomatis terisi.</p>
+            <button onclick="addNewTemplate()" class="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs font-semibold text-white transition">+ Template Baru</button>
+          </div>
+          <div id="templatesList" class="space-y-3"></div>
+        </div>
+
+        <div id="settingsTabSubjects" class="hidden space-y-3">
+          <div class="flex gap-2">
+            <input id="newSubjectSuggestionInput" type="text" placeholder="Tambah suggestion subject..." class="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
+            <button onclick="addSimpleSuggestion('subjectSuggestions','newSubjectSuggestionInput')" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs sm:text-sm font-semibold text-white transition">Tambah</button>
+          </div>
+          <div id="subjectSuggestionsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <div id="settingsTabNotes" class="hidden space-y-3">
+          <div class="flex gap-2">
+            <input id="newNoteSuggestionInput" type="text" placeholder="Tambah suggestion notes / spesifikasi..." class="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
+            <button onclick="addSimpleSuggestion('noteSuggestions','newNoteSuggestionInput')" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs sm:text-sm font-semibold text-white transition">Tambah</button>
+          </div>
+          <div id="noteSuggestionsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <div id="settingsTabUnits" class="hidden space-y-3">
+          <div class="flex gap-2">
+            <input id="newUnitSuggestionInput" type="text" placeholder="Tambah suggestion satuan..." class="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
+            <button onclick="addSimpleSuggestion('unitSuggestions','newUnitSuggestionInput')" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs sm:text-sm font-semibold text-white transition">Tambah</button>
+          </div>
+          <div id="unitSuggestionsList" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+        </div>
+
+        <div id="settingsTabColors" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4">
+            <div>
+              <p class="text-sm font-semibold text-zinc-900 dark:text-white">Kustomisasi Warna Blok Excel (.xlsx)</p>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400">Otomatis diterapkan saat Export XLSX.</p>
+            </div>
+            <button onclick="resetExcelColors()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-200 transition">Reset Warna Default</button>
+          </div>
+          <div id="excelColorsForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div id="settingsTabAi" class="hidden space-y-4">
+          <div class="bg-indigo-500/10 border border-indigo-500/30 rounded-2xl p-4 space-y-2">
+            <p class="text-sm font-semibold text-indigo-600 dark:text-indigo-300">Konfigurasi Gemini API Key (Import AI)</p>
+            <p class="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">Masukkan Gemini API Key dari Google AI Studio agar fitur <strong>Import AI</strong> bisa memetakan berbagai format Excel secara otomatis.</p>
+          </div>
+          <div class="flex gap-2">
+            <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy..." oninput="saveGeminiApiKey(this.value)" class="flex-1 px-3 py-2.5 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-indigo-500" />
+            <button onclick="clearGeminiApiKey()" class="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-medium text-red-500 transition">Hapus Key</button>
+          </div>
+        </div>
+
+        <div id="settingsTabCloud" class="hidden space-y-4">
+          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-sm font-semibold text-emerald-600 dark:text-emerald-400">Koneksi Cloud Database (Firestore)</p>
+              <span id="cloudStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">Belum Terhubung</span>
+            </div>
+            <p class="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">Tempel objek JSON <strong>firebaseConfig</strong> dari Project Settings Firebase kamu agar Database RAB otomatis tersinkron ke cloud dan aman saat di-upload ke GitHub Pages.</p>
+          </div>
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">Firebase Config (JSON)</label>
+            <textarea id="firebaseConfigInput" rows="7" placeholder='{\n  "apiKey": "...",\n  "authDomain": "...",\n  "projectId": "...",\n  "storageBucket": "...",\n  "messagingSenderId": "...",\n  "appId": "..."\n}' class="w-full px-3 py-2.5 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500"></textarea>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="connectFirebaseFromUI()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Simpan & Hubungkan</button>
+            <button onclick="syncDatabaseFromCloud()" class="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-semibold transition">Tarik Data dari Cloud</button>
+            <button onclick="disconnectFirebase()" class="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-medium text-red-500 transition">Putuskan Koneksi</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'rab_studio_state_v3';
     const DB_STORAGE_KEY = 'rab_studio_database_v1';
@@ -620,96 +732,12 @@
     let fbDb = null;
     let fbAuth = null;
     let fbUser = null;
-    let fbModules = null;
     let currentPage = 'editor';
     let sidebarSearchQuery = '';
 
-    // THEME
-    function setTheme(mode) {
-      const isDark = mode === 'dark';
-      document.documentElement.classList.toggle('dark', isDark);
-      localStorage.setItem(THEME_STORAGE_KEY, mode);
-      const l = document.getElementById('themeBtnLight');
-      const d = document.getElementById('themeBtnDark');
-      if (l && d) {
-        l.className = `flex items-center justify-center gap-1.5 py-1.5 rounded-lg transition ${!isDark ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-400 hover:text-zinc-200'}`;
-        d.className = `flex items-center justify-center gap-1.5 py-1.5 rounded-lg transition ${isDark ? 'bg-zinc-900 text-white shadow-sm' : 'text-zinc-500 hover:text-zinc-800'}`;
-      }
+    function uid() {
+      return 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
     }
-    function toggleTheme() {
-      const isDark = document.documentElement.classList.contains('dark');
-      setTheme(isDark ? 'light' : 'dark');
-    }
-
-    // SIDEBAR
-    function toggleSidebarCollapse() {
-      const sb = document.getElementById('sidebar');
-      const icon = document.getElementById('collapseIcon');
-      if (!sb) return;
-      sb.classList.toggle('collapsed');
-      if (icon) icon.style.transform = sb.classList.contains('collapsed') ? 'rotate(180deg)' : 'rotate(0deg)';
-    }
-    function toggleMobileSidebar(open) {
-      const sb = document.getElementById('sidebar');
-      const bd = document.getElementById('mobileBackdrop');
-      if (!sb || !bd) return;
-      sb.classList.toggle('-translate-x-full', !open);
-      bd.classList.toggle('hidden', !open);
-    }
-
-    // NAVIGATION
-    function switchPage(page) {
-      currentPage = page;
-      const isAdj = page === 'markup' || page === 'rap';
-      ['dashboard', 'editor'].forEach(p => {
-        document.getElementById(`page-${p}`)?.classList.toggle('hidden', p !== page);
-      });
-      document.getElementById('page-pricing-adj')?.classList.toggle('hidden', !isAdj);
-      ['dashboard', 'editor', 'markup', 'rap'].forEach(p => {
-        const nav = document.getElementById(`nav-${p}`);
-        if (nav) {
-          const justifyClass = p === 'dashboard' ? 'justify-between' : 'justify-start';
-          if (p === page) {
-            nav.className = `sb-item w-full flex items-center ${justifyClass} gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-left bg-zinc-100 dark:bg-zinc-800 text-orange-500 border-l-4 border-orange-500 transition`;
-          } else {
-            nav.className = `sb-item w-full flex items-center ${justifyClass} gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition`;
-          }
-        }
-      });
-      const sub = document.getElementById('editorSubmenu');
-      const chev = document.getElementById('editorChevron');
-      if (sub) sub.classList.toggle('hidden', page !== 'editor');
-      if (chev) chev.style.transform = page === 'editor' ? 'rotate(0deg)' : 'rotate(-90deg)';
-      if (page === 'dashboard') renderDashboard();
-      if (isAdj) {
-        adjMode = page;
-        renderAdjPage();
-      }
-      toggleMobileSidebar(false);
-    }
-
-    function handleSidebarSearch(val) {
-      sidebarSearchQuery = (val || '').trim().toLowerCase();
-      if (currentPage !== 'dashboard' && sidebarSearchQuery.length > 0) switchPage('dashboard');
-      renderDashboard();
-    }
-
-    // HELPERS
-    function escapeAttr(val) {
-      return String(val ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-    function formatRp(num) { return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID'); }
-    function formatThousands(val) {
-      if (val === '' || val === null || val === undefined) return '';
-      const num = Number(String(val).replace(/[^0-9]/g, ''));
-      if (!Number.isFinite(num)) return '';
-      return num === 0 ? '0' : num.toLocaleString('id-ID');
-    }
-    function parseThousands(val) {
-      const cleaned = String(val ?? '').replace(/[^0-9]/g, '');
-      return cleaned === '' ? 0 : Number(cleaned);
-    }
-    function uid() { return 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
     function currentMonthStr() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -720,512 +748,14 @@
       const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
       return `${months[Number(m) - 1] || m} ${y}`;
     }
-
-    // COLORS
-    function getDefaultExcelColors() {
-      return {
-        titleBg: '#D9E1F2', titleText: '#000000',
-        headerBg: '#D9E1F2', headerText: '#000000',
-        categoryBg: '#EDEDED', categoryText: '#000000',
-        subTotalBg: '#D9E1F2', subTotalText: '#000000',
-        grandTotalBg: '#FFE699', grandTotalText: '#000000'
-      };
-    }
-    let excelColors = (() => {
-      try { const s = localStorage.getItem(COLORS_STORAGE_KEY); if (s) return { ...getDefaultExcelColors(), ...JSON.parse(s) }; } catch (e) {}
-      return getDefaultExcelColors();
-    })();
-    function saveExcelColors() { try { localStorage.setItem(COLORS_STORAGE_KEY, JSON.stringify(excelColors)); } catch (e) {} }
-    function hexToArgb(hex, fallback = 'FFFFFFFF') {
-      const clean = String(hex || '').replace('#', '').trim();
-      return /^[0-9a-fA-F]{6}$/.test(clean) ? 'FF' + clean.toUpperCase() : fallback;
+    function formatRp(num) {
+      return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
     }
 
-    // GEMINI KEY
-    function getGeminiApiKey() { return localStorage.getItem(GEMINI_KEY_STORAGE) || ''; }
-    function saveGeminiApiKey(val) { localStorage.setItem(GEMINI_KEY_STORAGE, (val || '').trim()); }
-    function clearGeminiApiKey() {
-      localStorage.removeItem(GEMINI_KEY_STORAGE);
-      const el = document.getElementById('geminiApiKeyInput');
-      if (el) el.value = '';
-      showToast('Gemini API Key dihapus.');
-    }
-
-    // MASTER DATA
-    function getDefaultMasterData() {
-      return {
-        categorySuggestions: ['FULLBOARD RESIDENTIAL MEETING','PRODUCTION','TALENT','MAN POWER','SHOW MANAGEMENT','DOKUMENTASI & MULTIMEDIA','VENUE & ACCOMMODATION','TRANSPORTATION'],
-        subjectSuggestions: ['Single Occupancy','Videotrone','Sound System','Lighting System','TV LED','Frame LED','Video Konten Multimedia','Genset','Dokumentasi','Mini Garden','MC Meeting','MC Gala Dinner','Musik Pengiring','Welcoming Dance','Project Manager','Show Director','Show Communication','Stage Manager','Stage Crew','Runner','Logistic','Crew','Meals and Mineral Water'],
-        noteSuggestions: ['3000 Watt','5000 Watt','P2.9 ukuran 5x3 m','LED Matador 42 inchi','PA Speaker','Mixer FoH','Stage Box','Floor Monitor','Delay Speaker','Wireless Handheld Microphone Q','D.I Box','Mic Podium','Operator','Fresnel','Parled','Tripod','Talent','Crew'],
-        unitSuggestions: ['paket','set','unit','org','orang','pax','hari','kali','event','sqm','meter'],
-        templates: [
-          {
-            id: uid(), subject: 'Sound System', notes: '3000 Watt', qty: 1, unitQty: 'paket', freq: 2, unitFreq: 'hari', unitPrice: 9500000,
-            specs: [
-              { notes: 'PA Speaker', qty: 1, unitQty: 'set' },
-              { notes: 'Mixer FoH', qty: 1, unitQty: 'set' },
-              { notes: 'Stage Box', qty: 1, unitQty: 'set' },
-              { notes: 'Floor Monitor', qty: 4, unitQty: 'unit' },
-              { notes: 'Delay Speaker', qty: 4, unitQty: 'unit' },
-              { notes: 'Wireless Handheld Microphone Q', qty: 12, unitQty: 'unit' },
-              { notes: 'D.I Box', qty: 1, unitQty: 'unit' },
-              { notes: 'Mic Podium', qty: 1, unitQty: 'unit' },
-              { notes: 'Operator', qty: 2, unitQty: 'pax' }
-            ]
-          },
-          {
-            id: uid(), subject: 'Sound System', notes: '5000 Watt', qty: 1, unitQty: 'paket', freq: 2, unitFreq: 'hari', unitPrice: 14500000,
-            specs: [
-              { notes: 'PA Speaker Line Array', qty: 2, unitQty: 'set' },
-              { notes: 'Subwoofer', qty: 4, unitQty: 'unit' },
-              { notes: 'Mixer FoH Digital', qty: 1, unitQty: 'set' },
-              { notes: 'Floor Monitor', qty: 6, unitQty: 'unit' },
-              { notes: 'Wireless Handheld Microphone', qty: 16, unitQty: 'unit' },
-              { notes: 'Operator & Soundman', qty: 3, unitQty: 'pax' }
-            ]
-          },
-          {
-            id: uid(), subject: 'Lighting System', notes: 'Standard', qty: 1, unitQty: 'paket', freq: 2, unitFreq: 'hari', unitPrice: 4500000,
-            specs: [
-              { notes: 'Fresnel', qty: 4, unitQty: 'unit' },
-              { notes: 'Parled', qty: 4, unitQty: 'unit' },
-              { notes: 'Tripod', qty: 2, unitQty: 'unit' },
-              { notes: 'Operator', qty: 1, unitQty: 'orang' }
-            ]
-          }
-        ]
-      };
-    }
-
-    function getDefaultData() {
-      return {
-        dbId: 'rab_skk_migas_default',
-        fileName: 'RAB_SKK_Migas_Yogyakarta',
-        activeSheetIndex: 0,
-        sheets: [
-          {
-            id: uid(),
-            meta: {
-              sheetName: 'RAB MARIOTT',
-              title: 'ADDITIONAL LEISURE & OUTBOUND ACTIVITY',
-              venue: 'MARRIOTT HOTEL YOGYAKARTA',
-              date: '13-15 Januari 2027',
-              folderMonth: '2027-01',
-              includePpn: true,
-              ppnPercent: 11
-            },
-            categories: [
-              {
-                id: uid(), name: 'FULLBOARD RESIDENTIAL MEETING',
-                items: [
-                  { id: uid(), subject: 'Single Occupancy 13-14 Januari', notes: 'Fullboard Residential Meeting (25 kamar)', qty: 25, unitQty: 'org', freq: 1, unitFreq: 'kali', unitPrice: 2900000, children: [] },
-                  { id: uid(), subject: 'Single Occupancy 14-15 Januari', notes: 'Halfboard Residential Meeting (25 kamar)', qty: 25, unitQty: 'org', freq: 1, unitFreq: 'kali', unitPrice: 2600000, children: [] }
-                ]
-              },
-              {
-                id: uid(), name: 'PRODUCTION',
-                items: [
-                  {
-                    id: uid(), subject: 'Sound System', notes: '3000 Watt', qty: 1, unitQty: 'paket', freq: 2, unitFreq: 'hari', unitPrice: 9500000,
-                    children: [
-                      { id: uid(), isSpecOnly: true, notes: 'PA Speaker', qty: 1, unitQty: 'set', freq: '', unitFreq: '', unitPrice: '' },
-                      { id: uid(), isSpecOnly: true, notes: 'Mixer FoH', qty: 1, unitQty: 'set', freq: '', unitFreq: '', unitPrice: '' },
-                      { id: uid(), isSpecOnly: true, notes: 'Floor Monitor', qty: 4, unitQty: 'unit', freq: '', unitFreq: '', unitPrice: '' },
-                      { id: uid(), isSpecOnly: true, notes: 'Operator', qty: 2, unitQty: 'pax', freq: '', unitFreq: '', unitPrice: '' }
-                    ]
-                  },
-                  {
-                    id: uid(), subject: 'Lighting System', notes: 'Standard', qty: 1, unitQty: 'paket', freq: 2, unitFreq: 'hari', unitPrice: 4500000,
-                    children: [
-                      { id: uid(), isSpecOnly: true, notes: 'Fresnel', qty: 4, unitQty: 'unit', freq: '', unitFreq: '', unitPrice: '' },
-                      { id: uid(), isSpecOnly: true, notes: 'Parled', qty: 4, unitQty: 'unit', freq: '', unitFreq: '', unitPrice: '' }
-                    ]
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      };
-    }
-
-    function normalizeState(raw) {
-      if (!raw) return getDefaultData();
-      if (Array.isArray(raw.sheets) && raw.sheets.length > 0) {
-        const idx = Math.max(0, Math.min(raw.sheets.length - 1, Number(raw.activeSheetIndex) || 0));
-        raw.activeSheetIndex = idx;
-        if (!raw.fileName) {
-          raw.fileName = raw.sheets[0]?.meta?.sheetName || raw.sheets[0]?.meta?.title || 'RAB_Tanpa_Nama';
-        }
-        Object.defineProperty(raw, 'meta', { get() { return this.sheets[this.activeSheetIndex].meta; }, set(v) { this.sheets[this.activeSheetIndex].meta = v; }, configurable: true });
-        Object.defineProperty(raw, 'categories', { get() { return this.sheets[this.activeSheetIndex].categories; }, set(v) { this.sheets[this.activeSheetIndex].categories = v; }, configurable: true });
-        return raw;
-      }
-      const migrated = {
-        dbId: raw.dbId || uid(),
-        fileName: raw.fileName || raw.meta?.sheetName || raw.meta?.title || 'RAB_Tanpa_Nama',
-        activeSheetIndex: 0,
-        sheets: [{ id: uid(), meta: raw.meta || getDefaultData().sheets[0].meta, categories: raw.categories || [] }]
-      };
-      return normalizeState(migrated);
-    }
-
-    function loadState() {
-      try { const s = localStorage.getItem(STORAGE_KEY); if (s) return normalizeState(JSON.parse(s)); } catch (e) {}
-      return normalizeState(getDefaultData());
-    }
-    function snapshotState() {
-      return JSON.stringify({
-        dbId: state.dbId,
-        fileName: state.fileName,
-        activeSheetIndex: state.activeSheetIndex,
-        sheets: state.sheets
-      });
-    }
-    let undoStack = [];
-    let redoStack = [];
-    const MAX_HISTORY = 40;
-    let isApplyingHistory = false;
-
-    function updateHistoryButtons() {
-      const u = document.getElementById('undoBtn');
-      const r = document.getElementById('redoBtn');
-      if (u) u.disabled = undoStack.length === 0;
-      if (r) r.disabled = redoStack.length === 0;
-    }
-    function pushHistory(prevSnapshot) {
-      if (isApplyingHistory || !prevSnapshot) return;
-      const nextSnapshot = snapshotState();
-      if (prevSnapshot === nextSnapshot) return;
-      undoStack.push(prevSnapshot);
-      if (undoStack.length > MAX_HISTORY) undoStack.shift();
-      redoStack = [];
-      updateHistoryButtons();
-    }
-    function undoRab() {
-      if (!undoStack.length) return;
-      redoStack.push(snapshotState());
-      const prev = undoStack.pop();
-      isApplyingHistory = true;
-      state = normalizeState(JSON.parse(prev));
-      saveState();
-      renderSheetTabs();
-      renderMeta();
-      renderCategories();
-      isApplyingHistory = false;
-      updateHistoryButtons();
-      showToast('Undo berhasil.');
-    }
-    function redoRab() {
-      if (!redoStack.length) return;
-      undoStack.push(snapshotState());
-      const next = redoStack.pop();
-      isApplyingHistory = true;
-      state = normalizeState(JSON.parse(next));
-      saveState();
-      renderSheetTabs();
-      renderMeta();
-      renderCategories();
-      isApplyingHistory = false;
-      updateHistoryButtons();
-      showToast('Redo berhasil.');
-    }
-    document.addEventListener('keydown', (e) => {
-      const isMod = e.ctrlKey || e.metaKey;
-      if (isMod && e.key.toLowerCase() === 's') {
-        e.preventDefault();
-        if (e.shiftKey) openSaveAsModal();
-        else saveCurrentToDatabase();
-        return;
-      }
-      const tag = document.activeElement?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      if (isMod && e.key.toLowerCase() === 'z' && !e.shiftKey) {
-        e.preventDefault();
-        undoRab();
-      } else if ((isMod && e.key.toLowerCase() === 'y') || (isMod && e.shiftKey && e.key.toLowerCase() === 'z')) {
-        e.preventDefault();
-        redoRab();
-      }
-    });
-
-    function saveState() {
-      try {
-        const plain = { dbId: state.dbId, fileName: state.fileName, activeSheetIndex: state.activeSheetIndex, sheets: state.sheets };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(plain));
-      } catch (e) {}
-    }
-
-    function loadDatabase() {
-      try {
-        const s = localStorage.getItem(DB_STORAGE_KEY);
-        if (s) {
-          const parsed = JSON.parse(s);
-          if (Array.isArray(parsed)) return parsed;
-        }
-      } catch (e) {}
-      const def = normalizeState(getDefaultData());
-      return [{ id: def.dbId, fileName: def.fileName, title: def.meta.title, venue: def.meta.venue, folderMonth: def.meta.folderMonth, updatedAt: new Date().toISOString(), data: { dbId: def.dbId, fileName: def.fileName, activeSheetIndex: 0, sheets: def.sheets } }];
-    }
-    function saveDatabase() {
-      try { localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(rabDatabase)); } catch (e) {}
-      const badge = document.getElementById('navRabCountBadge');
-      if (badge) badge.textContent = rabDatabase.length;
-    }
-
-    function loadMasterData() {
-      try {
-        const s = localStorage.getItem(MASTER_STORAGE_KEY);
-        if (s) return { ...getDefaultMasterData(), ...JSON.parse(s) };
-      } catch (e) {}
-      return getDefaultMasterData();
-    }
-    function saveMasterData() { try { localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(masterData)); } catch (e) {} }
-
-    function autoLearnSuggestion(key, value) {
-      const val = String(value || '').trim();
-      if (!val || val.length < 2) return;
-      if (!Array.isArray(masterData[key])) masterData[key] = [];
-      if (!masterData[key].some(x => x.toLowerCase() === val.toLowerCase())) {
-        masterData[key].push(val);
-        saveMasterData();
-      }
-    }
-
-    let state = loadState();
-    let rabDatabase = loadDatabase();
-    let masterData = loadMasterData();
-    let logoDataUrl = localStorage.getItem(LOGO_STORAGE_KEY) || '';
-
-    // DASHBOARD & DATABASE FUNCTIONS
-    function saveCurrentToDatabase() {
-      const id = state.dbId || uid();
-      state.dbId = id;
-      const folderMonth = state.meta.folderMonth || currentMonthStr();
-      state.meta.folderMonth = folderMonth;
-      const fileName = (state.fileName || '').trim() || state.meta.sheetName || 'RAB_Tanpa_Nama';
-      state.fileName = fileName;
-      const plainData = JSON.parse(JSON.stringify({ dbId: state.dbId, fileName: state.fileName, activeSheetIndex: state.activeSheetIndex, sheets: state.sheets }));
-      const entry = {
-        id,
-        fileName,
-        title: state.meta.title || '-',
-        venue: state.meta.venue || '-',
-        folderMonth,
-        sheetCount: state.sheets.length,
-        updatedAt: new Date().toISOString(),
-        data: plainData
-      };
-      const idx = rabDatabase.findIndex(r => r.id === id);
-      if (idx >= 0) rabDatabase[idx] = entry;
-      else rabDatabase.unshift(entry);
-      saveState();
-      saveDatabase();
-      if (currentPage === 'dashboard') renderDashboard();
-      showToast(`"${fileName}" tersimpan ke Database!`);
-    }
-
-    function openRabFromDatabase(id) {
-      const entry = rabDatabase.find(r => r.id === id);
-      if (!entry) return;
-      // Simpan otomatis RAB yang sedang aktif sebelum membuka RAB lain
-      if (state && state.dbId !== id) {
-        saveCurrentToDatabase();
-      }
-      state = normalizeState(JSON.parse(JSON.stringify(entry.data)));
-      state.dbId = entry.id;
-      if (entry.fileName) state.fileName = entry.fileName;
-      saveState();
-      renderSheetTabs();
-      renderMeta();
-      renderCategories();
-      switchPage('editor');
-      showToast(`Membuka "${entry.fileName || entry.title}"`);
-    }
-
-    function duplicateRabInDatabase(id) {
-      const entry = rabDatabase.find(r => r.id === id);
-      if (!entry) return;
-      const newId = uid();
-      const clonedData = normalizeState(JSON.parse(JSON.stringify(entry.data)));
-      clonedData.dbId = newId;
-      clonedData.fileName = (entry.fileName || clonedData.fileName || 'RAB') + ' (Copy)';
-      rabDatabase.unshift({
-        id: newId,
-        fileName: clonedData.fileName,
-        title: clonedData.sheets[0].meta.title || '-',
-        venue: clonedData.sheets[0].meta.venue || '-',
-        folderMonth: entry.folderMonth || currentMonthStr(),
-        sheetCount: clonedData.sheets.length,
-        updatedAt: new Date().toISOString(),
-        data: { dbId: newId, fileName: clonedData.fileName, activeSheetIndex: 0, sheets: clonedData.sheets }
-      });
-      saveDatabase();
-      renderDashboard();
-      showToast('RAB berhasil diduplikat.');
-    }
-
-    function deleteRabFromDatabase(id) {
-      rabDatabase = rabDatabase.filter(r => r.id !== id);
-      saveDatabase();
-      renderDashboard();
-      showToast('RAB dihapus dari Database.');
-    }
-
-    function renderDashboard() {
-      const totalEl = document.getElementById('dashTotalRab');
-      const monthEl = document.getElementById('dashThisMonthRab');
-      const monthLabelEl = document.getElementById('dashThisMonthLabel');
-      const foldersEl = document.getElementById('dashTotalFolders');
-      const container = document.getElementById('dashboardFoldersContainer');
-      if (!container) return;
-
-      const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-      const filtered = rabDatabase.filter(r => {
-        if (!sidebarSearchQuery) return true;
-        return (r.fileName || '').toLowerCase().includes(sidebarSearchQuery) ||
-               (r.title || '').toLowerCase().includes(sidebarSearchQuery) ||
-               (r.venue || '').toLowerCase().includes(sidebarSearchQuery) ||
-               formatFolderLabel(r.folderMonth).toLowerCase().includes(sidebarSearchQuery);
-      });
-
-      const curMonth = currentMonthStr();
-      const thisMonthCount = rabDatabase.filter(r => r.folderMonth === curMonth).length;
-
-      // Nested grouping: Year -> Month -> Items
-      const yearGroups = {};
-      filtered.forEach(item => {
-        const ym = (item.folderMonth && /^\d{4}-\d{2}$/.test(item.folderMonth)) ? item.folderMonth : '0000-00';
-        const [year, month] = ym.split('-');
-        if (!yearGroups[year]) yearGroups[year] = {};
-        if (!yearGroups[year][month]) yearGroups[year][month] = [];
-        yearGroups[year][month].push(item);
-      });
-      const sortedYears = Object.keys(yearGroups).sort((a, b) => b.localeCompare(a));
-
-      if (totalEl) totalEl.textContent = rabDatabase.length;
-      if (monthEl) monthEl.textContent = thisMonthCount;
-      if (monthLabelEl) monthLabelEl.textContent = formatFolderLabel(curMonth);
-      if (foldersEl) foldersEl.textContent = Object.keys(rabDatabase.reduce((acc, x) => { acc[x.folderMonth || 'unknown'] = true; return acc; }, {})).length;
-
-      if (!sortedYears.length) {
-        container.innerHTML = `<div class="bg-white dark:bg-[#111113] border border-dashed border-zinc-300 dark:border-zinc-700 rounded-2xl p-10 text-center text-sm text-zinc-500">Belum ada RAB yang cocok di database.</div>`;
-        return;
-      }
-
-      container.innerHTML = sortedYears.map(year => {
-        const monthsObj = yearGroups[year];
-        const sortedMonths = Object.keys(monthsObj).sort((a, b) => b.localeCompare(a));
-        const yearLabel = year === '0000' ? 'Tanpa Tahun' : year;
-        const yearTotal = sortedMonths.reduce((acc, m) => acc + monthsObj[m].length, 0);
-        const yearKey = `year-${year}`;
-        return `
-          <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-sm">
-            <button type="button" onclick="toggleAccordion('${yearKey}')" class="w-full px-5 py-3 bg-zinc-100/80 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2.5 text-left hover:bg-zinc-200/60 dark:hover:bg-zinc-800/80 transition">
-              <div class="flex items-center gap-2.5">
-                <svg id="chev-${yearKey}" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-zinc-500 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
-                <span class="text-sm font-extrabold text-zinc-900 dark:text-white tracking-wide">${yearLabel}</span>
-              </div>
-              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-orange-500/10 text-orange-500">${yearTotal} RAB</span>
-            </button>
-            <div id="body-${yearKey}" class="p-3 sm:p-4 space-y-3">
-              ${sortedMonths.map(m => {
-                const list = monthsObj[m];
-                const monthLabel = m === '00' ? 'Tanpa Bulan' : (monthNames[Number(m) - 1] || m);
-                const monthKey = `month-${year}-${m}`;
-                return `
-                  <div class="pl-3 border-l-2 border-orange-500/40 space-y-2">
-                    <button type="button" onclick="toggleAccordion('${monthKey}')" class="w-full flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800/60 text-left transition">
-                      <span class="text-xs font-bold text-zinc-700 dark:text-zinc-200 flex items-center gap-2">
-                        <svg id="chev-${monthKey}" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-zinc-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-                        <span class="w-2 h-2 rounded-full bg-orange-500"></span>
-                        ${monthLabel}
-                      </span>
-                      <span class="text-[11px] font-medium text-zinc-400">${list.length} RAB</span>
-                    </button>
-                    <div id="body-${monthKey}" class="space-y-1.5 pl-3">
-                      ${list.map(r => `
-                        <div class="px-4 py-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200/70 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 hover:border-orange-500/40 transition">
-                          <div class="min-w-0 cursor-pointer group" onclick="openRabFromDatabase('${r.id}')" title="Klik untuk membuka file RAB">
-                            <div class="flex items-center gap-2">
-                              <p class="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-orange-500 truncate transition">${escapeAttr(r.fileName || r.title)}</p>
-                              ${r.docType === 'markup' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30 shrink-0">MARK UP</span>` : ''}
-                              ${r.docType === 'rap' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-500 border border-cyan-500/30 shrink-0">RAP</span>` : ''}
-                            </div>
-                            <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate"><span class="text-orange-500/90 font-medium">${escapeAttr(r.title || '-')}</span> • ${escapeAttr(r.venue || '-')} • ${(r.sheetCount || 1)} Sheet • Diperbarui ${new Date(r.updatedAt).toLocaleDateString('id-ID')}</p>
-                          </div>
-                          <div class="flex items-center gap-2">
-                            <button onclick="openRabFromDatabase('${r.id}')" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold transition">Buka</button>
-                            <button onclick="duplicateRabInDatabase('${r.id}')" class="px-3 py-1.5 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs font-medium transition">Duplikat</button>
-                            <button onclick="deleteRabFromDatabase('${r.id}')" class="px-2.5 py-1.5 rounded-lg text-red-500 hover:bg-red-500/10 text-xs font-medium transition">Hapus</button>
-                          </div>
-                        </div>
-                      `).join('')}
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function toggleAccordion(key) {
-      const body = document.getElementById(`body-${key}`);
-      const chev = document.getElementById(`chev-${key}`);
-      if (!body) return;
-      const isHidden = body.classList.toggle('hidden');
-      if (chev) chev.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
-    }
-
-    function renderMasterOverview() {
-      const el = document.getElementById('masterOverviewContainer');
-      if (!el) return;
-      el.innerHTML = `
-        <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-3 shadow-sm">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Template Auto-Spec (${(masterData.templates || []).length})</h3>
-            <button onclick="openSettingsModal('templates')" class="text-xs font-semibold text-orange-500 hover:underline">Edit →</button>
-          </div>
-          <div class="space-y-2">
-            ${(masterData.templates || []).map(t => `
-              <div class="px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs">
-                <span class="font-semibold text-zinc-800 dark:text-zinc-100">${escapeAttr(t.subject)} — ${escapeAttr(t.notes)}</span>
-                <span class="text-orange-500 font-medium">${(t.specs || []).length} spec</span>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-        <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-3 shadow-sm">
-          <h3 class="text-sm font-bold text-zinc-900 dark:text-white">Daftar Suggestion Aktif</h3>
-          <div class="grid grid-cols-2 gap-3 text-xs">
-            <button onclick="openSettingsModal('categories')" class="p-3 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 text-left hover:border-orange-500 transition">
-              <p class="text-zinc-400">Kategori</p><p class="text-lg font-bold text-zinc-900 dark:text-white">${masterData.categorySuggestions.length}</p>
-            </button>
-            <button onclick="openSettingsModal('subjects')" class="p-3 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 text-left hover:border-orange-500 transition">
-              <p class="text-zinc-400">Subject</p><p class="text-lg font-bold text-zinc-900 dark:text-white">${masterData.subjectSuggestions.length}</p>
-            </button>
-            <button onclick="openSettingsModal('notes')" class="p-3 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 text-left hover:border-orange-500 transition">
-              <p class="text-zinc-400">Notes</p><p class="text-lg font-bold text-zinc-900 dark:text-white">${masterData.noteSuggestions.length}</p>
-            </button>
-            <button onclick="openSettingsModal('units')" class="p-3 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 text-left hover:border-orange-500 transition">
-              <p class="text-zinc-400">Satuan</p><p class="text-lg font-bold text-zinc-900 dark:text-white">${masterData.unitSuggestions.length}</p>
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    // CALCULATION & TOAST
-    function calcItemSubTotal(item) { return (Number(item.qty) || 0) * (Number(item.freq) || 0) * (Number(item.unitPrice) || 0); }
-    function calcCategoryTotal(cat) {
-      return (cat.items || []).reduce((sum, item) => sum + calcItemSubTotal(item) + (item.children || []).reduce((cs, ch) => cs + (ch.isSpecOnly ? 0 : calcItemSubTotal(ch)), 0), 0);
-    }
     let toastTimer = null;
     function showToast(msg) {
-      const t = document.getElementById('toast'), inner = document.getElementById('toastInner');
+      const t = document.getElementById('toast');
+      const inner = document.getElementById('toastInner');
       if (!t || !inner) return;
       inner.textContent = msg;
       t.classList.remove('hidden');
@@ -1233,1599 +763,187 @@
       toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
     }
 
-    // META & LOGO
-    function renderLogoPreview() {
-      const img = document.getElementById('logoPreviewImg'), ph = document.getElementById('logoPlaceholder'), rm = document.getElementById('removeLogoBtn');
-      if (!img || !ph || !rm) return;
-      if (logoDataUrl) { img.src = logoDataUrl; img.classList.remove('hidden'); ph.classList.add('hidden'); rm.classList.remove('hidden'); }
-      else { img.src = ''; img.classList.add('hidden'); ph.classList.remove('hidden'); rm.classList.add('hidden'); }
+    function setTheme(mode) {
+      const isDark = mode === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      localStorage.setItem(THEME_STORAGE_KEY, mode);
     }
-    function renderMeta() {
-      const m = state.meta || {};
-      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-      setVal('metaFileName', state.fileName || '');
-      setVal('metaTitle', m.title || '');
-      setVal('metaSheetName', m.sheetName || '');
-      setVal('metaFolder', m.folderMonth || currentMonthStr());
-      setVal('metaVenue', m.venue || '');
-      setVal('metaDate', m.date || '');
-      setVal('metaPpn', m.ppnPercent ?? 11);
-      const chk = document.getElementById('metaIncludePpn');
-      if (chk) chk.checked = m.includePpn !== false;
-      renderLogoPreview();
-      renderSummary();
+    function toggleTheme() {
+      setTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
     }
-    function updateFileName(val) {
-      const prev = snapshotState();
-      state.fileName = val;
-      saveState();
-      pushHistory(prev);
+    function toggleSidebarCollapse() {
+      const sb = document.getElementById('sidebar');
+      const icon = document.getElementById('collapseIcon');
+      if (!sb) return;
+      sb.classList.toggle('collapsed');
+      if (icon) icon.style.transform = sb.classList.contains('collapsed') ? 'rotate(180deg)' : 'rotate(0deg)';
     }
-    function updateMeta(field, val) {
-      const prev = snapshotState();
-      state.meta[field] = val;
-      saveState();
-      pushHistory(prev);
-      if (field === 'ppnPercent' || field === 'includePpn') renderSummary();
-      if (field === 'sheetName') renderSheetTabs();
+    function toggleMobileSidebar(open) {
+      document.getElementById('sidebar')?.classList.toggle('-translate-x-full', !open);
+      document.getElementById('mobileBackdrop')?.classList.toggle('hidden', !open);
     }
 
-    // MULTI-SHEET CONTROLS
-    function renderSheetTabs() {
-      const bar = document.getElementById('sheetTabsBar');
-      if (!bar) return;
-      const tabsHtml = state.sheets.map((sh, idx) => {
-        const isActive = idx === state.activeSheetIndex;
-        const name = sh.meta?.sheetName || `Sheet ${idx + 1}`;
-        return `
-          <div class="inline-flex items-center gap-1 px-3 py-1.5 rounded-t-xl border border-b-0 text-xs font-semibold shrink-0 cursor-pointer transition ${isActive ? 'bg-white dark:bg-[#111113] border-orange-500 text-orange-500' : 'bg-zinc-200/70 dark:bg-zinc-900/60 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'}" onclick="switchSheet(${idx})">
-            <span class="max-w-[140px] truncate">${escapeAttr(name)}</span>
-            <button type="button" onclick="event.stopPropagation(); duplicateSheet(${idx})" title="Duplikat Sheet" class="ml-1 text-[10px] opacity-60 hover:opacity-100">⧉</button>
-            ${state.sheets.length > 1 ? `<button type="button" onclick="event.stopPropagation(); deleteSheet(${idx})" title="Hapus Sheet" class="text-[11px] opacity-60 hover:opacity-100 hover:text-red-500">×</button>` : ''}
-          </div>
-        `;
-      }).join('');
-      bar.innerHTML = `${tabsHtml}
-        <button type="button" onclick="addSheet()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 text-orange-500 text-xs font-semibold shrink-0 transition">+ Sheet Baru</button>`;
-    }
-
-    function switchSheet(idx) {
-      if (idx < 0 || idx >= state.sheets.length) return;
-      const prev = snapshotState();
-      state.activeSheetIndex = idx;
-      saveState();
-      pushHistory(prev);
-      renderSheetTabs();
-      renderMeta();
-      renderCategories();
-    }
-
-    function addSheet() {
-      const prev = snapshotState();
-      const n = state.sheets.length + 1;
-      state.sheets.push({
-        id: uid(),
-        meta: {
-          sheetName: `RAB SHEET ${n}`,
-          title: state.meta.title || 'JUDUL RAB',
-          venue: state.meta.venue || '',
-          date: state.meta.date || '',
-          folderMonth: state.meta.folderMonth || currentMonthStr(),
-          includePpn: state.meta.includePpn !== false,
-          ppnPercent: state.meta.ppnPercent ?? 11
-        },
-        categories: [{ id: uid(), name: 'KATEGORI 1', items: [{ id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, children: [] }] }]
-      });
-      state.activeSheetIndex = state.sheets.length - 1;
-      saveState();
-      pushHistory(prev);
-      renderSheetTabs();
-      renderMeta();
-      renderCategories();
-      showToast(`Sheet baru "${state.meta.sheetName}" ditambahkan.`);
-    }
-
-    function duplicateSheet(idx) {
-      const src = state.sheets[idx];
-      if (!src) return;
-      const prev = snapshotState();
-      const cloned = JSON.parse(JSON.stringify(src));
-      cloned.id = uid();
-      cloned.meta.sheetName = `${src.meta.sheetName || 'Sheet'} (Copy)`;
-      state.sheets.splice(idx + 1, 0, cloned);
-      state.activeSheetIndex = idx + 1;
-      saveState();
-      pushHistory(prev);
-      renderSheetTabs();
-      renderMeta();
-      renderCategories();
-      showToast('Sheet berhasil diduplikat.');
-    }
-
-    function deleteSheet(idx) {
-      if (state.sheets.length <= 1) return showToast('Minimal harus ada 1 sheet.');
-      const prev = snapshotState();
-      state.sheets.splice(idx, 1);
-      if (state.activeSheetIndex >= state.sheets.length) state.activeSheetIndex = state.sheets.length - 1;
-      saveState();
-      pushHistory(prev);
-      renderSheetTabs();
-      renderMeta();
-      renderCategories();
-      showToast('Sheet dihapus.');
-    }
-
-    // SAVE & SAVE AS DROPDOWN + MODAL
-    function toggleSaveMenu(e) {
-      if (e) e.stopPropagation();
-      document.getElementById('exportDropdownMenu')?.classList.add('hidden');
-      document.getElementById('saveDropdownMenu')?.classList.toggle('hidden');
-    }
-    function closeSaveMenu() {
-      document.getElementById('saveDropdownMenu')?.classList.add('hidden');
-    }
-    function openSaveAsModal() {
-      const titleInput = document.getElementById('saveAsTitleInput');
-      const folderInput = document.getElementById('saveAsFolderInput');
-      if (titleInput) titleInput.value = (state.fileName || state.meta.sheetName || 'RAB_Baru') + ' - Copy';
-      if (folderInput) folderInput.value = state.meta.folderMonth || currentMonthStr();
-      document.getElementById('saveAsModal')?.classList.remove('hidden');
-      setTimeout(() => { titleInput?.focus(); titleInput?.select(); }, 50);
-    }
-    function closeSaveAsModal() {
-      document.getElementById('saveAsModal')?.classList.add('hidden');
-    }
-    async function confirmSaveAs() {
-      const newFileName = (document.getElementById('saveAsTitleInput')?.value || '').trim();
-      const newFolder = document.getElementById('saveAsFolderInput')?.value || currentMonthStr();
-      if (!newFileName) return showToast('Masukkan nama file baru terlebih dahulu.');
-      const newId = uid();
-      state.dbId = newId;
-      state.fileName = newFileName;
-      state.meta.folderMonth = newFolder;
-      closeSaveAsModal();
-      renderMeta();
-      await saveCurrentToDatabase();
-      showToast(`Tersimpan sebagai file baru: "${newFileName}"`);
-    }
-    function closeSaveAsModal() {
-      document.getElementById('saveAsModal')?.classList.add('hidden');
-    }
-    async function confirmSaveAs() {
-      const newTitle = (document.getElementById('saveAsTitleInput')?.value || '').trim();
-      const newFolder = document.getElementById('saveAsFolderInput')?.value || currentMonthStr();
-      if (!newTitle) return showToast('Masukkan judul RAB baru terlebih dahulu.');
-      const newId = uid();
-      state.dbId = newId;
-      state.meta.title = newTitle;
-      state.meta.folderMonth = newFolder;
-      closeSaveAsModal();
-      renderMeta();
-      await saveCurrentToDatabase();
-      showToast(`Tersimpan sebagai file baru: "${newTitle}"`);
-    }
-
-    // EXPORT DROPDOWN, PREVIEW & PDF
-    function toggleExportMenu(e) {
-      if (e) e.stopPropagation();
-      document.getElementById('saveDropdownMenu')?.classList.add('hidden');
-      document.getElementById('exportDropdownMenu')?.classList.toggle('hidden');
-    }
-    function closeExportMenu() {
-      document.getElementById('exportDropdownMenu')?.classList.add('hidden');
-    }
-    document.addEventListener('click', (e) => {
-      const menu = document.getElementById('exportDropdownMenu');
-      const btn = document.getElementById('exportDropdownBtn');
-      if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && !btn?.contains(e.target)) {
-        menu.classList.add('hidden');
-      }
-      const sMenu = document.getElementById('saveDropdownMenu');
-      const sBtn = document.getElementById('saveDropdownBtn');
-      if (sMenu && !sMenu.classList.contains('hidden') && !sMenu.contains(e.target) && !sBtn?.contains(e.target)) {
-        sMenu.classList.add('hidden');
-      }
-    });
-
-    let previewSheetIdx = 0;
-    function openPreviewModal() {
-      previewSheetIdx = state.activeSheetIndex || 0;
-      renderPreviewSheet();
-      document.getElementById('previewModal')?.classList.remove('hidden');
-    }
-    function closePreviewModal() {
-      document.getElementById('previewModal')?.classList.add('hidden');
-    }
-    function renderPreviewSheet() {
-      const tabsEl = document.getElementById('previewSheetTabs');
-      const areaEl = document.getElementById('printArea');
-      if (!areaEl) return;
-
-      if (tabsEl) {
-        tabsEl.innerHTML = state.sheets.length > 1 ? state.sheets.map((sh, i) => `
-          <button onclick="previewSheetIdx=${i}; renderPreviewSheet();" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${i === previewSheetIdx ? 'bg-orange-500 text-white' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'}">${escapeAttr(sh.meta?.sheetName || 'Sheet ' + (i + 1))}</button>
-        `).join('') : '';
-      }
-
-      const sh = state.sheets[previewSheetIdx] || state.sheets[0];
-      const m = sh.meta || {};
-      const c = excelColors;
-      const cats = sh.categories || [];
-      let grandSub = 0;
-
-      const bodyRows = cats.map((cat, ci) => {
-        const catTotal = calcCategoryTotal(cat);
-        grandSub += catTotal;
-        const itemRows = (cat.items || []).map((item, ii) => {
-          const itemSub = calcItemSubTotal(item);
-          const childRows = (item.children || []).map(ch => {
-            const chSub = ch.isSpecOnly ? 0 : calcItemSubTotal(ch);
-            return `
-              <tr style="font-size:10px;">
-                <td style="border:1px solid #000; padding:3px 4px;"></td>
-                <td style="border:1px solid #000; padding:3px 4px;"></td>
-                <td style="border:1px solid #000; padding:3px 6px;"></td>
-                <td style="border:1px solid #000; padding:3px 6px;">${escapeAttr(ch.notes || '')}</td>
-                <td style="border:1px solid #000; padding:3px 4px; text-align:center;">${ch.qty || ''}</td>
-                <td style="border:1px solid #000; padding:3px 4px;">${escapeAttr(ch.unitQty || '')}</td>
-                <td style="border:1px solid #000; padding:3px 4px; text-align:center;">${ch.isSpecOnly ? '' : (ch.freq || '')}</td>
-                <td style="border:1px solid #000; padding:3px 4px;">${ch.isSpecOnly ? '' : escapeAttr(ch.unitFreq || '')}</td>
-                <td style="border:1px solid #000; padding:3px 6px; text-align:right;">${ch.isSpecOnly ? '' : formatRp(ch.unitPrice)}</td>
-                <td style="border:1px solid #000; padding:3px 6px; text-align:right;">${ch.isSpecOnly ? '' : formatRp(chSub)}</td>
-                <td style="border:1px solid #000; padding:3px 6px;"></td>
-              </tr>
-            `;
-          }).join('');
-          return `
-            <tr style="font-size:11px;">
-              <td style="border:1px solid #000; padding:4px;"></td>
-              <td style="border:1px solid #000; padding:4px; text-align:center;">${ii + 1}</td>
-              <td style="border:1px solid #000; padding:4px 6px; font-weight:500;">${escapeAttr(item.subject || '')}</td>
-              <td style="border:1px solid #000; padding:4px 6px;">${escapeAttr(item.notes || '')}</td>
-              <td style="border:1px solid #000; padding:4px; text-align:center;">${item.qty || 0}</td>
-              <td style="border:1px solid #000; padding:4px;">${escapeAttr(item.unitQty || '')}</td>
-              <td style="border:1px solid #000; padding:4px; text-align:center;">${item.freq || 0}</td>
-              <td style="border:1px solid #000; padding:4px;">${escapeAttr(item.unitFreq || '')}</td>
-              <td style="border:1px solid #000; padding:4px 6px; text-align:right;">${formatRp(item.unitPrice)}</td>
-              <td style="border:1px solid #000; padding:4px 6px; text-align:right;">${formatRp(itemSub)}</td>
-              <td style="border:1px solid #000; padding:4px 6px;"></td>
-            </tr>
-            ${childRows}
-          `;
-        }).join('');
-
-        return `
-          <tr style="background:${c.categoryBg}; color:${c.categoryText}; font-weight:700; font-size:12px;">
-            <td style="border:1px solid #000; padding:5px; text-align:center;">${ci + 1}</td>
-            <td colspan="2" style="border:1px solid #000; padding:5px 6px;">${escapeAttr(cat.name || '')}</td>
-            <td colspan="7" style="border:1px solid #000; padding:5px;"></td>
-            <td style="border:1px solid #000; padding:5px 6px; text-align:right;">${formatRp(catTotal)}</td>
-          </tr>
-          ${itemRows}
-        `;
-      }).join('');
-
-      const usePpn = m.includePpn !== false;
-      const ppnPct = Number(m.ppnPercent) || 0;
-      const ppnVal = usePpn ? Math.round(grandSub * (ppnPct / 100)) : 0;
-      const grandTotal = grandSub + ppnVal;
-
-      areaEl.innerHTML = `
-        <div style="font-family:Calibri, Arial, sans-serif; color:#000;">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; gap:16px;">
-            <div style="min-height:52px; display:flex; align-items:center;">
-              ${logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo" style="max-height:60px; max-width:180px; object-fit:contain;" />` : ''}
-            </div>
-            <div style="font-size:12px; line-height:1.5; min-width:240px;">
-              <div style="font-size:16px; font-weight:700; margin-bottom:4px;">${escapeAttr(m.title || '')}</div>
-              <div><strong>Venue</strong> : ${escapeAttr(m.venue || '-')}</div>
-              <div><strong>Date</strong> : ${escapeAttr(m.date || '-')}</div>
-            </div>
-          </div>
-          <table style="width:100%; border-collapse:collapse;">
-            <thead>
-              <tr style="background:${c.headerBg}; color:${c.headerText}; font-size:11px; font-weight:700; text-align:center;">
-                <th style="border:1px solid #000; padding:6px; width:36px;">No</th>
-                <th colspan="2" style="border:1px solid #000; padding:6px;">Subject</th>
-                <th style="border:1px solid #000; padding:6px;">Notes</th>
-                <th colspan="2" style="border:1px solid #000; padding:6px; width:82px;">Qty</th>
-                <th colspan="2" style="border:1px solid #000; padding:6px; width:82px;">Freq</th>
-                <th style="border:1px solid #000; padding:6px; width:105px;">Unit</th>
-                <th style="border:1px solid #000; padding:6px; width:115px;">Sub Total</th>
-                <th style="border:1px solid #000; padding:6px; width:125px;">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${bodyRows}
-              <tr style="background:${c.subTotalBg}; color:${c.subTotalText}; font-weight:700; font-size:12px;">
-                <td colspan="8" style="border:none; background:#fff;"></td>
-                <td colspan="2" style="border:1px solid #000; padding:6px; text-align:center;">SUB TOTAL</td>
-                <td style="border:1px solid #000; padding:6px; text-align:right;">${formatRp(grandSub)}</td>
-              </tr>
-              ${usePpn ? `
-                <tr style="background:${c.subTotalBg}; color:${c.subTotalText}; font-weight:700; font-size:12px;">
-                  <td colspan="8" style="border:none; background:#fff;"></td>
-                  <td colspan="2" style="border:1px solid #000; padding:6px; text-align:center;">PPN (${ppnPct}%)</td>
-                  <td style="border:1px solid #000; padding:6px; text-align:right;">${formatRp(ppnVal)}</td>
-                </tr>
-              ` : ''}
-              <tr style="background:${c.grandTotalBg}; color:${c.grandTotalText}; font-weight:700; font-size:13px;">
-                <td colspan="8" style="border:none; background:#fff;"></td>
-                <td colspan="2" style="border:1px solid #000; padding:7px; text-align:center;">TOTAL</td>
-                <td style="border:1px solid #000; padding:7px; text-align:right;">${formatRp(grandTotal)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      `;
-    }
-
-    function exportPdf() {
-      const modal = document.getElementById('previewModal');
-      const wasHidden = modal?.classList.contains('hidden');
-      if (wasHidden) openPreviewModal();
-      setTimeout(() => {
-        window.print();
-      }, 150);
-    }
-    function resetToDefault() {
-      const prev = snapshotState();
-      state = normalizeState(getDefaultData());
-      saveState();
-      pushHistory(prev);
-      renderSheetTabs(); renderMeta(); renderCategories(); showToast('Data direset ke contoh SKK Migas.');
-    }
-    function openNewRabModal() { document.getElementById('newRabModal')?.classList.remove('hidden'); }
-    function closeNewRabModal() { document.getElementById('newRabModal')?.classList.add('hidden'); }
-    async function exportThenNewRab() { await exportXlsx(); showToast('Export selesai! Klik "Hapus & Buat Baru" jika siap mengosongkan.'); }
-    function confirmNewRab() {
-      const prev = snapshotState();
-      state = normalizeState({
-        dbId: uid(),
-        fileName: 'RAB_Baru',
+    function getDefaultData() {
+      return {
+        dbId: 'rab_skk_migas_default',
+        fileName: 'RAB_SKK_Migas_2027',
         activeSheetIndex: 0,
         sheets: [{
           id: uid(),
-          meta: { sheetName: 'RAB BARU', title: 'NAMA EVENT BARU', venue: '', date: '', folderMonth: currentMonthStr(), includePpn: true, ppnPercent: 11 },
-          categories: [{ id: uid(), name: 'KATEGORI 1', items: [{ id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, children: [] }] }]
+          meta: {
+            sheetName: 'RAB MARIOTT',
+            title: 'ADDITIONAL LEISURE & OUTBOUND ACTIVITY',
+            venue: 'MARRIOTT HOTEL YOGYAKARTA',
+            date: '13-15 Januari 2027',
+            folderMonth: '2027-01',
+            includePpn: true,
+            ppnPercent: 11
+          },
+          categories: []
         }]
-      });
-      saveState();
-      pushHistory(prev);
-      renderSheetTabs(); renderMeta(); renderCategories(); closeNewRabModal(); switchPage('editor'); showToast('RAB baru berhasil dibuat!');
-    }
-    function removeLogo() { logoDataUrl = ''; localStorage.removeItem(LOGO_STORAGE_KEY); renderLogoPreview(); showToast('Logo dihapus.'); }
-
-    function handleLogoUpload(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        logoDataUrl = String(reader.result || '');
-        try { localStorage.setItem(LOGO_STORAGE_KEY, logoDataUrl); } catch (err) {}
-        renderLogoPreview();
-        showToast('Logo berhasil diunggah!');
       };
-      reader.readAsDataURL(file);
-      e.target.value = '';
     }
 
-    function renderSummary() {
-      const subTotal = state.categories.reduce((acc, c) => acc + calcCategoryTotal(c), 0);
-      const usePpn = state.meta.includePpn !== false;
-      const ppnPct = Number(state.meta.ppnPercent) || 0;
-      const ppn = usePpn ? Math.round(subTotal * (ppnPct / 100)) : 0;
-      const grand = subTotal + ppn;
-
-      document.getElementById('summarySubTotal').textContent = formatRp(subTotal);
-      document.getElementById('summaryPpn').textContent = formatRp(ppn);
-      document.getElementById('summaryGrandTotal').textContent = formatRp(grand);
-      document.getElementById('summaryPpnRow')?.classList.toggle('hidden', !usePpn);
-    }
-
-    // EDITOR CATEGORIES
-    function renderCategories() {
-      const container = document.getElementById('categoriesContainer');
-      container.innerHTML = state.categories.map((cat, catIdx) => {
-        const catTotal = calcCategoryTotal(cat);
-        return `
-          <section class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-sm transition"
-            data-cat-id="${cat.id}"
-            ondragover="onCatDragOver(event)"
-            ondragleave="onCatDragLeave(event)"
-            ondrop="onCatDrop(event, '${cat.id}')">
-            <div class="px-4 py-3 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5 flex-1 min-w-[200px]">
-                <span draggable="true" ondragstart="onCatDragStart(event, '${cat.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan kategori" class="drag-handle text-zinc-400 hover:text-orange-500 px-1 text-sm leading-none">⋮⋮</span>
-                <span class="w-6 h-6 rounded-lg bg-orange-500/15 border border-orange-500/30 text-orange-500 text-xs font-bold flex items-center justify-center shrink-0">${catIdx + 1}</span>
-                <input type="text" value="${escapeAttr(cat.name)}"
-                  onfocus="showCategorySuggestions(this, '${cat.id}')"
-                  oninput="updateCatName('${cat.id}', this.value); showCategorySuggestions(this, '${cat.id}')"
-                  onchange="autoLearnSuggestion('categorySuggestions', this.value)"
-                  class="bg-transparent border border-transparent hover:border-zinc-300 dark:hover:border-zinc-700 focus:border-orange-500 focus:outline-none rounded-lg px-2 py-1 text-sm font-bold tracking-wide text-zinc-900 dark:text-white uppercase w-full max-w-md" />
-              </div>
-              <div class="flex items-center gap-3">
-                <span class="text-xs sm:text-sm font-bold text-orange-500" id="catTotal_${cat.id}">${formatRp(catTotal)}</span>
-                <button onclick="addItem('${cat.id}')" class="px-2.5 py-1 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-xs font-medium text-zinc-800 dark:text-zinc-200 transition">+ Item</button>
-                <button onclick="deleteCategory('${cat.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-red-500 hover:bg-red-500/10 transition" title="Hapus Kategori">✕</button>
-              </div>
-            </div>
-
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 bg-zinc-100/70 dark:bg-zinc-900/50 border-b border-zinc-200 dark:border-zinc-800">
-                    <th class="px-2 py-2.5 text-center w-14">No</th>
-                    <th class="px-2 py-2.5 min-w-[180px]">Subject</th>
-                    <th class="px-2 py-2.5 min-w-[200px]">Notes / Spesifikasi</th>
-                    <th class="px-1 py-2.5 text-center w-16">Qty</th>
-                    <th class="px-1 py-2.5 w-20">Satuan</th>
-                    <th class="px-1 py-2.5 text-center w-16">Freq</th>
-                    <th class="px-1 py-2.5 w-20">Satuan</th>
-                    <th class="px-2 py-2.5 text-right w-32">Unit Price</th>
-                    <th class="px-3 py-2.5 text-right w-32">Sub Total</th>
-                    <th class="px-2 py-2.5 text-center w-32">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${cat.items.map((item, idx) => {
-                    const itemSub = calcItemSubTotal(item);
-                    const childrenHtml = (item.children || []).map(ch => {
-                      const chSub = ch.isSpecOnly ? 0 : calcItemSubTotal(ch);
-                      return `
-                        <tr class="border-b border-zinc-100 dark:border-zinc-800/50 bg-zinc-50/70 dark:bg-zinc-900/20"
-                          ondragover="onChildDragOver(event)"
-                          ondragleave="onRowDragLeave(event)"
-                          ondrop="onChildDrop(event, '${cat.id}', '${item.id}', '${ch.id}')">
-                          <td class="px-2 py-1 text-center text-[10px] text-zinc-400 whitespace-nowrap">
-                            <span draggable="true" ondragstart="onChildDragStart(event, '${cat.id}', '${item.id}', '${ch.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan spec" class="drag-handle inline-block mr-0.5 text-zinc-400 hover:text-orange-500">⋮⋮</span>↳
-                          </td>
-                          <td class="px-2 py-1">
-                            <button onclick="toggleChildSpec('${cat.id}','${item.id}','${ch.id}')" class="px-2 py-0.5 rounded text-[10px] font-semibold border transition ${ch.isSpecOnly ? 'bg-zinc-200 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300' : 'bg-orange-500/15 border-orange-500/30 text-orange-500'}">
-                              ${ch.isSpecOnly ? 'Spec' : 'Harga'}
-                            </button>
-                          </td>
-                          <td class="px-2 py-1"><input type="text" value="${escapeAttr(ch.notes)}" onfocus="showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','notes',this.value); showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')" onchange="autoLearnSuggestion('noteSuggestions', this.value)" placeholder="Spesifikasi..." class="cell-input text-xs text-zinc-700 dark:text-zinc-300" /></td>
-                          <td class="px-1 py-1"><input type="number" value="${escapeAttr(ch.qty)}" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','qty',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
-                          <td class="px-1 py-1"><input type="text" value="${escapeAttr(ch.unitQty)}" onfocus="showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitQty','${ch.id}')" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitQty',this.value); showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitQty','${ch.id}')" onchange="autoLearnSuggestion('unitSuggestions', this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
-                          <td class="px-1 py-1">${ch.isSpecOnly ? `<div class="text-center text-[11px] text-zinc-400">—</div>` : `<input type="number" value="${escapeAttr(ch.freq)}" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','freq',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" />`}</td>
-                          <td class="px-1 py-1">${ch.isSpecOnly ? `<div class="text-center text-[11px] text-zinc-400">—</div>` : `<input type="text" value="${escapeAttr(ch.unitFreq)}" onfocus="showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitFreq',this.value); showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')" onchange="autoLearnSuggestion('unitSuggestions', this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" />`}</td>
-                          <td class="px-2 py-1">${ch.isSpecOnly ? `<div class="text-right text-[11px] text-zinc-400">—</div>` : `<input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(ch.unitPrice))}" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); updateChildField('${cat.id}','${item.id}','${ch.id}','unitPrice',num);" class="cell-input text-xs text-right tabular-nums text-zinc-800 dark:text-zinc-200" />`}</td>
-                          <td class="px-3 py-1 text-right text-xs font-medium ${ch.isSpecOnly ? 'text-zinc-400' : 'text-zinc-700 dark:text-zinc-300'}" id="chSub_${ch.id}">${ch.isSpecOnly ? '—' : formatRp(chSub)}</td>
-                          <td class="px-2 py-1 text-center"><button onclick="deleteChild('${cat.id}','${item.id}','${ch.id}')" class="p-1 text-zinc-400 hover:text-red-500">✕</button></td>
-                        </tr>
-                      `;
-                    }).join('');
-
-                    return `
-                      <tr class="border-b border-zinc-200 dark:border-zinc-800/80 hover:bg-zinc-50 dark:hover:bg-zinc-900/30 transition"
-                        ondragover="onItemDragOver(event)"
-                        ondragleave="onRowDragLeave(event)"
-                        ondrop="onItemDrop(event, '${cat.id}', '${item.id}')">
-                        <td class="px-2 py-2 text-center text-xs font-semibold text-zinc-400 whitespace-nowrap">
-                          <span draggable="true" ondragstart="onItemDragStart(event, '${cat.id}', '${item.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan item" class="drag-handle inline-block mr-1 text-zinc-400 hover:text-orange-500">⋮⋮</span>${idx + 1}
-                        </td>
-                        <td class="px-2 py-1.5 min-w-[180px]"><input type="text" value="${escapeAttr(item.subject)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" oninput="updateItemField('${cat.id}','${item.id}','subject',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" onchange="autoLearnSuggestion('subjectSuggestions',this.value)" placeholder="Nama item / paket..." class="cell-input text-xs sm:text-sm font-medium text-zinc-900 dark:text-white" /></td>
-                        <td class="px-2 py-1.5 min-w-[200px]"><input type="text" value="${escapeAttr(item.notes)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" oninput="updateItemField('${cat.id}','${item.id}','notes',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" onchange="autoLearnSuggestion('noteSuggestions',this.value)" placeholder="Notes / varian..." class="cell-input text-xs text-zinc-700 dark:text-zinc-300" /></td>
-                        <td class="px-1 py-1.5 w-16"><input type="number" value="${escapeAttr(item.qty)}" oninput="updateItemField('${cat.id}','${item.id}','qty',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
-                        <td class="px-1 py-1.5 w-20"><input type="text" value="${escapeAttr(item.unitQty)}" onfocus="showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitQty')" oninput="updateItemField('${cat.id}','${item.id}','unitQty',this.value); showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitQty')" onchange="autoLearnSuggestion('unitSuggestions',this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
-                        <td class="px-1 py-1.5 w-16"><input type="number" value="${escapeAttr(item.freq)}" oninput="updateItemField('${cat.id}','${item.id}','freq',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
-                        <td class="px-1 py-1.5 w-20"><input type="text" value="${escapeAttr(item.unitFreq)}" onfocus="showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitFreq')" oninput="updateItemField('${cat.id}','${item.id}','unitFreq',this.value); showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitFreq')" onchange="autoLearnSuggestion('unitSuggestions',this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
-                        <td class="px-2 py-1.5 w-32"><input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(item.unitPrice))}" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); updateItemField('${cat.id}','${item.id}','unitPrice',num);" class="cell-input text-xs text-right tabular-nums text-zinc-800 dark:text-zinc-200" /></td>
-                        <td class="px-3 py-1.5 w-32 text-right text-xs font-semibold text-zinc-900 dark:text-white" id="itemSub_${item.id}">${formatRp(itemSub)}</td>
-                        <td class="px-2 py-1.5 w-32 text-center whitespace-nowrap">
-                          <button onclick="addChild('${cat.id}','${item.id}',true)" title="Tambah Spec (tanpa harga)" class="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-[10px] font-semibold text-zinc-700 dark:text-zinc-200 mr-1">+Spec</button>
-                          <button onclick="addChild('${cat.id}','${item.id}',false)" title="Tambah Sub-item berharga" class="px-1.5 py-0.5 rounded bg-orange-500/15 hover:bg-orange-500/25 text-[10px] font-semibold text-orange-500 mr-1">+Sub</button>
-                          <button onclick="deleteItem('${cat.id}','${item.id}')" title="Hapus Item" class="p-1 text-zinc-400 hover:text-red-500">✕</button>
-                        </td>
-                      </tr>
-                      ${childrenHtml}
-                    `;
-                  }).join('')}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        `;
-      }).join('');
-    }
-
-    function addCategory() {
-      const prev = snapshotState();
-      state.categories.push({ id: uid(), name: 'KATEGORI BARU', items: [{ id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, children: [] }] });
-      saveState(); pushHistory(prev); renderCategories();
-    }
-    function updateCatName(catId, val) {
-      const cat = state.categories.find(c => c.id === catId); if (!cat) return;
-      const prev = snapshotState();
-      cat.name = val; saveState(); pushHistory(prev);
-    }
-    function deleteCategory(catId) {
-      const prev = snapshotState();
-      state.categories = state.categories.filter(c => c.id !== catId);
-      saveState(); pushHistory(prev); renderCategories(); renderSummary();
-    }
-    function addItem(catId) {
-      const cat = state.categories.find(c => c.id === catId); if (!cat) return;
-      const prev = snapshotState();
-      cat.items.push({ id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, children: [] });
-      saveState(); pushHistory(prev); renderCategories();
-    }
-    function deleteItem(catId, itemId) {
-      const cat = state.categories.find(c => c.id === catId); if (!cat) return;
-      const prev = snapshotState();
-      cat.items = cat.items.filter(i => i.id !== itemId);
-      saveState(); pushHistory(prev); renderCategories(); renderSummary();
-    }
-    function updateItemField(catId, itemId, field, val) {
-      const cat = state.categories.find(c => c.id === catId);
-      const item = cat?.items.find(i => i.id === itemId); if (!item) return;
-      const prev = snapshotState();
-      item[field] = val;
-      saveState(); pushHistory(prev);
-      if (['qty','freq','unitPrice'].includes(field)) {
-        const subEl = document.getElementById(`itemSub_${item.id}`); if (subEl) subEl.textContent = formatRp(calcItemSubTotal(item));
-        const catEl = document.getElementById(`catTotal_${cat.id}`); if (catEl) catEl.textContent = formatRp(calcCategoryTotal(cat));
-        renderSummary();
-      }
-    }
-    function addChild(catId, itemId, isSpecOnly = true) {
-      const item = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId); if (!item) return;
-      const prev = snapshotState();
-      if (!Array.isArray(item.children)) item.children = [];
-      item.children.push({ id: uid(), isSpecOnly, notes: '', qty: 1, unitQty: 'unit', freq: isSpecOnly ? '' : 1, unitFreq: isSpecOnly ? '' : 'hari', unitPrice: isSpecOnly ? '' : 0 });
-      saveState(); pushHistory(prev); renderCategories();
-    }
-    function toggleChildSpec(catId, itemId, childId) {
-      const ch = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId)?.children.find(x => x.id === childId); if (!ch) return;
-      const prev = snapshotState();
-      ch.isSpecOnly = !ch.isSpecOnly;
-      if (ch.isSpecOnly) { ch.freq = ''; ch.unitFreq = ''; ch.unitPrice = ''; }
-      else { ch.freq = ch.freq || 1; ch.unitFreq = ch.unitFreq || 'hari'; ch.unitPrice = ch.unitPrice || 0; }
-      saveState(); pushHistory(prev); renderCategories(); renderSummary();
-    }
-    function deleteChild(catId, itemId, childId) {
-      const item = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId); if (!item) return;
-      const prev = snapshotState();
-      item.children = (item.children || []).filter(x => x.id !== childId);
-      saveState(); pushHistory(prev); renderCategories(); renderSummary();
-    }
-    function updateChildField(catId, itemId, childId, field, val) {
-      const cat = state.categories.find(c => c.id === catId);
-      const item = cat?.items.find(i => i.id === itemId);
-      const ch = item?.children.find(x => x.id === childId); if (!ch) return;
-      const prev = snapshotState();
-      ch[field] = val;
-      saveState(); pushHistory(prev);
-      if (['qty','freq','unitPrice'].includes(field) && !ch.isSpecOnly) {
-        const subEl = document.getElementById(`chSub_${ch.id}`); if (subEl) subEl.textContent = formatRp(calcItemSubTotal(ch));
-        const catEl = document.getElementById(`catTotal_${cat.id}`); if (catEl) catEl.textContent = formatRp(calcCategoryTotal(cat));
-        renderSummary();
-      }
-    }
-
-    // DRAG & DROP REORDERING (CATEGORIES, ITEMS, SPECS)
-    let dragPayload = null;
-    function clearDragStyles() {
-      dragPayload = null;
-      document.querySelectorAll('.drag-over-top, .drag-over-card, .dragging').forEach(el => {
-        el.classList.remove('drag-over-top', 'drag-over-card', 'dragging');
+    function normalizeState(raw) {
+      const base = raw && typeof raw === 'object' ? raw : getDefaultData();
+      const sheets = Array.isArray(base.sheets) && base.sheets.length ? base.sheets : getDefaultData().sheets;
+      const idx = Math.max(0, Math.min(sheets.length - 1, Number(base.activeSheetIndex) || 0));
+      const stateObj = {
+        dbId: base.dbId || uid(),
+        fileName: base.fileName || sheets[idx]?.meta?.sheetName || 'RAB_Baru',
+        activeSheetIndex: idx,
+        sheets
+      };
+      Object.defineProperty(stateObj, 'meta', {
+        get() { return this.sheets[this.activeSheetIndex].meta; },
+        set(v) { this.sheets[this.activeSheetIndex].meta = v; },
+        configurable: true
       });
-    }
-    function onRowDragLeave(e) { e.currentTarget.classList.remove('drag-over-top'); }
-    function onCatDragLeave(e) { e.currentTarget.classList.remove('drag-over-card'); }
-
-    function onCatDragStart(e, catId) {
-      e.stopPropagation();
-      dragPayload = { type: 'category', catId };
-      e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setData('text/plain', catId);
-      e.currentTarget.closest('section')?.classList.add('dragging');
-    }
-    function onCatDragOver(e) {
-      if (!dragPayload || dragPayload.type !== 'category') return;
-      e.preventDefault();
-      e.currentTarget.classList.add('drag-over-card');
-    }
-    function onCatDrop(e, targetCatId) {
-      if (!dragPayload || dragPayload.type !== 'category') return;
-      e.preventDefault();
-      e.stopPropagation();
-      const fromIdx = state.categories.findIndex(c => c.id === dragPayload.catId);
-      const toIdx = state.categories.findIndex(c => c.id === targetCatId);
-      clearDragStyles();
-      if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return;
-      const prev = snapshotState();
-      const [moved] = state.categories.splice(fromIdx, 1);
-      state.categories.splice(toIdx, 0, moved);
-      saveState(); pushHistory(prev); renderCategories();
+      Object.defineProperty(stateObj, 'categories', {
+        get() { return this.sheets[this.activeSheetIndex].categories; },
+        set(v) { this.sheets[this.activeSheetIndex].categories = v; },
+        configurable: true
+      });
+      return stateObj;
     }
 
-    function onItemDragStart(e, catId, itemId) {
-      e.stopPropagation();
-      dragPayload = { type: 'item', catId, itemId };
-      e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setData('text/plain', itemId);
-      e.currentTarget.closest('tr')?.classList.add('dragging');
-    }
-    function onItemDragOver(e) {
-      if (!dragPayload || dragPayload.type !== 'item') return;
-      e.preventDefault();
-      e.currentTarget.classList.add('drag-over-top');
-    }
-    function onItemDrop(e, targetCatId, targetItemId) {
-      if (!dragPayload || dragPayload.type !== 'item') return;
-      e.preventDefault();
-      e.stopPropagation();
-      const fromCat = state.categories.find(c => c.id === dragPayload.catId);
-      const toCat = state.categories.find(c => c.id === targetCatId);
-      if (!fromCat || !toCat) return clearDragStyles();
-      const fromIdx = fromCat.items.findIndex(i => i.id === dragPayload.itemId);
-      const toIdx = toCat.items.findIndex(i => i.id === targetItemId);
-      clearDragStyles();
-      if (fromIdx < 0 || toIdx < 0 || (fromCat === toCat && fromIdx === toIdx)) return;
-      const prev = snapshotState();
-      const [moved] = fromCat.items.splice(fromIdx, 1);
-      toCat.items.splice(toIdx, 0, moved);
-      saveState(); pushHistory(prev); renderCategories();
+    let state = (() => {
+      try {
+        const s = localStorage.getItem(STORAGE_KEY);
+        if (s) return normalizeState(JSON.parse(s));
+      } catch (e) {}
+      return normalizeState(getDefaultData());
+    })();
+
+    let rabDatabase = (() => {
+      try {
+        const s = localStorage.getItem(DB_STORAGE_KEY);
+        if (s) {
+          const parsed = JSON.parse(s);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [];
+    })();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          dbId: state.dbId,
+          fileName: state.fileName,
+          activeSheetIndex: state.activeSheetIndex,
+          sheets: state.sheets
+        }));
+      } catch (e) {}
     }
 
-    function onChildDragStart(e, catId, itemId, childId) {
-      e.stopPropagation();
-      dragPayload = { type: 'child', catId, itemId, childId };
-      e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setData('text/plain', childId);
-      e.currentTarget.closest('tr')?.classList.add('dragging');
-    }
-    function onChildDragOver(e) {
-      if (!dragPayload || dragPayload.type !== 'child') return;
-      e.preventDefault();
-      e.currentTarget.classList.add('drag-over-top');
-    }
-    function onChildDrop(e, targetCatId, targetItemId, targetChildId) {
-      if (!dragPayload || dragPayload.type !== 'child') return;
-      e.preventDefault();
-      e.stopPropagation();
-      const fromItem = state.categories.find(c => c.id === dragPayload.catId)?.items.find(i => i.id === dragPayload.itemId);
-      const toItem = state.categories.find(c => c.id === targetCatId)?.items.find(i => i.id === targetItemId);
-      if (!fromItem || !toItem) return clearDragStyles();
-      const fromIdx = (fromItem.children || []).findIndex(ch => ch.id === dragPayload.childId);
-      const toIdx = (toItem.children || []).findIndex(ch => ch.id === targetChildId);
-      clearDragStyles();
-      if (fromIdx < 0 || toIdx < 0 || (fromItem === toItem && fromIdx === toIdx)) return;
-      const prev = snapshotState();
-      const [moved] = fromItem.children.splice(fromIdx, 1);
-      toItem.children.splice(toIdx, 0, moved);
-      saveState(); pushHistory(prev); renderCategories();
+    function saveDatabase() {
+      try { localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(rabDatabase)); } catch (e) {}
+      const badge = document.getElementById('navRabCountBadge');
+      if (badge) badge.textContent = rabDatabase.length;
     }
 
-    // SUGGESTION DROPDOWN
-    function hideSuggestions() { document.getElementById('suggestionDropdown')?.classList.add('hidden'); }
-    function positionDropdown(inputEl) {
-      const dd = document.getElementById('suggestionDropdown'); if (!dd || !inputEl) return;
-      const r = inputEl.getBoundingClientRect();
-      const top = r.bottom + 6;
-      const spaceBelow = window.innerHeight - top - 12;
-      dd.style.top = `${top}px`;
-      dd.style.left = `${Math.max(8, Math.min(window.innerWidth - Math.max(220, r.width) - 8, r.left))}px`;
-      dd.style.width = `${Math.max(220, r.width)}px`;
-      dd.style.maxHeight = `${Math.max(110, Math.min(256, spaceBelow))}px`;
-      dd.classList.remove('hidden');
-    }
-    document.addEventListener('click', (e) => {
-      const dd = document.getElementById('suggestionDropdown');
-      if (dd && !dd.classList.contains('hidden') && !dd.contains(e.target) && e.target.tagName !== 'INPUT') hideSuggestions();
-    });
-    function showCategorySuggestions(inputEl, catId) {
-      const q = (inputEl.value || '').toLowerCase();
-      const matches = (masterData.categorySuggestions || []).filter(c => !q || c.toLowerCase().includes(q));
-      const dd = document.getElementById('suggestionDropdown');
-      if (!matches.length) return hideSuggestions();
-      dd.innerHTML = matches.map(n => `<button type="button" onmousedown="updateCatName('${catId}','${escapeAttr(n)}'); renderCategories(); hideSuggestions();" class="w-full text-left px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${escapeAttr(n)}</button>`).join('');
-      positionDropdown(inputEl);
-    }
-    function showUnitSuggestions(inputEl, targetType, catId, itemId, field, childId = '') {
-      const q = (inputEl.value || '').toLowerCase();
-      const matches = (masterData.unitSuggestions || []).filter(u => !q || u.toLowerCase().includes(q));
-      const dd = document.getElementById('suggestionDropdown');
-      if (!matches.length) return hideSuggestions();
-      dd.innerHTML = matches.map(u => {
-        const safe = escapeAttr(u);
-        const onSelect = targetType === 'child'
-          ? `updateChildField('${catId}','${itemId}','${childId}','${field}','${safe}'); renderCategories(); hideSuggestions();`
-          : `updateItemField('${catId}','${itemId}','${field}','${safe}'); renderCategories(); hideSuggestions();`;
-        return `<button type="button" onmousedown="${onSelect}" class="w-full text-left px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${safe}</button>`;
-      }).join('');
-      positionDropdown(inputEl);
-    }
-    function showTemplateSuggestions(inputEl, catId, itemId, fieldType) {
-      const q = (inputEl.value || '').trim().toLowerCase();
-      if (!q) return hideSuggestions();
-      const tpls = (masterData.templates || []).filter(t => t.subject.toLowerCase().includes(q) || t.notes.toLowerCase().includes(q));
-      const dd = document.getElementById('suggestionDropdown');
-      if (!dd) return;
-
-      if (fieldType === 'subject') {
-        const tplHtml = tpls.map(t => `<button type="button" onmousedown="applyTemplateToItem('${catId}','${itemId}','${t.id}')" class="w-full text-left px-3 py-2 hover:bg-orange-500/15 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">
-          <div class="flex justify-between gap-2 text-xs font-semibold text-zinc-900 dark:text-white"><span>${escapeAttr(t.subject)} — ${escapeAttr(t.notes)}</span><span class="text-orange-500">${formatRp(t.unitPrice)}</span></div>
-          <div class="text-[10px] text-zinc-500">${(t.specs || []).length} spesifikasi otomatis</div>
-        </button>`).join('');
-
-        const tplSubjectSet = new Set(tpls.map(t => String(t.subject || '').toLowerCase()));
-        const subjectMatches = (masterData.subjectSuggestions || []).filter(s => {
-          const sl = String(s || '').toLowerCase();
-          return sl.includes(q) && !tplSubjectSet.has(sl);
-        });
-        const subjHtml = subjectMatches.map(s => {
-          const safe = escapeAttr(String(s));
-          return `<button type="button" data-val="${safe}" onmousedown="updateItemField('${catId}','${itemId}','subject',this.dataset.val); renderCategories(); hideSuggestions();" class="w-full text-left px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${safe}</button>`;
-        }).join('');
-
-        const combined = tplHtml + subjHtml;
-        if (!combined) return hideSuggestions();
-        dd.innerHTML = combined;
-        positionDropdown(inputEl);
-        return;
-      }
-
-      if (!tpls.length) {
-        if (fieldType === 'notes') return showNoteSuggestions(inputEl, 'item', catId, itemId);
-        return hideSuggestions();
-      }
-      dd.innerHTML = tpls.map(t => `<button type="button" onmousedown="applyTemplateToItem('${catId}','${itemId}','${t.id}')" class="w-full text-left px-3 py-2 hover:bg-orange-500/15 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">
-        <div class="flex justify-between gap-2 text-xs font-semibold text-zinc-900 dark:text-white"><span>${escapeAttr(t.subject)} — ${escapeAttr(t.notes)}</span><span class="text-orange-500">${formatRp(t.unitPrice)}</span></div>
-        <div class="text-[10px] text-zinc-500">${(t.specs || []).length} spesifikasi otomatis</div>
-      </button>`).join('');
-      positionDropdown(inputEl);
-    }
-    function showNoteSuggestions(inputEl, targetType, catId, itemId, childId = '') {
-      const q = (inputEl.value || '').toLowerCase();
-      const matches = (masterData.noteSuggestions || []).filter(n => !q || String(n).toLowerCase().includes(q));
-      const dd = document.getElementById('suggestionDropdown');
-      if (!dd || !matches.length) return hideSuggestions();
-      dd.innerHTML = matches.map(n => {
-        const safe = escapeAttr(String(n));
-        const onSelect = targetType === 'child'
-          ? `updateChildField('${catId}','${itemId}','${childId}','notes',this.dataset.val); renderCategories(); hideSuggestions();`
-          : `updateItemField('${catId}','${itemId}','notes',this.dataset.val); renderCategories(); hideSuggestions();`;
-        return `<button type="button" data-val="${safe}" onmousedown="${onSelect}" class="w-full text-left px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${safe}</button>`;
-      }).join('');
-      positionDropdown(inputEl);
-    }
-    function applyTemplateToItem(catId, itemId, tplId) {
-      const item = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId);
-      const tpl = masterData.templates.find(t => t.id === tplId);
-      if (!item || !tpl) return;
-      item.subject = tpl.subject; item.notes = tpl.notes; item.qty = tpl.qty ?? 1; item.unitQty = tpl.unitQty || 'paket';
-      item.freq = tpl.freq ?? 1; item.unitFreq = tpl.unitFreq || 'hari'; item.unitPrice = tpl.unitPrice ?? 0;
-      item.children = (tpl.specs || []).map(sp => ({ id: uid(), isSpecOnly: true, notes: sp.notes, qty: sp.qty, unitQty: sp.unitQty, freq: '', unitFreq: '', unitPrice: '' }));
-      saveState(); renderCategories(); hideSuggestions(); showToast(`Template "${tpl.subject}" diterapkan!`);
+    function saveCurrentToDatabase() {
+      const id = state.dbId || uid();
+      state.dbId = id;
+      const folderMonth = state.meta?.folderMonth || currentMonthStr();
+      const fileName = (state.fileName || state.meta?.sheetName || 'RAB_Tanpa_Nama').trim();
+      state.fileName = fileName;
+      const entry = {
+        id,
+        fileName,
+        title: state.meta?.title || fileName,
+        venue: state.meta?.venue || '-',
+        folderMonth,
+        sheetCount: state.sheets.length,
+        updatedAt: new Date().toISOString(),
+        data: JSON.parse(JSON.stringify({
+          dbId: state.dbId,
+          fileName: state.fileName,
+          activeSheetIndex: state.activeSheetIndex,
+          sheets: state.sheets
+        }))
+      };
+      const idx = rabDatabase.findIndex(r => r.id === id);
+      if (idx >= 0) rabDatabase[idx] = entry;
+      else rabDatabase.unshift(entry);
+      saveState();
+      saveDatabase();
+      if (currentPage === 'dashboard' && typeof renderDashboard === 'function') renderDashboard();
+      showToast('RAB tersimpan ke Database!');
     }
 
-    // SETTINGS MODAL
+    function deleteRabFromDatabase(id) {
+      rabDatabase = rabDatabase.filter(r => r.id !== id);
+      saveDatabase();
+      if (currentPage === 'dashboard' && typeof renderDashboard === 'function') renderDashboard();
+      showToast('RAB dihapus dari Database.');
+    }
+
+    function switchPage(page) {
+      currentPage = page;
+      ['dashboard', 'editor', 'pricing-adj'].forEach(p => {
+        document.getElementById(`page-${p}`)?.classList.toggle('hidden', p !== page);
+      });
+      toggleMobileSidebar(false);
+    }
+
+    function renderMeta() {
+      const fn = document.getElementById('metaFileName');
+      const ti = document.getElementById('metaTitle');
+      const sn = document.getElementById('metaSheetName');
+      const fo = document.getElementById('metaFolder');
+      const ve = document.getElementById('metaVenue');
+      const da = document.getElementById('metaDate');
+      if (fn) fn.value = state.fileName || '';
+      if (ti) ti.value = state.meta?.title || '';
+      if (sn) sn.value = state.meta?.sheetName || '';
+      if (fo) fo.value = state.meta?.folderMonth || currentMonthStr();
+      if (ve) ve.value = state.meta?.venue || '';
+      if (da) da.value = state.meta?.date || '';
+    }
+
     function openSettingsModal(tab = 'categories') {
-      document.getElementById('settingsModal').classList.remove('hidden');
-      renderCategorySuggestionsManager(); renderTemplatesManager();
-      renderSimpleSuggestionsManager('subjectSuggestions', 'subjectSuggestionsList');
-      renderSimpleSuggestionsManager('noteSuggestions', 'noteSuggestionsList');
-      renderSimpleSuggestionsManager('unitSuggestions', 'unitSuggestionsList');
-      renderExcelColorsManager();
-      const k = document.getElementById('geminiApiKeyInput'); if (k) k.value = getGeminiApiKey();
+      document.getElementById('settingsModal')?.classList.remove('hidden');
       const fc = document.getElementById('firebaseConfigInput');
-      if (fc) fc.value = localStorage.getItem(FB_CONFIG_STORAGE_KEY) || JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
-      updateCloudStatusUI();
-      switchSettingsTab(tab);
+      if (fc && !fc.value) fc.value = localStorage.getItem(FB_CONFIG_STORAGE_KEY) || JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+      if (typeof updateCloudStatusUI === 'function') updateCloudStatusUI();
+      if (typeof switchSettingsTab === 'function') switchSettingsTab(tab);
     }
-    function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
+    function closeSettingsModal() {
+      document.getElementById('settingsModal')?.classList.add('hidden');
+    }
     function switchSettingsTab(tab) {
       ['categories','templates','subjects','notes','units','colors','ai','cloud'].forEach(k => {
         const cap = k.charAt(0).toUpperCase() + k.slice(1);
         document.getElementById('settingsTab' + cap)?.classList.toggle('hidden', k !== tab);
-        const btn = document.getElementById('tabBtn' + cap);
-        if (btn) btn.className = `px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 transition shrink-0 ${k === tab ? 'border-orange-500 text-orange-500' : 'border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'}`;
       });
     }
-    function renderExcelColorsManager() {
-      const el = document.getElementById('excelColorsForm'); if (!el) return;
-      const items = [
-        { label: 'Judul Blok (Row 9)', bgKey: 'titleBg', textKey: 'titleText' },
-        { label: 'Header Kolom', bgKey: 'headerBg', textKey: 'headerText' },
-        { label: 'Baris Kategori', bgKey: 'categoryBg', textKey: 'categoryText' },
-        { label: 'Sub Total & PPN', bgKey: 'subTotalBg', textKey: 'subTotalText' },
-        { label: 'Grand Total', bgKey: 'grandTotalBg', textKey: 'grandTotalText' }
-      ];
-      el.innerHTML = items.map(it => `
-        <div class="bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-3 space-y-2.5">
-          <div class="rounded-lg px-3 py-1.5 text-xs font-bold text-center border border-zinc-300/50" style="background:${excelColors[it.bgKey]}; color:${excelColors[it.textKey]};">${it.label}</div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <label class="flex items-center justify-between bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 rounded-xl px-2 py-1"><span class="text-zinc-500">Bg</span><input type="color" value="${excelColors[it.bgKey]}" oninput="excelColors['${it.bgKey}']=this.value.toUpperCase(); saveExcelColors(); renderExcelColorsManager();" class="w-6 h-6 bg-transparent border-0 cursor-pointer" /></label>
-            <label class="flex items-center justify-between bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-800 rounded-xl px-2 py-1"><span class="text-zinc-500">Teks</span><input type="color" value="${excelColors[it.textKey]}" oninput="excelColors['${it.textKey}']=this.value.toUpperCase(); saveExcelColors(); renderExcelColorsManager();" class="w-6 h-6 bg-transparent border-0 cursor-pointer" /></label>
-          </div>
-        </div>
-      `).join('');
-    }
-    function resetExcelColors() { excelColors = getDefaultExcelColors(); saveExcelColors(); renderExcelColorsManager(); showToast('Warna Excel direset.'); }
-    function renderCategorySuggestionsManager() {
-      document.getElementById('catSuggestionsList').innerHTML = masterData.categorySuggestions.map((n, i) => `<div class="flex items-center gap-2 bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2"><input type="text" value="${escapeAttr(n)}" onchange="masterData.categorySuggestions[${i}]=this.value.toUpperCase(); saveMasterData();" class="flex-1 bg-transparent text-xs text-zinc-900 dark:text-white focus:outline-none" /><button onclick="masterData.categorySuggestions.splice(${i},1); saveMasterData(); renderCategorySuggestionsManager();" class="text-xs text-red-500">Hapus</button></div>`).join('');
-    }
-    function addCategorySuggestion() {
-      const inp = document.getElementById('newCatSuggestionInput'); const v = inp.value.trim().toUpperCase(); if (!v) return;
-      masterData.categorySuggestions.push(v); inp.value = ''; saveMasterData(); renderCategorySuggestionsManager();
-    }
-    function renderSimpleSuggestionsManager(key, cid) {
-      const el = document.getElementById(cid); if (!el) return;
-      el.innerHTML = (masterData[key] || []).map((v, i) => `<div class="flex items-center gap-2 bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2"><input type="text" value="${escapeAttr(v)}" onchange="masterData['${key}'][${i}]=this.value; saveMasterData();" class="flex-1 bg-transparent text-xs text-zinc-900 dark:text-white focus:outline-none" /><button onclick="masterData['${key}'].splice(${i},1); saveMasterData(); renderSimpleSuggestionsManager('${key}','${cid}');" class="text-xs text-red-500">Hapus</button></div>`).join('');
-    }
-    function addSimpleSuggestion(key, iid) {
-      const inp = document.getElementById(iid); const v = inp.value.trim(); if (!v) return;
-      if (!Array.isArray(masterData[key])) masterData[key] = [];
-      masterData[key].push(v); inp.value = ''; saveMasterData();
-      const map = { subjectSuggestions: 'subjectSuggestionsList', noteSuggestions: 'noteSuggestionsList', unitSuggestions: 'unitSuggestionsList' };
-      renderSimpleSuggestionsManager(key, map[key] || '');
-    }
 
-    function resetMasterData() {
-      masterData = getDefaultMasterData();
-      saveMasterData();
-      renderCategorySuggestionsManager();
-      renderTemplatesManager();
-      renderSimpleSuggestionsManager('subjectSuggestions', 'subjectSuggestionsList');
-      renderSimpleSuggestionsManager('noteSuggestions', 'noteSuggestionsList');
-      renderSimpleSuggestionsManager('unitSuggestions', 'unitSuggestionsList');
-      showToast('Master data direset ke default.');
-    }
-
-    function renderTemplatesManager() {
-      const el = document.getElementById('templatesList');
-      if (!el) return;
-      const tpls = masterData.templates || [];
-      if (!tpls.length) {
-        el.innerHTML = `<div class="text-xs text-zinc-500 text-center py-4">Belum ada template. Klik "+ Template Baru" untuk menambahkan.</div>`;
-        return;
-      }
-      el.innerHTML = tpls.map((t, ti) => `
-        <div class="bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-1">
-              <input type="text" value="${escapeAttr(t.subject)}" placeholder="Subject" onchange="masterData.templates[${ti}].subject=this.value; saveMasterData();" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-xs font-semibold text-zinc-900 dark:text-white" />
-              <input type="text" value="${escapeAttr(t.notes)}" placeholder="Varian / Notes (mis. 3000 Watt)" onchange="masterData.templates[${ti}].notes=this.value; saveMasterData();" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
-              <input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(t.unitPrice))}" placeholder="Harga Paket" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); masterData.templates[${ti}].unitPrice=num; saveMasterData();" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-xs text-right tabular-nums text-zinc-900 dark:text-white" />
-            </div>
-            <button onclick="masterData.templates.splice(${ti},1); saveMasterData(); renderTemplatesManager();" class="px-2.5 py-1 rounded-lg text-xs text-red-500 hover:bg-red-500/10">Hapus</button>
-          </div>
-          <div class="space-y-1.5 pl-3 border-l-2 border-orange-500/30">
-            ${(t.specs || []).map((sp, si) => `
-              <div class="flex items-center gap-2 text-xs">
-                <input type="text" value="${escapeAttr(sp.notes)}" placeholder="Nama Spec" onchange="masterData.templates[${ti}].specs[${si}].notes=this.value; saveMasterData();" class="flex-1 px-2 py-1 rounded bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white" />
-                <input type="number" value="${escapeAttr(sp.qty)}" placeholder="Qty" onchange="masterData.templates[${ti}].specs[${si}].qty=Number(this.value)||0; saveMasterData();" class="w-16 px-2 py-1 rounded bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-center text-zinc-900 dark:text-white" />
-                <input type="text" value="${escapeAttr(sp.unitQty)}" placeholder="Satuan" onchange="masterData.templates[${ti}].specs[${si}].unitQty=this.value; saveMasterData();" class="w-20 px-2 py-1 rounded bg-white dark:bg-[#09090b] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-white" />
-                <button onclick="masterData.templates[${ti}].specs.splice(${si},1); saveMasterData(); renderTemplatesManager();" class="text-zinc-400 hover:text-red-500 px-1">✕</button>
-              </div>
-            `).join('')}
-            <button onclick="masterData.templates[${ti}].specs.push({notes:'',qty:1,unitQty:'unit'}); saveMasterData(); renderTemplatesManager();" class="text-[11px] font-semibold text-orange-500 hover:underline pt-1">+ Tambah Spec</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function addNewTemplate() {
-      if (!Array.isArray(masterData.templates)) masterData.templates = [];
-      masterData.templates.unshift({
-        id: uid(), subject: 'Paket Baru', notes: 'Varian', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0,
-        specs: [{ notes: 'Item Spec 1', qty: 1, unitQty: 'unit' }]
-      });
-      saveMasterData();
-      renderTemplatesManager();
-    }
-
-    // EXPORT XLSX (MULTI-SHEET, SHARED LOGO & COLORS)
-    async function exportXlsx() {
-      try {
-        const wb = new ExcelJS.Workbook();
-        let sharedLogoId = null;
-        if (logoDataUrl) {
-          const ext = logoDataUrl.includes('image/png') ? 'png' : 'jpeg';
-          sharedLogoId = wb.addImage({ base64: logoDataUrl, extension: ext });
-        }
-
-        const thinBorder = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
-        const rpFmt = '_("Rp"* #,##0_);_("Rp"* \\(#,##0\\);_("Rp"* "-"_);_(@_)';
-
-        state.sheets.forEach((sh, shIdx) => {
-          const m = sh.meta || {};
-          const rawName = (m.sheetName || `RAB_${shIdx + 1}`).replace(/[:\\\/\?\*\[\]]/g, '').slice(0, 31);
-          const ws = wb.addWorksheet(rawName || `Sheet_${shIdx + 1}`);
-          ws.columns = [
-            { key: 'A', width: 5.5 }, { key: 'B', width: 6 }, { key: 'C', width: 39.5 }, { key: 'D', width: 46.8 },
-            { key: 'E', width: 5.5 }, { key: 'F', width: 7.5 }, { key: 'G', width: 5.5 }, { key: 'H', width: 7.5 },
-            { key: 'I', width: 15.5 }, { key: 'J', width: 16.3 }, { key: 'K', width: 24.3 }
-          ];
-          if (sharedLogoId !== null) {
-            ws.addImage(sharedLogoId, { tl: { col: 0, row: 0 }, br: { col: 3, row: 4 } });
-          }
-          ws.mergeCells('C6:K6');
-          const tc = ws.getCell('C6');
-          tc.value = m.title || '';
-          tc.font = { name: 'Calibri', size: 16, bold: true, color: { argb: hexToArgb(excelColors.titleText, 'FF000000') } };
-          tc.alignment = { horizontal: 'left', vertical: 'middle' };
-
-          ws.getCell('C7').value = 'Venue'; ws.getCell('D7').value = ': ' + (m.venue || '');
-          ws.getCell('C8').value = 'Date'; ws.getCell('D8').value = ': ' + (m.date || '');
-
-          ['A10:A11','B10:C11','D10:D11','E10:F11','G10:H11','I10:I11','J10:J11','K10:K11'].forEach(rg => ws.mergeCells(rg));
-          [['A10','No'],['B10','Subject'],['D10','Notes'],['E10','Qty'],['G10','Freq'],['I10','Unit'],['J10','Sub Total'],['K10','Total']].forEach(([coord, text]) => {
-            const c = ws.getCell(coord); c.value = text;
-            c.font = { name: 'Calibri', size: 11, bold: true, color: { argb: hexToArgb(excelColors.headerText, 'FF000000') } };
-            c.alignment = { horizontal: 'center', vertical: 'middle' };
-            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(excelColors.headerBg, 'FFD9E1F2') } };
-          });
-          for (let r = 10; r <= 11; r++) for (let col = 1; col <= 11; col++) ws.getCell(r, col).border = thinBorder;
-
-          let row = 12;
-          const catTotalCells = [];
-          (sh.categories || []).forEach((cat, catIdx) => {
-            const catRow = row;
-            ws.mergeCells(`B${catRow}:C${catRow}`);
-            ws.getCell(`A${catRow}`).value = catIdx + 1; ws.getCell(`A${catRow}`).alignment = { horizontal: 'center', vertical: 'middle' };
-            ws.getCell(`B${catRow}`).value = cat.name;
-            for (let col = 1; col <= 11; col++) {
-              const cell = ws.getCell(catRow, col);
-              cell.font = { name: 'Calibri', size: 12, bold: true, color: { argb: hexToArgb(excelColors.categoryText, 'FF000000') } };
-              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(excelColors.categoryBg, 'FFEDEDED') } };
-              cell.border = thinBorder;
-            }
-            row++; const startItemRow = row;
-            (cat.items || []).forEach((item, itemIdx) => {
-              ws.getCell(`B${row}`).value = itemIdx + 1; ws.getCell(`B${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
-              ws.getCell(`C${row}`).value = item.subject || ''; ws.getCell(`D${row}`).value = item.notes || '';
-              ws.getCell(`E${row}`).value = Number(item.qty) || 0; ws.getCell(`F${row}`).value = item.unitQty || '';
-              ws.getCell(`G${row}`).value = Number(item.freq) || 0; ws.getCell(`H${row}`).value = item.unitFreq || '';
-              ws.getCell(`I${row}`).value = Number(item.unitPrice) || 0; ws.getCell(`I${row}`).numFmt = rpFmt;
-              ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}` }; ws.getCell(`J${row}`).numFmt = rpFmt;
-              for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
-              row++;
-              (item.children || []).forEach(ch => {
-                ws.getCell(`D${row}`).value = ch.notes || '';
-                ws.getCell(`E${row}`).value = Number(ch.qty) || ''; ws.getCell(`F${row}`).value = ch.unitQty || '';
-                if (!ch.isSpecOnly) {
-                  ws.getCell(`G${row}`).value = Number(ch.freq) || 0; ws.getCell(`H${row}`).value = ch.unitFreq || '';
-                  ws.getCell(`I${row}`).value = Number(ch.unitPrice) || 0; ws.getCell(`I${row}`).numFmt = rpFmt;
-                  ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}` }; ws.getCell(`J${row}`).numFmt = rpFmt;
-                }
-                for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
-                row++;
-              });
-            });
-            const endItemRow = row - 1;
-            const totalCell = ws.getCell(`K${catRow}`);
-            totalCell.value = endItemRow >= startItemRow ? { formula: `SUM(J${startItemRow}:J${endItemRow})` } : 0;
-            totalCell.numFmt = rpFmt;
-            catTotalCells.push(`K${catRow}`);
-            row++;
-          });
-
-          const usePpn = m.includePpn !== false;
-          const subRow = row;
-          const ppnRow = usePpn ? row + 1 : null;
-          const grandRow = usePpn ? row + 2 : row + 1;
-
-          ws.mergeCells(`I${subRow}:J${subRow}`);
-          ws.getCell(`I${subRow}`).value = 'SUB TOTAL';
-          ws.getCell(`K${subRow}`).value = { formula: catTotalCells.length ? catTotalCells.join('+') : '0' };
-          if (usePpn) {
-            ws.mergeCells(`I${ppnRow}:J${ppnRow}`);
-            ws.getCell(`I${ppnRow}`).value = `PPN (${m.ppnPercent ?? 11}%)`;
-            ws.getCell(`K${ppnRow}`).value = { formula: `K${subRow}*${(Number(m.ppnPercent) || 0) / 100}` };
-          }
-          ws.mergeCells(`I${grandRow}:J${grandRow}`);
-          ws.getCell(`I${grandRow}`).value = 'TOTAL';
-          ws.getCell(`K${grandRow}`).value = { formula: usePpn ? `K${subRow}+K${ppnRow}` : `K${subRow}` };
-
-          const rowsToStyle = usePpn ? [subRow, ppnRow, grandRow] : [subRow, grandRow];
-          rowsToStyle.forEach(r => {
-            for (let col = 9; col <= 11; col++) {
-              const c = ws.getCell(r, col);
-              const isGrand = r === grandRow;
-              c.font = { name: 'Calibri', size: 14, bold: true, color: { argb: hexToArgb(isGrand ? excelColors.grandTotalText : excelColors.subTotalText, 'FF000000') } };
-              c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(isGrand ? excelColors.grandTotalBg : excelColors.subTotalBg, isGrand ? 'FFFFE699' : 'FFD9E1F2') } };
-              c.border = thinBorder;
-              if (col === 9) c.alignment = { horizontal: 'center', vertical: 'middle' };
-              if (col === 11) c.numFmt = rpFmt;
-            }
-          });
-        });
-
-        const buf = await wb.xlsx.writeBuffer();
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-        const exportBase = (state.fileName || state.sheets[0]?.meta?.sheetName || 'RAB').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
-        a.download = `${exportBase}.xlsx`;
-        a.click();
-        showToast(`Berhasil export ${exportBase}.xlsx (${state.sheets.length} sheet)!`);
-      } catch (err) {
-        console.error(err);
-        showToast('Gagal export XLSX: ' + err.message);
-      }
-    }
-
-    // IMPORT XLSX
-    function getCellValue(cell) {
-      if (!cell || cell.value == null) return '';
-      const v = cell.value;
-      if (typeof v === 'object') {
-        if ('result' in v) return v.result ?? '';
-        if ('richText' in v && Array.isArray(v.richText)) return v.richText.map(t => t.text).join('');
-        if ('text' in v) return v.text ?? '';
-      }
-      return v;
-    }
-    function getCellText(cell) { return String(getCellValue(cell) ?? '').trim(); }
-    function toNumber(val) {
-      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
-      const n = Number(String(val ?? '').replace(/[^0-9.-]/g, ''));
-      return Number.isFinite(n) ? n : 0;
-    }
-
-    async function handleImportXlsx(e) {
-      const file = e.target.files?.[0]; if (!file) return;
-      try {
-        const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
-        if (!wb.worksheets.length) throw new Error('Sheet tidak ditemukan.');
-        const importedSheets = [];
-
-        wb.worksheets.forEach(ws => {
-          const meta = {
-            sheetName: ws.name || 'RAB',
-            title: getCellText(ws.getCell('C6')) || getCellText(ws.getCell('C4')) || getCellText(ws.getCell('A9')) || ws.name || 'JUDUL RAB',
-            venue: (getCellText(ws.getCell('D7')) || getCellText(ws.getCell('D5'))).replace(/^:\s*/, ''),
-            date: (getCellText(ws.getCell('D8')) || getCellText(ws.getCell('D6'))).replace(/^:\s*/, ''),
-            folderMonth: state.meta.folderMonth || currentMonthStr(),
-            includePpn: true,
-            ppnPercent: state.meta.ppnPercent ?? 11
-          };
-          const cats = []; let curCat = null, curItem = null;
-          for (let r = 12; r <= ws.rowCount; r++) {
-            const aRaw = getCellValue(ws.getCell(r, 1)), bRaw = getCellValue(ws.getCell(r, 2));
-            const aNum = aRaw !== '' && !isNaN(Number(aRaw)) ? Number(aRaw) : null;
-            const bNum = bRaw !== '' && !isNaN(Number(bRaw)) ? Number(bRaw) : null;
-            const bText = getCellText(ws.getCell(r, 2)), c = getCellText(ws.getCell(r, 3)), d = getCellText(ws.getCell(r, 4));
-            const eRaw = getCellValue(ws.getCell(r, 5)), fUnit = getCellText(ws.getCell(r, 6));
-            const gRaw = getCellValue(ws.getCell(r, 7)), hUnit = getCellText(ws.getCell(r, 8)), iRaw = getCellValue(ws.getCell(r, 9));
-            if (String(iRaw ?? '').toUpperCase().includes('SUB TOTAL')) break;
-
-            if (aNum !== null && bText) { curCat = { id: uid(), name: bText, items: [] }; cats.push(curCat); curItem = null; }
-            else if (curCat && bNum !== null && c) { curItem = { id: uid(), subject: c, notes: d, qty: toNumber(eRaw), unitQty: fUnit, freq: toNumber(gRaw), unitFreq: hUnit, unitPrice: toNumber(iRaw), children: [] }; curCat.items.push(curItem); }
-            else if (curItem && (d || eRaw !== '')) {
-              const hasPrice = iRaw !== '' && toNumber(iRaw) > 0;
-              curItem.children.push({ id: uid(), isSpecOnly: !hasPrice, notes: d, qty: eRaw !== '' ? toNumber(eRaw) : '', unitQty: fUnit, freq: hasPrice ? toNumber(gRaw) : '', unitFreq: hasPrice ? hUnit : '', unitPrice: hasPrice ? toNumber(iRaw) : '' });
-            }
-          }
-          if (cats.length) importedSheets.push({ id: uid(), meta, categories: cats });
-        });
-
-        if (importedSheets.length) {
-          // Simpan dulu RAB yang sedang aktif agar tidak hilang
-          if (typeof saveCurrentToDatabase === 'function') {
-            await saveCurrentToDatabase();
-          }
-          // Buat ID baru agar hasil import menjadi file RAB baru (tidak menimpa yang lama)
-          const importedFileName = file.name.replace(/\.xlsx$/i, '');
-          state = normalizeState({ dbId: uid(), fileName: importedFileName, activeSheetIndex: 0, sheets: importedSheets });
-          saveState(); renderSheetTabs(); renderMeta(); renderCategories(); switchPage('editor');
-          showToast(`RAB sebelumnya tersimpan. Berhasil import "${importedFileName}" sebagai file baru!`);
-        } else showToast('Format berbeda. Coba tombol Import AI.');
-      } catch (err) { showToast('Gagal import: ' + err.message); }
-      finally { e.target.value = ''; }
-    }
-
-    async function handleImportXlsxWithAI(e) {
-      const file = e.target.files?.[0]; if (!file) return;
-      try {
-        const apiKey = getGeminiApiKey();
-        if (!apiKey) { openSettingsModal('ai'); throw new Error('Masukkan Gemini API Key terlebih dahulu.'); }
-        showToast('AI sedang memetakan Excel...');
-        const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
-        const ws = wb.worksheets[0];
-        const rows = [];
-        for (let r = 1; r <= Math.min(ws.rowCount, 180); r++) {
-          const vals = [];
-          for (let c = 1; c <= Math.min(ws.columnCount, 14); c++) vals.push(getCellText(ws.getCell(r, c)));
-          if (vals.some(Boolean)) rows.push(`R${r}: ` + vals.join(' | '));
-        }
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `Ekstrak tabel RAB ke JSON (meta: sheetName,title,venue,date,ppnPercent; categories:[{name,items:[{subject,notes,qty,unitQty,freq,unitFreq,unitPrice,children:[{isSpecOnly,notes,qty,unitQty,freq,unitFreq,unitPrice}]}]}]). Data:\n${rows.join('\n')}` }] }],
-            generationConfig: { responseMimeType: 'application/json' }
-          })
-        });
-        if (!res.ok) throw new Error(`API error (${res.status})`);
-        const data = await res.json();
-        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const parsed = JSON.parse(raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
-        // Simpan dulu RAB yang sedang aktif agar tidak hilang
-        if (typeof saveCurrentToDatabase === 'function') {
-          await saveCurrentToDatabase();
-        }
-        const newMeta = {
-          sheetName: parsed.meta?.sheetName || ws.name || 'RAB AI',
-          title: parsed.meta?.title || ws.name || 'JUDUL RAB',
-          venue: parsed.meta?.venue || '',
-          date: parsed.meta?.date || '',
-          folderMonth: currentMonthStr(),
-          includePpn: true,
-          ppnPercent: Number(parsed.meta?.ppnPercent) || 11
-        };
-        const newCategories = (parsed.categories || []).map(c => ({
-          id: uid(), name: (c.name || 'KATEGORI').toUpperCase(),
-          items: (c.items || []).map(it => ({
-            id: uid(), subject: it.subject || '', notes: it.notes || '', qty: Number(it.qty) || 0, unitQty: it.unitQty || 'paket',
-            freq: Number(it.freq) || 1, unitFreq: it.unitFreq || 'hari', unitPrice: Number(it.unitPrice) || 0,
-            children: (it.children || []).map(ch => ({ id: uid(), isSpecOnly: !!ch.isSpecOnly, notes: ch.notes || '', qty: Number(ch.qty) || '', unitQty: ch.unitQty || 'unit', freq: ch.isSpecOnly ? '' : (Number(ch.freq) || 1), unitFreq: ch.isSpecOnly ? '' : (ch.unitFreq || 'hari'), unitPrice: ch.isSpecOnly ? '' : (Number(ch.unitPrice) || 0) }))
-          }))
-        }));
-        // Buat ID baru agar hasil Import AI menjadi file RAB baru
-        const importedFileName = file.name.replace(/\.xlsx$/i, '');
-        state = normalizeState({ dbId: uid(), fileName: importedFileName, activeSheetIndex: 0, sheets: [{ id: uid(), meta: newMeta, categories: newCategories }] });
-        saveState(); renderSheetTabs(); renderMeta(); renderCategories(); switchPage('editor'); showToast(`RAB sebelumnya tersimpan. Import AI "${importedFileName}" berhasil sebagai file baru!`);
-      } catch (err) { showToast('Import AI gagal: ' + err.message); }
-      finally { e.target.value = ''; }
-    }
-
-    // MARK UP RAB & BUAT RAP
-    let adjMode = 'markup'; // 'markup' | 'rap'
-    const adjStates = { markup: null, rap: null };
-
-    function getActiveAdj() { return adjStates[adjMode]; }
-
-    function openAdjImportModal() {
-      const titleEl = document.getElementById('adjImportModalTitle');
-      if (titleEl) titleEl.textContent = adjMode === 'markup' ? 'Pilih RAB untuk MARK UP' : 'Pilih RAB untuk Buat RAP';
-      const listEl = document.getElementById('adjImportFoldersList');
-      if (!listEl) return;
-
-      const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-      const yearGroups = {};
-      rabDatabase.forEach(item => {
-        const ym = (item.folderMonth && /^\d{4}-\d{2}$/.test(item.folderMonth)) ? item.folderMonth : '0000-00';
-        const [year, month] = ym.split('-');
-        if (!yearGroups[year]) yearGroups[year] = {};
-        if (!yearGroups[year][month]) yearGroups[year][month] = [];
-        yearGroups[year][month].push(item);
-      });
-      const sortedYears = Object.keys(yearGroups).sort((a, b) => b.localeCompare(a));
-
-      if (!sortedYears.length) {
-        listEl.innerHTML = `<div class="text-center text-xs text-zinc-500 py-8">Belum ada file RAB tersimpan di Database.</div>`;
-      } else {
-        listEl.innerHTML = sortedYears.map(year => {
-          const monthsObj = yearGroups[year];
-          const sortedMonths = Object.keys(monthsObj).sort((a, b) => b.localeCompare(a));
-          const yearLabel = year === '0000' ? 'Tanpa Tahun' : year;
-          return `
-            <div class="border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden">
-              <div class="px-4 py-2 bg-zinc-100 dark:bg-[#18181b] text-xs font-extrabold text-zinc-900 dark:text-white flex items-center gap-2">
-                <span>📁</span> ${yearLabel}
-              </div>
-              <div class="p-3 space-y-2">
-                ${sortedMonths.map(m => {
-                  const items = monthsObj[m];
-                  const mLabel = m === '00' ? 'Tanpa Bulan' : (monthNames[Number(m) - 1] || m);
-                  return `
-                    <div class="space-y-1.5">
-                      <p class="text-[11px] font-bold text-orange-500 px-1">${mLabel}</p>
-                      ${items.map(r => `
-                        <div class="px-3 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between gap-3">
-                          <div class="min-w-0">
-                            <p class="text-xs font-bold text-zinc-900 dark:text-white truncate">${escapeAttr(r.fileName || r.title)}</p>
-                            <p class="text-[11px] text-zinc-500 truncate">${escapeAttr(r.title || '-')} • ${(r.sheetCount || 1)} Sheet</p>
-                          </div>
-                          <button onclick="importRabIntoAdj('${r.id}')" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold shrink-0 transition">Import</button>
-                        </div>
-                      `).join('')}
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-      document.getElementById('adjImportModal')?.classList.remove('hidden');
-    }
-
-    function closeAdjImportModal() {
-      document.getElementById('adjImportModal')?.classList.add('hidden');
-    }
-
-    function importRabIntoAdj(id) {
-      const entry = rabDatabase.find(r => r.id === id);
-      if (!entry) return;
-      const cloned = JSON.parse(JSON.stringify(entry.data));
-      const sheets = (cloned.sheets || []).map(sh => ({
-        ...sh,
-        categories: (sh.categories || []).map(cat => ({
-          ...cat,
-          items: (cat.items || []).map(it => ({
-            ...it,
-            origUnitPrice: Number(it.unitPrice) || 0,
-            newUnitPrice: Number(it.unitPrice) || 0,
-            children: (it.children || []).map(ch => ({
-              ...ch,
-              origUnitPrice: ch.isSpecOnly ? '' : (Number(ch.unitPrice) || 0),
-              newUnitPrice: ch.isSpecOnly ? '' : (Number(ch.unitPrice) || 0)
-            }))
-          }))
-        }))
-      }));
-      adjStates[adjMode] = {
-        sourceId: entry.id,
-        fileName: entry.fileName || entry.title || 'RAB',
-        activeSheetIndex: 0,
-        sheets
-      };
-      closeAdjImportModal();
-      renderAdjPage();
-      showToast(`"${entry.fileName || entry.title}" berhasil di-import ke ${adjMode === 'markup' ? 'MARK UP RAB' : 'Buat RAP'}!`);
-    }
-
-    function renderAdjPage() {
-      const isMarkup = adjMode === 'markup';
-      const titleEl = document.getElementById('adjPageTitle');
-      const subEl = document.getElementById('adjPageSubtitle');
-      const colLabelEl = document.getElementById('adjSummaryColLabel');
-      if (titleEl) titleEl.textContent = isMarkup ? 'MARK UP RAB' : 'Buat RAP';
-      if (subEl) subEl.textContent = isMarkup
-        ? 'Import RAB dari folder database, naikkan/sesuaikan harga jual, lihat margin, lalu export dengan harga Mark Up.'
-        : 'Import RAB dari folder database, sesuaikan harga modal/pelaksanaan (RAP), lalu export dengan harga RAP.';
-      if (colLabelEl) colLabelEl.textContent = isMarkup ? 'Harga Mark Up' : 'Harga RAP';
-
-      const adj = getActiveAdj();
-      const emptyEl = document.getElementById('adjEmptyState');
-      const wsEl = document.getElementById('adjWorkspace');
-      const prevBtn = document.getElementById('adjPreviewBtn');
-      const expBtn = document.getElementById('adjExportXlsxBtn');
-      const saveBtn = document.getElementById('adjSaveDbBtn');
-
-      if (!adj) {
-        emptyEl?.classList.remove('hidden');
-        wsEl?.classList.add('hidden');
-        if (prevBtn) prevBtn.disabled = true;
-        if (expBtn) expBtn.disabled = true;
-        if (saveBtn) saveBtn.disabled = true;
-        return;
-      }
-      emptyEl?.classList.add('hidden');
-      wsEl?.classList.remove('hidden');
-      if (prevBtn) prevBtn.disabled = false;
-      if (expBtn) expBtn.disabled = false;
-      if (saveBtn) saveBtn.disabled = false;
-
-      const tabsEl = document.getElementById('adjSheetTabsBar');
-      if (tabsEl) {
-        tabsEl.innerHTML = adj.sheets.map((sh, idx) => `
-          <button onclick="getActiveAdj().activeSheetIndex=${idx}; renderAdjPage();" class="px-3 py-1.5 rounded-t-xl border border-b-0 text-xs font-semibold shrink-0 transition ${idx === adj.activeSheetIndex ? 'bg-white dark:bg-[#111113] border-orange-500 text-orange-500' : 'bg-zinc-200/70 dark:bg-zinc-900/60 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'}">${escapeAttr(sh.meta?.sheetName || 'Sheet ' + (idx + 1))}</button>
-        `).join('');
-      }
-
-      const sh = adj.sheets[adj.activeSheetIndex] || adj.sheets[0];
-      const m = sh.meta || {};
-      const srcFile = document.getElementById('adjSourceFileName');
-      const srcMeta = document.getElementById('adjSourceMeta');
-      if (srcFile) srcFile.textContent = adj.fileName || '-';
-      if (srcMeta) srcMeta.textContent = `${m.title || '-'} • ${m.venue || '-'} • ${m.date || '-'}`;
-
-      const container = document.getElementById('adjCategoriesContainer');
-      if (container) {
-        container.innerHTML = (sh.categories || []).map((cat, ci) => {
-          const catOrig = (cat.items || []).reduce((s, it) => s + ((Number(it.qty)||0)*(Number(it.freq)||0)*(Number(it.origUnitPrice)||0)) + (it.children||[]).reduce((cs, ch) => cs + (ch.isSpecOnly ? 0 : (Number(ch.qty)||0)*(Number(ch.freq)||0)*(Number(ch.origUnitPrice)||0)), 0), 0);
-          const catNew = (cat.items || []).reduce((s, it) => s + ((Number(it.qty)||0)*(Number(it.freq)||0)*(Number(it.newUnitPrice)||0)) + (it.children||[]).reduce((cs, ch) => cs + (ch.isSpecOnly ? 0 : (Number(ch.qty)||0)*(Number(ch.freq)||0)*(Number(ch.newUnitPrice)||0)), 0), 0);
-          return `
-            <section class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-sm">
-              <div class="px-4 py-3 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                  <span class="w-6 h-6 rounded-lg bg-orange-500/15 text-orange-500 text-xs font-bold flex items-center justify-center">${ci + 1}</span>
-                  <span class="text-sm font-bold text-zinc-900 dark:text-white uppercase">${escapeAttr(cat.name)}</span>
-                </div>
-                <div class="flex items-center gap-3 text-xs">
-                  <span class="text-zinc-500">Asli: <strong class="tabular-nums">${formatRp(catOrig)}</strong></span>
-                  <span class="text-orange-500 font-bold" id="adjCatNew_${cat.id}">Baru: ${formatRp(catNew)}</span>
-                </div>
-              </div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                  <thead>
-                    <tr class="text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 bg-zinc-100/70 dark:bg-zinc-900/50 border-b border-zinc-200 dark:border-zinc-800">
-                      <th class="px-2 py-2 text-center w-10">No</th>
-                      <th class="px-2 py-2 min-w-[160px]">Subject</th>
-                      <th class="px-2 py-2 min-w-[160px]">Notes</th>
-                      <th class="px-2 py-2 text-center w-16">Qty</th>
-                      <th class="px-2 py-2 text-center w-16">Freq</th>
-                      <th class="px-2 py-2 text-right w-32">Unit Asli</th>
-                      <th class="px-2 py-2 text-right w-36 text-orange-500">${isMarkup ? 'Unit Mark Up' : 'Unit RAP'}</th>
-                      <th class="px-2 py-2 text-right w-32">Sub Asli</th>
-                      <th class="px-2 py-2 text-right w-32 text-orange-500">Sub Baru</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${(cat.items || []).map((item, ii) => {
-                      const origSub = (Number(item.qty)||0)*(Number(item.freq)||0)*(Number(item.origUnitPrice)||0);
-                      const newSub = (Number(item.qty)||0)*(Number(item.freq)||0)*(Number(item.newUnitPrice)||0);
-                      const childRows = (item.children || []).map(ch => {
-                        if (ch.isSpecOnly) {
-                          return `
-                            <tr class="border-b border-zinc-100 dark:border-zinc-800/40 bg-zinc-50/60 dark:bg-zinc-900/20 text-[11px] text-zinc-500">
-                              <td class="px-2 py-1 text-center">↳</td>
-                              <td class="px-2 py-1">Spec</td>
-                              <td class="px-2 py-1">${escapeAttr(ch.notes || '')}</td>
-                              <td class="px-2 py-1 text-center">${ch.qty || ''} ${escapeAttr(ch.unitQty || '')}</td>
-                              <td class="px-2 py-1 text-center">—</td>
-                              <td class="px-2 py-1 text-right">—</td>
-                              <td class="px-2 py-1 text-right">—</td>
-                              <td class="px-2 py-1 text-right">—</td>
-                              <td class="px-2 py-1 text-right">—</td>
-                            </tr>
-                          `;
-                        }
-                        const chOrigSub = (Number(ch.qty)||0)*(Number(ch.freq)||0)*(Number(ch.origUnitPrice)||0);
-                        const chNewSub = (Number(ch.qty)||0)*(Number(ch.freq)||0)*(Number(ch.newUnitPrice)||0);
-                        return `
-                          <tr class="border-b border-zinc-100 dark:border-zinc-800/40 bg-zinc-50/60 dark:bg-zinc-900/20 text-xs">
-                            <td class="px-2 py-1 text-center text-zinc-400">↳</td>
-                            <td class="px-2 py-1 text-[10px] font-semibold text-orange-500">Harga</td>
-                            <td class="px-2 py-1">${escapeAttr(ch.notes || '')}</td>
-                            <td class="px-2 py-1 text-center">${ch.qty || 0} ${escapeAttr(ch.unitQty || '')}</td>
-                            <td class="px-2 py-1 text-center">${ch.freq || 0} ${escapeAttr(ch.unitFreq || '')}</td>
-                            <td class="px-2 py-1 text-right tabular-nums text-zinc-500">${formatRp(ch.origUnitPrice)}</td>
-                            <td class="px-2 py-1"><input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(ch.newUnitPrice))}" oninput="const num=parseThousands(this.value); this.value=num===0&&this.value===''?'':formatThousands(num); updateAdjChildPrice('${cat.id}','${item.id}','${ch.id}',num);" class="cell-input text-xs text-right tabular-nums font-semibold text-orange-500 bg-orange-500/5 border-orange-500/20" /></td>
-                            <td class="px-2 py-1 text-right tabular-nums text-zinc-500">${formatRp(chOrigSub)}</td>
-                            <td class="px-2 py-1 text-right tabular-nums font-semibold text-zinc-900 dark:text-white" id="adjChNew_${ch.id}">${formatRp(chNewSub)}</td>
-                          </tr>
-                        `;
-                      }).join('');
-                      return `
-                        <tr class="border-b border-zinc-200 dark:border-zinc-800/70 text-xs">
-                          <td class="px-2 py-2 text-center font-semibold text-zinc-400">${ii + 1}</td>
-                          <td class="px-2 py-2 font-medium text-zinc-900 dark:text-white">${escapeAttr(item.subject || '')}</td>
-                          <td class="px-2 py-2 text-zinc-600 dark:text-zinc-300">${escapeAttr(item.notes || '')}</td>
-                          <td class="px-2 py-2 text-center">${item.qty || 0} ${escapeAttr(item.unitQty || '')}</td>
-                          <td class="px-2 py-2 text-center">${item.freq || 0} ${escapeAttr(item.unitFreq || '')}</td>
-                          <td class="px-2 py-2 text-right tabular-nums text-zinc-500">${formatRp(item.origUnitPrice)}</td>
-                          <td class="px-2 py-1.5"><input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(item.newUnitPrice))}" oninput="const num=parseThousands(this.value); this.value=num===0&&this.value===''?'':formatThousands(num); updateAdjItemPrice('${cat.id}','${item.id}',num);" class="cell-input text-xs text-right tabular-nums font-bold text-orange-500 bg-orange-500/5 border-orange-500/20" /></td>
-                          <td class="px-2 py-2 text-right tabular-nums text-zinc-500">${formatRp(origSub)}</td>
-                          <td class="px-2 py-2 text-right tabular-nums font-bold text-zinc-900 dark:text-white" id="adjItemNew_${item.id}">${formatRp(newSub)}</td>
-                        </tr>
-                        ${childRows}
-                      `;
-                    }).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          `;
-        }).join('');
-      }
-      renderAdjSummary();
-    }
-
-    function updateAdjItemPrice(catId, itemId, num) {
-      const adj = getActiveAdj(); if (!adj) return;
-      const sh = adj.sheets[adj.activeSheetIndex] || adj.sheets[0];
-      const cat = sh.categories.find(c => c.id === catId);
-      const item = cat?.items.find(i => i.id === itemId); if (!item) return;
-      item.newUnitPrice = num;
-      const el = document.getElementById(`adjItemNew_${item.id}`);
-      if (el) el.textContent = formatRp((Number(item.qty)||0)*(Number(item.freq)||0)*num);
-      updateAdjCatHeader(cat);
-      renderAdjSummary();
-    }
-
-    function updateAdjChildPrice(catId, itemId, childId, num) {
-      const adj = getActiveAdj(); if (!adj) return;
-      const sh = adj.sheets[adj.activeSheetIndex] || adj.sheets[0];
-      const cat = sh.categories.find(c => c.id === catId);
-      const ch = cat?.items.find(i => i.id === itemId)?.children.find(x => x.id === childId); if (!ch) return;
-      ch.newUnitPrice = num;
-      const el = document.getElementById(`adjChNew_${ch.id}`);
-      if (el) el.textContent = formatRp((Number(ch.qty)||0)*(Number(ch.freq)||0)*num);
-      updateAdjCatHeader(cat);
-      renderAdjSummary();
-    }
-
-    function updateAdjCatHeader(cat) {
-      if (!cat) return;
-      const catNew = (cat.items || []).reduce((s, it) => s + ((Number(it.qty)||0)*(Number(it.freq)||0)*(Number(it.newUnitPrice)||0)) + (it.children||[]).reduce((cs, ch) => cs + (ch.isSpecOnly ? 0 : (Number(ch.qty)||0)*(Number(ch.freq)||0)*(Number(ch.newUnitPrice)||0)), 0), 0);
-      const el = document.getElementById(`adjCatNew_${cat.id}`);
-      if (el) el.textContent = `Baru: ${formatRp(catNew)}`;
-    }
-
-    function renderAdjSummary() {
-      const adj = getActiveAdj(); if (!adj) return;
-      const sh = adj.sheets[adj.activeSheetIndex] || adj.sheets[0];
-      const m = sh.meta || {};
-      let origSub = 0, newSub = 0;
-      (sh.categories || []).forEach(cat => {
-        (cat.items || []).forEach(it => {
-          origSub += (Number(it.qty)||0)*(Number(it.freq)||0)*(Number(it.origUnitPrice)||0);
-          newSub += (Number(it.qty)||0)*(Number(it.freq)||0)*(Number(it.newUnitPrice)||0);
-          (it.children || []).forEach(ch => {
-            if (!ch.isSpecOnly) {
-              origSub += (Number(ch.qty)||0)*(Number(ch.freq)||0)*(Number(ch.origUnitPrice)||0);
-              newSub += (Number(ch.qty)||0)*(Number(ch.freq)||0)*(Number(ch.newUnitPrice)||0);
-            }
-          });
-        });
-      });
-      const usePpn = m.includePpn !== false;
-      const pct = Number(m.ppnPercent) || 0;
-      const origPpn = usePpn ? Math.round(origSub * (pct / 100)) : 0;
-      const newPpn = usePpn ? Math.round(newSub * (pct / 100)) : 0;
-      const origGrand = origSub + origPpn;
-      const newGrand = newSub + newPpn;
-      const diffSub = newSub - origSub;
-      const diffPpn = newPpn - origPpn;
-      const diffGrand = newGrand - origGrand;
-      const diffPct = origGrand > 0 ? ((diffGrand / origGrand) * 100).toFixed(1) : '0.0';
-
-      const colorClass = (v) => v > 0 ? 'text-emerald-500' : (v < 0 ? 'text-red-500' : 'text-zinc-500');
-      const sign = (v) => v > 0 ? '+' : '';
-
-      document.getElementById('adjOrigSub').textContent = formatRp(origSub);
-      document.getElementById('adjNewSub').textContent = formatRp(newSub);
-      const dSub = document.getElementById('adjDiffSub');
-      dSub.textContent = `${sign(diffSub)}${formatRp(diffSub)}`;
-      dSub.className = `py-2 text-right tabular-nums font-medium ${colorClass(diffSub)}`;
-
-      document.getElementById('adjPpnRow')?.classList.toggle('hidden', !usePpn);
-      document.getElementById('adjPpnLabel').textContent = `PPN (${pct}%)`;
-      document.getElementById('adjOrigPpn').textContent = formatRp(origPpn);
-      document.getElementById('adjNewPpn').textContent = formatRp(newPpn);
-      const dPpn = document.getElementById('adjDiffPpn');
-      dPpn.textContent = `${sign(diffPpn)}${formatRp(diffPpn)}`;
-      dPpn.className = `py-2 text-right tabular-nums font-medium ${colorClass(diffPpn)}`;
-
-      document.getElementById('adjOrigGrand').textContent = formatRp(origGrand);
-      document.getElementById('adjNewGrand').textContent = formatRp(newGrand);
-      const dGrand = document.getElementById('adjDiffGrand');
-      dGrand.textContent = `${sign(diffGrand)}${formatRp(diffGrand)} (${sign(diffGrand)}${diffPct}%)`;
-      dGrand.className = `py-2.5 text-right tabular-nums font-bold ${colorClass(diffGrand)}`;
-    }
-
-    function applyAdjGlobalPercent() {
-      const adj = getActiveAdj(); if (!adj) return;
-      const pct = Number(document.getElementById('adjGlobalPercent')?.value);
-      if (!Number.isFinite(pct)) return showToast('Masukkan angka persentase yang valid.');
-      const factor = 1 + (pct / 100);
-      adj.sheets.forEach(sh => {
-        (sh.categories || []).forEach(cat => {
-          (cat.items || []).forEach(it => {
-            it.newUnitPrice = Math.max(0, Math.round((Number(it.origUnitPrice) || 0) * factor));
-            (it.children || []).forEach(ch => {
-              if (!ch.isSpecOnly) ch.newUnitPrice = Math.max(0, Math.round((Number(ch.origUnitPrice) || 0) * factor));
-            });
-          });
-        });
-      });
-      renderAdjPage();
-      showToast(`Persentase ${pct > 0 ? '+' : ''}${pct}% diterapkan ke semua harga!`);
-    }
-
-    function resetAdjPrices() {
-      const adj = getActiveAdj(); if (!adj) return;
-      adj.sheets.forEach(sh => {
-        (sh.categories || []).forEach(cat => {
-          (cat.items || []).forEach(it => {
-            it.newUnitPrice = Number(it.origUnitPrice) || 0;
-            (it.children || []).forEach(ch => {
-              if (!ch.isSpecOnly) ch.newUnitPrice = Number(ch.origUnitPrice) || 0;
-            });
-          });
-        });
-      });
-      const inp = document.getElementById('adjGlobalPercent'); if (inp) inp.value = '';
-      renderAdjPage();
-      showToast('Semua harga dikembalikan ke harga asli RAB.');
-    }
-
-    function buildAdjAsRabSheets(adj) {
-      return adj.sheets.map(sh => ({
-        ...sh,
-        categories: (sh.categories || []).map(cat => ({
-          ...cat,
-          items: (cat.items || []).map(it => ({
-            ...it,
-            unitPrice: Number(it.newUnitPrice) || 0,
-            children: (it.children || []).map(ch => ({
-              ...ch,
-              unitPrice: ch.isSpecOnly ? '' : (Number(ch.newUnitPrice) || 0)
-            }))
-          }))
-        }))
-      }));
-    }
-
-    async function saveAdjToDatabase() {
-      const adj = getActiveAdj();
-      if (!adj) return;
-      const isMarkup = adjMode === 'markup';
-      const suffix = isMarkup ? 'MARKUP' : 'RAP';
-      const baseName = String(adj.fileName || 'RAB').trim();
-      const fileName = baseName.toUpperCase().endsWith(`_${suffix}`) ? baseName : `${baseName}_${suffix}`;
-      const sheets = buildAdjAsRabSheets(adj);
-      const folderMonth = sheets[0]?.meta?.folderMonth || currentMonthStr();
-      const id = adj.savedDbId || uid();
-      adj.savedDbId = id;
-
-      const plainData = JSON.parse(JSON.stringify({
-        dbId: id,
-        fileName,
-        docType: adjMode,
-        activeSheetIndex: adj.activeSheetIndex || 0,
-        sheets
-      }));
-
-      const entry = {
-        id,
-        fileName,
-        docType: adjMode,
-        title: sheets[0]?.meta?.title || '-',
-        venue: sheets[0]?.meta?.venue || '-',
-        folderMonth,
-        sheetCount: sheets.length,
-        updatedAt: new Date().toISOString(),
-        data: plainData
-      };
-
-      const idx = rabDatabase.findIndex(r => r.id === id);
-      if (idx >= 0) rabDatabase[idx] = entry;
-      else rabDatabase.unshift(entry);
-      saveDatabase();
-
-      if (fbDb && fbUser && window._fbModules) {
-        try {
-          const { doc, setDoc } = window._fbModules;
-          await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs', entry.id), entry);
-        } catch (err) {
-          console.error('Cloud save adj error:', err);
-        }
-      }
-
-      if (currentPage === 'dashboard') renderDashboard();
-      showToast(`"${fileName}" tersimpan ke Dashboard (${isMarkup ? 'MARK UP' : 'RAP'}) di folder ${formatFolderLabel(folderMonth)}!`);
-    }
-
-    function openAdjPreviewModal() {
-      const adj = getActiveAdj(); if (!adj) return;
-      const origState = state;
-      state = normalizeState({ dbId: origState.dbId, fileName: `${adj.fileName}_${adjMode.toUpperCase()}`, activeSheetIndex: adj.activeSheetIndex, sheets: buildAdjAsRabSheets(adj) });
-      openPreviewModal();
-      state = origState;
-    }
-
-    async function exportAdjXlsx() {
-      const adj = getActiveAdj(); if (!adj) return;
-      const origState = state;
-      state = normalizeState({ dbId: origState.dbId, fileName: `${adj.fileName}_${adjMode === 'markup' ? 'MARKUP' : 'RAP'}`, activeSheetIndex: adj.activeSheetIndex, sheets: buildAdjAsRabSheets(adj) });
-      await exportXlsx();
-      state = origState;
-    }
-
-    // INIT
     setTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'dark');
     saveDatabase();
-    updateHistoryButtons();
-    renderSheetTabs();
     renderMeta();
-    renderCategories();
     switchPage('editor');
-  </script>
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    window._fbModules = { initializeApp, getAuth, signInAnonymously, signInWithCustomToken, getFirestore, collection, doc, setDoc, deleteDoc, getDocs };
-    if (typeof window.initSavedFirebase === 'function') window.initSavedFirebase();
   </script>
   <script>
     function updateCloudStatusUI() {
