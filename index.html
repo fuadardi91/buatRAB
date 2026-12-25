@@ -403,7 +403,7 @@
               <img id="logoPreviewImg" src="" alt="Logo" class="hidden w-full h-full object-contain p-1" />
             </div>
             <div class="space-y-1">
-              <p class="text-xs font-semibold text-zinc-900 dark:text-white">Logo (A1:D4)</p>
+              <p class="text-xs font-semibold text-zinc-900 dark:text-white">Logo (A–½D)</p>
               <div class="flex items-center gap-1.5">
                 <input type="file" id="logoInput" accept="image/png,image/jpeg" class="hidden" onchange="handleLogoUpload(event)" />
                 <button onclick="document.getElementById('logoInput').click()" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 transition">Upload</button>
@@ -740,12 +740,12 @@
     </div>
   </div>
 
-  <!-- SHARE EXPORT MODAL (EXCEL / PDF / EXCEL BY WA) -->
+  <!-- EXPORT MODAL (EXCEL / PDF) -->
   <div id="shareExportModal" onclick="if (event.target === this) closeShareExportModal();" class="fixed inset-0 z-[85] hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
       <div class="px-5 py-4 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <h3 class="text-base font-bold text-zinc-900 dark:text-white">Share / Export RAB</h3>
+          <h3 class="text-base font-bold text-zinc-900 dark:text-white">Export RAB</h3>
           <p id="shareExportRabTitle" class="text-xs text-zinc-500 dark:text-zinc-400 truncate">-</p>
         </div>
         <button onclick="closeShareExportModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
@@ -757,11 +757,6 @@
         <button onclick="doShareExport('pdf')" class="w-full py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
           <span>📄</span> Export PDF (.pdf)
         </button>
-        <button id="shareWaExcelBtn" onclick="doShareExport('wa_excel')" class="w-full py-2.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1fb858] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0012.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.16 1.6 5.97L0 24l6.28-1.64a11.9 11.9 0 005.76 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.47-8.41zM12.04 21.8h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.73.98 1-3.64-.23-.37a9.86 9.86 0 01-1.51-5.24c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 012.89 6.99c0 5.45-4.44 9.85-9.9 9.85zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>
-          Share Excel by WA
-        </button>
-        <p id="shareWaHint" class="text-[11px] text-zinc-400 text-center pt-1">Menyiapkan file Excel... Jika browser menolak share langsung, file akan diunduh & WhatsApp dibuka.</p>
       </div>
     </div>
   </div>
@@ -875,6 +870,32 @@
     let fbUser = null;
     let currentPage = 'editor';
     let sidebarSearchQuery = '';
+
+    // LOGO LAYOUT HELPERS (A sampai 1/2 D, menjaga aspect ratio + row 4 diperbesar)
+    const RAB_COL_WIDTHS_EXCEL = [5, 5, 34, 42, 6, 8, 6, 8, 16, 18, 20];
+    const ADJ_COL_WIDTHS_EXCEL = [5, 5, 32, 36, 5.5, 7.5, 5.5, 7.5, 15, 15, 17, 17, 19, 19];
+    const RAB_COL_PCT_PDF = [3.5, 3.5, 20, 25, 4, 5.5, 4, 5.5, 9.5, 9.5, 10];
+    const ADJ_COL_PCT_PDF = [2.8, 2.8, 14.4, 16, 3.2, 4.3, 3.2, 4.3, 8, 8, 8.25, 8.25, 8.25, 8.25];
+
+    function getLogoSpanWidthPxExcel(colWidths) {
+      // Kolom A(0), B(1), C(2) penuh + 0.5 * Kolom D(3). Konversi kira-kira 7px per karakter Excel.
+      const charUnits = (colWidths[0] || 5) + (colWidths[1] || 5) + (colWidths[2] || 32) + 0.5 * (colWidths[3] || 36);
+      return Math.round(charUnits * 7.2);
+    }
+
+    function getLogoSpanPercentPdf(colPcts) {
+      const pct = (colPcts[0] || 0) + (colPcts[1] || 0) + (colPcts[2] || 0) + 0.5 * (colPcts[3] || 0);
+      return `${pct.toFixed(2)}%`;
+    }
+
+    function applyLogoHeaderRowsExcel(ws, colWidths) {
+      // Perbesar tinggi baris 1-5 agar logo (A sampai 1/2 D) tidak menabrak judul di baris 6
+      const rowHeights = [22, 22, 22, 28, 14];
+      rowHeights.forEach((h, i) => {
+        ws.getRow(i + 1).height = h;
+      });
+      return getLogoSpanWidthPxExcel(colWidths);
+    }
 
     // THEME
     function setTheme(mode) {
@@ -1772,9 +1793,28 @@
       const marginPct = grandOld > 0 ? ((marginRp / grandOld) * 100).toFixed(2) : '0.00';
       const grandColor = isRap ? (grandNew > grandOld ? '#dc2626' : (grandNew < grandOld ? '#16a34a' : '#ca8a04')) : c.grandTotalText;
       const marginColor = marginRp > 0 ? '#16a34a' : (marginRp < 0 ? '#dc2626' : '#ca8a04');
+      const logoSpanWidth = getLogoSpanPercentPdf(ADJ_COL_PCT_PDF);
 
       areaEl.innerHTML = `
         <div style="font-family:Calibri, Arial, sans-serif; color:#000; background:#fff; width:100%;">
+          <div style="margin-bottom:12px;">
+            <div style="width:${logoSpanWidth}; min-height:92px; padding-bottom:14px; display:flex; align-items:flex-end;">
+              ${logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo" style="max-width:100%; max-height:78px; width:auto; height:auto; object-fit:contain; display:block;" />` : ''}
+            </div>
+            <div style="padding-left:7%;">
+              <div style="font-size:15px; font-weight:700; color:${c.titleText}; margin-bottom:4px; text-align:left;">${escapeAttr(m.title || adjState.fileName || (isRap ? 'RAP' : 'MARK UP RAB'))}</div>
+              <table style="border-collapse:collapse; font-size:10.5px; width:auto;">
+                <tr>
+                  <td style="padding:1px 16px 1px 0; font-weight:600; vertical-align:top;">Venue</td>
+                  <td style="padding:1px 0; vertical-align:top;">: ${escapeAttr(m.venue || '-')}</td>
+                </tr>
+                <tr>
+                  <td style="padding:1px 16px 1px 0; font-weight:600; vertical-align:top;">Date</td>
+                  <td style="padding:1px 0; vertical-align:top;">: ${escapeAttr(m.date || '-')}</td>
+                </tr>
+              </table>
+            </div>
+          </div>
           <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
             <colgroup>
               <col style="width:2.8%;" />
@@ -1792,28 +1832,7 @@
               <col style="width:8.25%;" />
               <col style="width:8.25%;" />
             </colgroup>
-            <tbody>
-              <tr style="height:60px;">
-                <td colspan="4" style="vertical-align:middle; padding:2px 0;">
-                  ${logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo" style="max-height:56px; max-width:180px; object-fit:contain; display:block;" />` : ''}
-                </td>
-                <td colspan="10"></td>
-              </tr>
-              <tr style="height:8px;"><td colspan="14"></td></tr>
-              <tr>
-                <td colspan="2"></td>
-                <td colspan="12" style="font-size:15px; font-weight:700; color:${c.titleText}; padding:2px 0 4px 0;">${escapeAttr(m.title || adjState.fileName || (isRap ? 'RAP' : 'MARK UP RAB'))}</td>
-              </tr>
-              <tr style="font-size:10.5px;">
-                <td colspan="2"></td>
-                <td style="font-weight:600;">Venue</td>
-                <td colspan="11">: ${escapeAttr(m.venue || '-')}</td>
-              </tr>
-              <tr style="font-size:10.5px;">
-                <td colspan="2"></td>
-                <td style="font-weight:600; padding-bottom:6px;">Date</td>
-                <td colspan="11" style="padding-bottom:6px;">: ${escapeAttr(m.date || '-')}</td>
-              </tr>
+            <thead>
               <tr style="background:${c.headerBg}; color:${c.headerText}; font-size:9.5px; font-weight:700; text-align:center;">
                 <th style="border:1px solid #000; padding:5px 2px;">No</th>
                 <th colspan="2" style="border:1px solid #000; padding:5px 3px;">Subject</th>
@@ -1827,6 +1846,8 @@
                 <th style="border:1px solid #000; padding:5px 3px;">Total Lama</th>
                 <th style="border:1px solid #000; padding:5px 3px;">Total Baru</th>
               </tr>
+            </thead>
+            <tbody>
               ${rowsHtml}
               <tr style="background:${c.subTotalBg}; color:${c.subTotalText}; font-weight:700; font-size:10.5px;">
                 <td colspan="10" style="border:none; background:#fff;"></td>
@@ -1911,8 +1932,9 @@
             { key: 'I', width: 15 },  { key: 'J', width: 15 },  { key: 'K', width: 17 },  { key: 'L', width: 17 },
             { key: 'M', width: 19 },  { key: 'N', width: 19 }
           ];
+          const maxLogoW = applyLogoHeaderRowsExcel(ws, ADJ_COL_WIDTHS_EXCEL);
           if (sharedLogoId !== null) {
-            ws.addImage(sharedLogoId, { tl: { col: 0.1, row: 0.2 }, ext: { width: 185, height: 68 } });
+            ws.addImage(sharedLogoId, { tl: { col: 0.1, row: 0.25 }, ext: { width: maxLogoW, height: 78 } });
           }
           ws.mergeCells('C6:N6');
           const tc = ws.getCell('C6');
@@ -2273,8 +2295,8 @@
                             <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate"><span class="text-orange-500/90 font-medium">${escapeAttr(r.title || '-')}</span> • ${escapeAttr(r.venue || '-')} • ${(r.sheetCount || 1)} Sheet • Diperbarui ${new Date(r.updatedAt).toLocaleDateString('id-ID')}</p>
                           </div>
                           <div class="flex flex-wrap items-center gap-1.5">
-                            <button onclick="openShareExportModal('${r.id}')" title="Share / Export (Excel, PDF, WA)" class="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 transition">
-                              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                            <button onclick="openShareExportModal('${r.id}')" title="Export (Excel / PDF)" class="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 transition">
+                              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                             </button>
                             <button onclick="openRabFromDatabase('${r.id}')" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold transition">Buka</button>
                             <button onclick="duplicateRabInDatabase('${r.id}')" class="px-3 py-1.5 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs font-medium transition">Duplikat</button>
@@ -2557,12 +2579,13 @@
       const ppnPct = Number(m.ppnPercent) || 0;
       const ppnVal = usePpn ? Math.round(grandSub * (ppnPct / 100)) : 0;
       const grandTotal = grandSub + ppnVal;
+      const logoSpanWidth = getLogoSpanPercentPdf(RAB_COL_PCT_PDF);
 
       areaEl.innerHTML = `
         <div style="font-family:Calibri, Arial, sans-serif; color:#000; background:#fff; width:100%;">
-          <div style="margin-bottom:10px;">
-            <div style="min-height:58px; display:flex; align-items:center; margin-bottom:10px;">
-              ${logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo" style="max-height:58px; max-width:185px; object-fit:contain; display:block;" />` : ''}
+          <div style="margin-bottom:12px;">
+            <div style="width:${logoSpanWidth}; min-height:92px; padding-bottom:14px; display:flex; align-items:flex-end;">
+              ${logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo" style="max-width:100%; max-height:78px; width:auto; height:auto; object-fit:contain; display:block;" />` : ''}
             </div>
             <div style="padding-left:7%;">
               <div style="font-size:15px; font-weight:700; color:${c.titleText}; margin-bottom:4px; text-align:left;">${escapeAttr(m.title || '')}</div>
@@ -3130,127 +3153,271 @@
         <div class="flex justify-between gap-2 text-xs font-semibold text-zinc-900 dark:text-white"><span>${escapeAttr(t.subject)} — ${escapeAttr(t.notes)}</span><span class="text-orange-500">${formatRp(t.unitPrice)}</span></div>
         <div class="text-[10px] text-zinc-500">${(t.specs || []).length} spesifikasi otomatis</div>
       </button>`).join('');
-      const noteHtml = noteMatches.map(n => `<button type="button" onmousedown="updateItemField('${catId}','${itemId}','notes','${escapeAttr(n)}'); renderCategories(); hideSuggestions();" class="w-full text-left px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${escapeAttr(n)}</button>`).join('');
-      const html = tplHtml + noteHtml;
-      if (!html) return hideSuggestions();
-      dd.innerHTML = html; positionDropdown(inputEl);
+      const noteHtml = noteMatches.map(n => `<button type="button" onmousedown="updateItemField('${catId}','${itemId}','notes','${escapeAttr(n)}'); renderCategories(); hideSuggestions();" class="w-full text-left px-3 py-2 text-xs text-zinc-700 dark:text-zinc-300 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${escapeAttr(n)}</button>`).join('');
+      if (!tplHtml && !noteHtml) return hideSuggestions();
+      dd.innerHTML = tplHtml + noteHtml;
+      positionDropdown(inputEl);
     }
     function showNoteSuggestions(inputEl, targetType, catId, itemId, childId = '') {
       const q = (inputEl.value || '').trim().toLowerCase();
-      const matches = (masterData.noteSuggestions || []).filter(n => !q || n.toLowerCase().includes(q));
+      if (!q) return hideSuggestions();
+      const matches = (masterData.noteSuggestions || []).filter(n => n.toLowerCase().includes(q));
       const dd = document.getElementById('suggestionDropdown');
       if (!matches.length) return hideSuggestions();
       dd.innerHTML = matches.map(n => {
         const safe = escapeAttr(n);
-        const onSelect = targetType === 'child'
-          ? `updateChildField('${catId}','${itemId}','${childId}','notes','${safe}'); renderCategories(); hideSuggestions();`
-          : `updateItemField('${catId}','${itemId}','notes','${safe}'); renderCategories(); hideSuggestions();`;
-        return `<button type="button" onmousedown="${onSelect}" class="w-full text-left px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${safe}</button>`;
+        const onSelect = targetType === 'child' ? `updateChildField('${catId}','${itemId}','${childId}','notes','${safe}'); renderCategories(); hideSuggestions();` : `updateItemField('${catId}','${itemId}','notes','${safe}'); renderCategories(); hideSuggestions();`;
+        return `<button type="button" onmousedown="${onSelect}" class="w-full text-left px-3 py-2 text-xs text-zinc-700 dark:text-zinc-300 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-100 dark:border-zinc-800 last:border-b-0">${safe}</button>`;
       }).join('');
       positionDropdown(inputEl);
     }
     function applyTemplateToItem(catId, itemId, tplId) {
-      const cat = state.categories.find(c => c.id === catId);
-      const item = cat?.items.find(i => i.id === itemId);
       const tpl = (masterData.templates || []).find(t => t.id === tplId);
-      if (!item || !tpl) return;
+      const item = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId);
+      if (!tpl || !item) return;
       const prev = snapshotState();
-      item.subject = tpl.subject; item.notes = tpl.notes; item.qty = tpl.qty; item.unitQty = tpl.unitQty;
-      item.freq = tpl.freq; item.unitFreq = tpl.unitFreq; item.unitPrice = tpl.unitPrice;
-      item.children = (tpl.specs || []).map(s => ({ id: uid(), isSpecOnly: true, notes: s.notes, qty: s.qty, unitQty: s.unitQty, freq: '', unitFreq: '', unitPrice: '' }));
-      saveState(); pushHistory(prev); hideSuggestions(); renderCategories(); renderSummary(); showToast(`Template "${tpl.subject} ${tpl.notes}" diterapkan!`);
+      item.subject = tpl.subject; item.notes = tpl.notes; item.qty = tpl.qty; item.unitQty = tpl.unitQty; item.freq = tpl.freq; item.unitFreq = tpl.unitFreq; item.unitPrice = tpl.unitPrice;
+      item.children = (tpl.specs || []).map(sp => ({ id: uid(), isSpecOnly: true, notes: sp.notes, qty: sp.qty, unitQty: sp.unitQty, freq: '', unitFreq: '', unitPrice: '' }));
+      saveState(); pushHistory(prev); hideSuggestions(); renderCategories(); renderSummary(); showToast(`Template "${tpl.subject} — ${tpl.notes}" diterapkan!`);
     }
 
-    // SETTINGS TABS & MANAGERS
+    // SETTINGS PAGE TABS & MANAGERS
     function switchSettingsTab(tab) {
-      const tabs = ['categories','templates','subjects','notes','units','colors','ai','cloud','crew'];
-      tabs.forEach(t => {
-        const cap = t.charAt(0).toUpperCase() + t.slice(1);
-        document.getElementById(`settingsTab${cap}`)?.classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById(`tabBtn${cap}`);
-        if (btn) btn.className = t === tab
-          ? 'px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-orange-500 text-orange-500 transition shrink-0'
-          : 'px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0';
+      const map = { categories: 'Categories', templates: 'Templates', subjects: 'Subjects', notes: 'Notes', units: 'Units', colors: 'Colors', ai: 'Ai', crew: 'Crew' };
+      Object.entries(map).forEach(([k, suf]) => {
+        const panel = document.getElementById(`settingsTab${suf}`);
+        const btn = document.getElementById(`tabBtn${suf}`);
+        if (panel) panel.classList.toggle('hidden', k !== tab);
+        if (btn) btn.className = k === tab ? 'px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-orange-500 text-orange-500 transition shrink-0' : 'px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0';
       });
-      if (tab === 'crew' && typeof refreshCrewList === 'function') refreshCrewList();
+      if (tab === 'crew' && typeof renderCrewManagementList === 'function') {
+        renderCrewManagementList();
+      }
     }
     function renderCategorySuggestionsManager() {
       const el = document.getElementById('catSuggestionsList'); if (!el) return;
-      el.innerHTML = (masterData.categorySuggestions || []).map((c, i) => `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-800 dark:text-zinc-200"><span class="truncate">${escapeAttr(c)}</span><button onclick="masterData.categorySuggestions.splice(${i},1); saveMasterData(); renderCategorySuggestionsManager();" class="text-zinc-400 hover:text-red-500">✕</button></div>`).join('');
+      el.innerHTML = (masterData.categorySuggestions || []).map((c, i) => `<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 text-xs"><span class="truncate pr-2 text-zinc-800 dark:text-zinc-200">${escapeAttr(c)}</span><button onclick="masterData.categorySuggestions.splice(${i},1); saveMasterData(); renderCategorySuggestionsManager();" class="text-red-500 hover:text-red-400">✕</button></div>`).join('');
     }
     function addCategorySuggestion() {
       const inp = document.getElementById('newCatSuggestionInput'); const v = (inp?.value || '').trim(); if (!v) return;
-      masterData.categorySuggestions.push(v); saveMasterData(); inp.value = ''; renderCategorySuggestionsManager();
+      masterData.categorySuggestions.push(v); inp.value = ''; saveMasterData(); renderCategorySuggestionsManager(); showToast('Suggestion kategori ditambahkan.');
     }
     function renderSimpleSuggestionsManager(key, targetId) {
       const el = document.getElementById(targetId); if (!el) return;
-      el.innerHTML = (masterData[key] || []).map((v, i) => `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-800 dark:text-zinc-200"><span class="truncate">${escapeAttr(v)}</span><button onclick="masterData['${key}'].splice(${i},1); saveMasterData(); renderSimpleSuggestionsManager('${key}','${targetId}');" class="text-zinc-400 hover:text-red-500">✕</button></div>`).join('');
+      const arr = masterData[key] || [];
+      el.innerHTML = arr.map((v, i) => `<div class="flex items-center justify-between px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 text-xs"><span class="truncate pr-2 text-zinc-800 dark:text-zinc-200">${escapeAttr(v)}</span><button onclick="masterData['${key}'].splice(${i},1); saveMasterData(); renderSimpleSuggestionsManager('${key}','${targetId}');" class="text-red-500 hover:text-red-400">✕</button></div>`).join('');
     }
     function addSimpleSuggestion(key, inputId) {
       const inp = document.getElementById(inputId); const v = (inp?.value || '').trim(); if (!v) return;
       if (!Array.isArray(masterData[key])) masterData[key] = [];
-      masterData[key].push(v); saveMasterData(); inp.value = '';
-      renderSimpleSuggestionsManager('subjectSuggestions', 'subjectSuggestionsList');
-      renderSimpleSuggestionsManager('noteSuggestions', 'noteSuggestionsList');
-      renderSimpleSuggestionsManager('unitSuggestions', 'unitSuggestionsList');
+      masterData[key].push(v); inp.value = ''; saveMasterData();
+      const mapId = { subjectSuggestions: 'subjectSuggestionsList', noteSuggestions: 'noteSuggestionsList', unitSuggestions: 'unitSuggestionsList' };
+      renderSimpleSuggestionsManager(key, mapId[key]); showToast('Suggestion ditambahkan.');
     }
     function renderTemplatesManager() {
       const el = document.getElementById('templatesList'); if (!el) return;
-      el.innerHTML = (masterData.templates || []).map((tpl, ti) => `<div class="bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
-          <input type="text" value="${escapeAttr(tpl.subject)}" oninput="masterData.templates[${ti}].subject=this.value; saveMasterData();" placeholder="Subject" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
-          <input type="text" value="${escapeAttr(tpl.notes)}" oninput="masterData.templates[${ti}].notes=this.value; saveMasterData();" placeholder="Notes / Spec" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
-          <input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(tpl.unitPrice))}" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); masterData.templates[${ti}].unitPrice=num; saveMasterData();" placeholder="Unit Price" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-right tabular-nums text-zinc-900 dark:text-white" />
-          <button onclick="masterData.templates.splice(${ti},1); saveMasterData(); renderTemplatesManager();" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 text-red-500 text-xs font-semibold">Hapus</button>
+      el.innerHTML = (masterData.templates || []).map((t, ti) => `
+        <div class="bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
+            <input type="text" value="${escapeAttr(t.subject)}" oninput="masterData.templates[${ti}].subject=this.value; saveMasterData();" placeholder="Subject (mis: Sound System)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
+            <input type="text" value="${escapeAttr(t.notes)}" oninput="masterData.templates[${ti}].notes=this.value; saveMasterData();" placeholder="Varian (mis: 3000 Watt)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
+            <input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(t.unitPrice))}" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); masterData.templates[${ti}].unitPrice = num; saveMasterData();" placeholder="Unit Price" class="px-3 py-2 rounded-xl bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-right tabular-nums text-zinc-900 dark:text-white" />
+            <button onclick="masterData.templates.splice(${ti},1); saveMasterData(); renderTemplatesManager();" class="px-3 py-2 rounded-xl bg-red-500/15 text-red-500 text-xs font-semibold">Hapus</button>
+          </div>
+          <div class="space-y-1.5">
+            ${(t.specs || []).map((sp, si) => `
+              <div class="grid grid-cols-12 gap-2 items-center">
+                <input type="text" value="${escapeAttr(sp.notes)}" oninput="masterData.templates[${ti}].specs[${si}].notes=this.value; saveMasterData();" placeholder="Item spesifikasi" class="col-span-7 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
+                <input type="number" value="${escapeAttr(sp.qty)}" oninput="masterData.templates[${ti}].specs[${si}].qty=Number(this.value); saveMasterData();" class="col-span-2 px-2 py-1.5 rounded-lg bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-center text-zinc-900 dark:text-white" />
+                <input type="text" value="${escapeAttr(sp.unitQty)}" oninput="masterData.templates[${ti}].specs[${si}].unitQty=this.value; saveMasterData();" class="col-span-2 px-2 py-1.5 rounded-lg bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
+                <button onclick="masterData.templates[${ti}].specs.splice(${si},1); saveMasterData(); renderTemplatesManager();" class="col-span-1 text-red-500 text-xs">✕</button>
+              </div>
+            `).join('')}
+          </div>
+          <button onclick="masterData.templates[${ti}].specs.push({notes:'',qty:1,unitQty:'unit'}); saveMasterData(); renderTemplatesManager();" class="text-xs font-semibold text-orange-500 hover:text-orange-400">+ Baris Spesifikasi</button>
         </div>
-        <div class="space-y-1.5 pl-3 border-l-2 border-orange-500/40">
-          ${(tpl.specs || []).map((s, si) => `<div class="grid grid-cols-12 gap-2">
-            <input type="text" value="${escapeAttr(s.notes)}" oninput="masterData.templates[${ti}].specs[${si}].notes=this.value; saveMasterData();" class="col-span-7 px-2 py-1 rounded bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
-            <input type="number" value="${escapeAttr(s.qty)}" oninput="masterData.templates[${ti}].specs[${si}].qty=Number(this.value)||1; saveMasterData();" class="col-span-2 px-2 py-1 rounded bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-center text-zinc-900 dark:text-white" />
-            <input type="text" value="${escapeAttr(s.unitQty)}" oninput="masterData.templates[${ti}].specs[${si}].unitQty=this.value; saveMasterData();" class="col-span-2 px-2 py-1 rounded bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
-            <button onclick="masterData.templates[${ti}].specs.splice(${si},1); saveMasterData(); renderTemplatesManager();" class="col-span-1 text-zinc-400 hover:text-red-500 text-xs">✕</button>
-          </div>`).join('')}
-          <button onclick="masterData.templates[${ti}].specs.push({notes:'',qty:1,unitQty:'unit'}); saveMasterData(); renderTemplatesManager();" class="text-[11px] font-semibold text-orange-500 hover:underline">+ Baris Spec</button>
-        </div>
-      </div>`).join('');
+      `).join('');
     }
-    function addNewTemplate() { masterData.templates.unshift({ id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, specs: [] }); saveMasterData(); renderTemplatesManager(); }
+    function addNewTemplate() { masterData.templates.unshift({ id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, specs: [{ notes: '', qty: 1, unitQty: 'unit' }] }); saveMasterData(); renderTemplatesManager(); }
+    function resetMasterData() { masterData = getDefaultMasterData(); saveMasterData(); initSettingsPage('categories'); showToast('Master data direset ke default.'); }
     function renderExcelColorsManager() {
       const el = document.getElementById('excelColorsForm'); if (!el) return;
       const fields = [
-        ['titleBg','BG Judul'],['titleText','Teks Judul'],['headerBg','BG Header Tabel'],['headerText','Teks Header Tabel'],
-        ['categoryBg','BG Kategori'],['categoryText','Teks Kategori'],['subTotalBg','BG Sub Total & PPN'],['subTotalText','Teks Sub Total & PPN'],
-        ['grandTotalBg','BG Grand Total'],['grandTotalText','Teks Grand Total']
+        ['titleBg', 'Background Judul (Row 6)'], ['titleText', 'Teks Judul (Row 6)'],
+        ['headerBg', 'Background Header Tabel'], ['headerText', 'Teks Header Tabel'],
+        ['categoryBg', 'Background Baris Kategori'], ['categoryText', 'Teks Baris Kategori'],
+        ['subTotalBg', 'Background Sub Total & PPN'], ['subTotalText', 'Teks Sub Total & PPN'],
+        ['grandTotalBg', 'Background Grand Total'], ['grandTotalText', 'Teks Grand Total']
       ];
-      el.innerHTML = fields.map(([k, lbl]) => `<div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800"><span class="text-xs font-medium text-zinc-800 dark:text-zinc-200">${lbl}</span><input type="color" value="${escapeAttr(excelColors[k])}" oninput="excelColors['${k}']=this.value; saveExcelColors(); renderCategories();" class="w-9 h-7 rounded cursor-pointer bg-transparent border-0" /></div>`).join('');
+      el.innerHTML = fields.map(([k, label]) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800">
+          <span class="text-xs font-medium text-zinc-700 dark:text-zinc-300">${label}</span>
+          <input type="color" value="${escapeAttr(excelColors[k])}" oninput="excelColors['${k}']=this.value; saveExcelColors(); if (currentPage === 'editor') renderCategories();" class="w-10 h-8 rounded cursor-pointer bg-transparent border-0" />
+        </div>
+      `).join('');
     }
-    function resetExcelColors() { excelColors = getDefaultExcelColors(); saveExcelColors(); renderExcelColorsManager(); renderCategories(); showToast('Warna Excel direset ke default.'); }
-    function resetMasterData() { masterData = getDefaultMasterData(); saveMasterData(); initSettingsPage('categories'); showToast('Master Data direset.'); }
+    function resetExcelColors() { excelColors = getDefaultExcelColors(); saveExcelColors(); renderExcelColorsManager(); if (currentPage === 'editor') renderCategories(); showToast('Warna Excel direset ke default.'); }
 
-    // AI IMPORT LOADING & ERROR MODAL HELPERS
-    function showAiLoading(title = 'Memproses Import AI...', desc = 'Gemini sedang membaca struktur Excel dan memetakan kategori, item, serta spesifikasi otomatis.') {
-      const t = document.getElementById('aiLoadingTitle');
-      const d = document.getElementById('aiLoadingDesc');
-      if (t) t.textContent = title;
-      if (d) d.textContent = desc;
-      document.getElementById('aiLoadingOverlay')?.classList.remove('hidden');
-    }
-    function hideAiLoading() {
-      document.getElementById('aiLoadingOverlay')?.classList.add('hidden');
-    }
-    function showImportErrorModal(title, message) {
-      const t = document.getElementById('importErrorTitle');
-      const m = document.getElementById('importErrorMessage');
-      if (t) t.textContent = title || 'Gagal Import File';
-      if (m) m.textContent = message || 'Terjadi kesalahan saat membaca file.';
-      document.getElementById('importErrorModal')?.classList.remove('hidden');
-    }
-    function closeImportErrorModal() {
-      document.getElementById('importErrorModal')?.classList.add('hidden');
+    // EXPORT XLSX (EXCELJS)
+    async function exportXlsx() {
+      try {
+        const wb = new ExcelJS.Workbook();
+        let sharedLogoId = null;
+        if (logoDataUrl) {
+          const isPng = logoDataUrl.includes('image/png');
+          const ext = isPng ? 'png' : 'jpeg';
+          const base64Clean = String(logoDataUrl).replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+          sharedLogoId = wb.addImage({ base64: base64Clean, extension: ext });
+        }
+
+        const thinBorder = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+        const rpFmt = '_("Rp"* #,##0_);_("Rp"* \\(#,##0\\);_("Rp"* "-"_);_(@_)';
+
+        state.sheets.forEach((sh, shIdx) => {
+          const m = sh.meta || {};
+          const rawName = (m.sheetName || `RAB_${shIdx + 1}`).replace(/[:\\\/\?\*\[\]]/g, '').slice(0, 31);
+          const ws = wb.addWorksheet(rawName || `Sheet_${shIdx + 1}`);
+          ws.columns = [
+            { key: 'A', width: 5 }, { key: 'B', width: 5 }, { key: 'C', width: 34 }, { key: 'D', width: 42 },
+            { key: 'E', width: 6 }, { key: 'F', width: 8 }, { key: 'G', width: 6 }, { key: 'H', width: 8 },
+            { key: 'I', width: 16 }, { key: 'J', width: 18 }, { key: 'K', width: 20 }
+          ];
+          const maxLogoW = applyLogoHeaderRowsExcel(ws, RAB_COL_WIDTHS_EXCEL);
+          if (sharedLogoId !== null) {
+            ws.addImage(sharedLogoId, { tl: { col: 0.1, row: 0.25 }, ext: { width: maxLogoW, height: 78 } });
+          }
+          ws.mergeCells('C6:K6');
+          const tc = ws.getCell('C6');
+          tc.value = m.title || '';
+          tc.font = { name: 'Calibri', size: 16, bold: true, color: { argb: hexToArgb(excelColors.titleText, 'FF000000') } };
+          tc.alignment = { horizontal: 'left', vertical: 'middle' };
+
+          ws.getCell('C7').value = 'Venue'; ws.getCell('D7').value = ': ' + (m.venue || '');
+          ws.getCell('C8').value = 'Date'; ws.getCell('D8').value = ': ' + (m.date || '');
+
+          ['A10:A11','B10:C11','D10:D11','E10:F11','G10:H11','I10:I11','J10:J11','K10:K11'].forEach(rg => ws.mergeCells(rg));
+          [['A10','No'],['B10','Subject'],['D10','Notes'],['E10','Qty'],['G10','Freq'],['I10','Unit'],['J10','Sub Total'],['K10','Total']].forEach(([coord, text]) => {
+            const c = ws.getCell(coord); c.value = text;
+            c.font = { name: 'Calibri', size: 11, bold: true, color: { argb: hexToArgb(excelColors.headerText, 'FF000000') } };
+            c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(excelColors.headerBg, 'FFD9E1F2') } };
+          });
+          for (let r = 10; r <= 11; r++) for (let col = 1; col <= 11; col++) ws.getCell(r, col).border = thinBorder;
+
+          let row = 12; const catTotalCells = []; let grandSubVal = 0;
+
+          (sh.categories || []).forEach((cat, catIdx) => {
+            const catRow = row;
+            ws.mergeCells(`B${catRow}:J${catRow}`);
+            ws.getCell(`A${catRow}`).value = catIdx + 1; ws.getCell(`A${catRow}`).alignment = { horizontal: 'center', vertical: 'middle' };
+            ws.getCell(`B${catRow}`).value = cat.name;
+            for (let col = 1; col <= 11; col++) {
+              const cell = ws.getCell(catRow, col);
+              cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: hexToArgb(excelColors.categoryText, 'FF000000') } };
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(excelColors.categoryBg, 'FFEDEDED') } };
+              cell.border = thinBorder;
+            }
+            row++; const startItemRow = row; let catSumVal = 0;
+
+            (cat.items || []).forEach((item, itemIdx) => {
+              const iSub = (Number(item.qty) || 0) * (Number(item.freq) || 0) * (Number(item.unitPrice) || 0);
+              catSumVal += iSub;
+              ws.getCell(`B${row}`).value = itemIdx + 1; ws.getCell(`B${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
+              ws.getCell(`C${row}`).value = item.subject || '';
+              ws.getCell(`D${row}`).value = item.notes || '';
+              ws.getCell(`E${row}`).value = Number(item.qty) || 0; ws.getCell(`F${row}`).value = item.unitQty || '';
+              ws.getCell(`G${row}`).value = Number(item.freq) || 0; ws.getCell(`H${row}`).value = item.unitFreq || '';
+              ws.getCell(`I${row}`).value = Number(item.unitPrice) || 0; ws.getCell(`I${row}`).numFmt = rpFmt;
+              ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: iSub }; ws.getCell(`J${row}`).numFmt = rpFmt;
+              for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
+              row++;
+
+              (item.children || []).forEach(ch => {
+                const hasPrice = !ch.isSpecOnly && (Number(ch.unitPrice) || 0) > 0;
+                const cSub = hasPrice ? (Number(ch.qty) || 0) * (Number(ch.freq) || 0) * (Number(ch.unitPrice) || 0) : 0;
+                if (hasPrice) catSumVal += cSub;
+                ws.getCell(`D${row}`).value = ch.notes || '';
+                if (ch.qty !== '' && ch.qty !== undefined) ws.getCell(`E${row}`).value = Number(ch.qty) || 0;
+                ws.getCell(`F${row}`).value = ch.unitQty || '';
+                if (hasPrice) {
+                  ws.getCell(`G${row}`).value = Number(ch.freq) || 0;
+                  ws.getCell(`H${row}`).value = ch.unitFreq || '';
+                  ws.getCell(`I${row}`).value = Number(ch.unitPrice) || 0; ws.getCell(`I${row}`).numFmt = rpFmt;
+                  ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: cSub }; ws.getCell(`J${row}`).numFmt = rpFmt;
+                }
+                for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
+                row++;
+              });
+            });
+
+            const endItemRow = row - 1;
+            const totalCell = ws.getCell(`K${catRow}`);
+            totalCell.value = endItemRow >= startItemRow ? { formula: `SUM(J${startItemRow}:J${endItemRow})`, result: catSumVal } : 0;
+            totalCell.numFmt = rpFmt;
+            catTotalCells.push(`K${catRow}`);
+            grandSubVal += catSumVal;
+            row++;
+          });
+
+          const usePpn = m.includePpn !== false;
+          const ppnRate = (Number(m.ppnPercent) || 0) / 100;
+          const ppnVal = usePpn ? Math.round(grandSubVal * ppnRate) : 0;
+          const grandVal = grandSubVal + ppnVal;
+          const subRow = row;
+          const ppnRow = usePpn ? row + 1 : null;
+          const grandRow = usePpn ? row + 2 : row + 1;
+
+          ws.mergeCells(`I${subRow}:J${subRow}`); ws.getCell(`I${subRow}`).value = 'SUB TOTAL';
+          ws.getCell(`K${subRow}`).value = { formula: catTotalCells.length ? catTotalCells.join('+') : '0', result: grandSubVal };
+          if (usePpn) {
+            ws.mergeCells(`I${ppnRow}:J${ppnRow}`); ws.getCell(`I${ppnRow}`).value = `PPN (${m.ppnPercent ?? 11}%)`;
+            ws.getCell(`K${ppnRow}`).value = { formula: `K${subRow}*${ppnRate}`, result: ppnVal };
+          }
+          ws.mergeCells(`I${grandRow}:J${grandRow}`); ws.getCell(`I${grandRow}`).value = 'TOTAL';
+          ws.getCell(`K${grandRow}`).value = { formula: usePpn ? `K${subRow}+K${ppnRow}` : `K${subRow}`, result: grandVal };
+
+          const rowsToStyle = usePpn ? [subRow, ppnRow, grandRow] : [subRow, grandRow];
+          rowsToStyle.forEach(r => {
+            for (let col = 9; col <= 11; col++) {
+              const c = ws.getCell(r, col);
+              const isGrand = r === grandRow;
+              c.font = { name: 'Calibri', size: isGrand ? 13 : 12, bold: true, color: { argb: hexToArgb(isGrand ? excelColors.grandTotalText : excelColors.subTotalText, 'FF000000') } };
+              c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(isGrand ? excelColors.grandTotalBg : excelColors.subTotalBg, isGrand ? 'FFFFE699' : 'FFD9E1F2') } };
+              c.border = thinBorder;
+              if (col === 9) c.alignment = { horizontal: 'center', vertical: 'middle' };
+              if (col === 11) c.numFmt = rpFmt;
+            }
+          });
+        });
+
+        const buf = await wb.xlsx.writeBuffer();
+        const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        const exportBase = (state.fileName || state.sheets[0]?.meta?.sheetName || 'RAB').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
+        a.download = `${exportBase}.xlsx`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+        showToast(`Berhasil export ${exportBase}.xlsx (${state.sheets.length} sheet)!`);
+      } catch (err) { console.error(err); showToast('Gagal export XLSX: ' + err.message); }
     }
 
-    // EXPORT XLSX
-    async function buildRabWorkbookBuffer() {
+    // EXPORT MODAL (EXCEL & PDF)
+    let shareExportTargetId = '';
+    function openShareExportModal(rabId) {
+      const entry = rabDatabase.find(r => r.id === rabId);
+      if (!entry) return;
+      shareExportTargetId = rabId;
+      const lbl = document.getElementById('shareExportRabTitle');
+      if (lbl) lbl.textContent = entry.fileName || entry.title || 'RAB';
+      document.getElementById('shareExportModal')?.classList.remove('hidden');
+    }
+    function closeShareExportModal() {
+      shareExportTargetId = '';
+      document.getElementById('shareExportModal')?.classList.add('hidden');
+    }
+    async function buildRabWorkbookBuffer(rabEntry) {
+      const src = normalizeState(JSON.parse(JSON.stringify(rabEntry.data)));
       const wb = new ExcelJS.Workbook();
       let sharedLogoId = null;
       if (logoDataUrl) {
@@ -3262,7 +3429,7 @@
       const thinBorder = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
       const rpFmt = '_("Rp"* #,##0_);_("Rp"* \\(#,##0\\);_("Rp"* "-"_);_(@_)';
 
-      state.sheets.forEach((sh, shIdx) => {
+      src.sheets.forEach((sh, shIdx) => {
         const m = sh.meta || {};
         const rawName = (m.sheetName || `RAB_${shIdx + 1}`).replace(/[:\\\/\?\*\[\]]/g, '').slice(0, 31);
         const ws = wb.addWorksheet(rawName || `Sheet_${shIdx + 1}`);
@@ -3271,14 +3438,15 @@
           { key: 'E', width: 6 }, { key: 'F', width: 8 }, { key: 'G', width: 6 }, { key: 'H', width: 8 },
           { key: 'I', width: 16 }, { key: 'J', width: 18 }, { key: 'K', width: 20 }
         ];
+        const maxLogoW = applyLogoHeaderRowsExcel(ws, RAB_COL_WIDTHS_EXCEL);
         if (sharedLogoId !== null) {
-          ws.addImage(sharedLogoId, { tl: { col: 0.1, row: 0.2 }, ext: { width: 185, height: 68 } });
+          ws.addImage(sharedLogoId, { tl: { col: 0.1, row: 0.25 }, ext: { width: maxLogoW, height: 78 } });
         }
         ws.mergeCells('C6:K6');
-        const tc = ws.getCell('C6'); tc.value = m.title || '';
+        const tc = ws.getCell('C6');
+        tc.value = m.title || '';
         tc.font = { name: 'Calibri', size: 16, bold: true, color: { argb: hexToArgb(excelColors.titleText, 'FF000000') } };
         tc.alignment = { horizontal: 'left', vertical: 'middle' };
-
         ws.getCell('C7').value = 'Venue'; ws.getCell('D7').value = ': ' + (m.venue || '');
         ws.getCell('C8').value = 'Date'; ws.getCell('D8').value = ': ' + (m.date || '');
 
@@ -3291,9 +3459,10 @@
         });
         for (let r = 10; r <= 11; r++) for (let col = 1; col <= 11; col++) ws.getCell(r, col).border = thinBorder;
 
-        let row = 12; const catCells = []; let grandSubVal = 0;
+        let row = 12; const catTotalCells = []; let grandSubVal = 0;
         (sh.categories || []).forEach((cat, catIdx) => {
-          const catRow = row; ws.mergeCells(`B${catRow}:J${catRow}`);
+          const catRow = row;
+          ws.mergeCells(`B${catRow}:J${catRow}`);
           ws.getCell(`A${catRow}`).value = catIdx + 1; ws.getCell(`A${catRow}`).alignment = { horizontal: 'center', vertical: 'middle' };
           ws.getCell(`B${catRow}`).value = cat.name;
           for (let col = 1; col <= 11; col++) {
@@ -3304,28 +3473,28 @@
           }
           row++; const startItemRow = row; let catSumVal = 0;
           (cat.items || []).forEach((item, itemIdx) => {
-            const qVal = Number(item.qty) || 0, fVal = Number(item.freq) || 0, pVal = Number(item.unitPrice) || 0;
-            const iSub = qVal * fVal * pVal; catSumVal += iSub;
+            const iSub = (Number(item.qty) || 0) * (Number(item.freq) || 0) * (Number(item.unitPrice) || 0);
+            catSumVal += iSub;
             ws.getCell(`B${row}`).value = itemIdx + 1; ws.getCell(`B${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
-            ws.getCell(`C${row}`).value = item.subject || ''; ws.getCell(`D${row}`).value = item.notes || '';
-            ws.getCell(`E${row}`).value = qVal; ws.getCell(`F${row}`).value = item.unitQty || '';
-            ws.getCell(`G${row}`).value = fVal; ws.getCell(`H${row}`).value = item.unitFreq || '';
-            ws.getCell(`I${row}`).value = pVal; ws.getCell(`I${row}`).numFmt = rpFmt;
+            ws.getCell(`C${row}`).value = item.subject || '';
+            ws.getCell(`D${row}`).value = item.notes || '';
+            ws.getCell(`E${row}`).value = Number(item.qty) || 0; ws.getCell(`F${row}`).value = item.unitQty || '';
+            ws.getCell(`G${row}`).value = Number(item.freq) || 0; ws.getCell(`H${row}`).value = item.unitFreq || '';
+            ws.getCell(`I${row}`).value = Number(item.unitPrice) || 0; ws.getCell(`I${row}`).numFmt = rpFmt;
             ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: iSub }; ws.getCell(`J${row}`).numFmt = rpFmt;
             for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
             row++;
             (item.children || []).forEach(ch => {
-              const chHasPrice = (Number(ch.unitPrice) || 0) > 0;
-              const cq = Number(ch.qty) || 0;
-              const cf = chHasPrice ? (Number(ch.freq) || 1) : 0;
-              const cp = chHasPrice ? (Number(ch.unitPrice) || 0) : 0;
-              const cSub = chHasPrice ? (cq * cf * cp) : 0;
-              catSumVal += cSub;
+              const hasPrice = !ch.isSpecOnly && (Number(ch.unitPrice) || 0) > 0;
+              const cSub = hasPrice ? (Number(ch.qty) || 0) * (Number(ch.freq) || 0) * (Number(ch.unitPrice) || 0) : 0;
+              if (hasPrice) catSumVal += cSub;
               ws.getCell(`D${row}`).value = ch.notes || '';
-              ws.getCell(`E${row}`).value = cq; ws.getCell(`F${row}`).value = ch.unitQty || '';
-              if (chHasPrice) {
-                ws.getCell(`G${row}`).value = cf; ws.getCell(`H${row}`).value = ch.unitFreq || 'hari';
-                ws.getCell(`I${row}`).value = cp; ws.getCell(`I${row}`).numFmt = rpFmt;
+              if (ch.qty !== '' && ch.qty !== undefined) ws.getCell(`E${row}`).value = Number(ch.qty) || 0;
+              ws.getCell(`F${row}`).value = ch.unitQty || '';
+              if (hasPrice) {
+                ws.getCell(`G${row}`).value = Number(ch.freq) || 0;
+                ws.getCell(`H${row}`).value = ch.unitFreq || '';
+                ws.getCell(`I${row}`).value = Number(ch.unitPrice) || 0; ws.getCell(`I${row}`).numFmt = rpFmt;
                 ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: cSub }; ws.getCell(`J${row}`).numFmt = rpFmt;
               }
               for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
@@ -3336,26 +3505,29 @@
           const totalCell = ws.getCell(`K${catRow}`);
           totalCell.value = endItemRow >= startItemRow ? { formula: `SUM(J${startItemRow}:J${endItemRow})`, result: catSumVal } : 0;
           totalCell.numFmt = rpFmt;
-          catCells.push(`K${catRow}`); grandSubVal += catSumVal; row++;
+          catTotalCells.push(`K${catRow}`);
+          grandSubVal += catSumVal;
+          row++;
         });
-
         const usePpn = m.includePpn !== false;
         const ppnRate = (Number(m.ppnPercent) || 0) / 100;
         const ppnVal = usePpn ? Math.round(grandSubVal * ppnRate) : 0;
-        const grandTotalVal = grandSubVal + ppnVal;
-        const subRow = row, ppnRow = usePpn ? row + 1 : null, grandRow = usePpn ? row + 2 : row + 1;
+        const grandVal = grandSubVal + ppnVal;
+        const subRow = row;
+        const ppnRow = usePpn ? row + 1 : null;
+        const grandRow = usePpn ? row + 2 : row + 1;
         ws.mergeCells(`I${subRow}:J${subRow}`); ws.getCell(`I${subRow}`).value = 'SUB TOTAL';
-        ws.getCell(`K${subRow}`).value = { formula: catCells.length ? catCells.join('+') : '0', result: grandSubVal };
+        ws.getCell(`K${subRow}`).value = { formula: catTotalCells.length ? catTotalCells.join('+') : '0', result: grandSubVal };
         if (usePpn) {
           ws.mergeCells(`I${ppnRow}:J${ppnRow}`); ws.getCell(`I${ppnRow}`).value = `PPN (${m.ppnPercent ?? 11}%)`;
           ws.getCell(`K${ppnRow}`).value = { formula: `K${subRow}*${ppnRate}`, result: ppnVal };
         }
         ws.mergeCells(`I${grandRow}:J${grandRow}`); ws.getCell(`I${grandRow}`).value = 'TOTAL';
-        ws.getCell(`K${grandRow}`).value = { formula: usePpn ? `K${subRow}+K${ppnRow}` : `K${subRow}`, result: grandTotalVal };
-
+        ws.getCell(`K${grandRow}`).value = { formula: usePpn ? `K${subRow}+K${ppnRow}` : `K${subRow}`, result: grandVal };
         (usePpn ? [subRow, ppnRow, grandRow] : [subRow, grandRow]).forEach(r => {
           for (let col = 9; col <= 11; col++) {
-            const c = ws.getCell(r, col); const isGrand = r === grandRow;
+            const c = ws.getCell(r, col);
+            const isGrand = r === grandRow;
             c.font = { name: 'Calibri', size: isGrand ? 13 : 12, bold: true, color: { argb: hexToArgb(isGrand ? excelColors.grandTotalText : excelColors.subTotalText, 'FF000000') } };
             c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(isGrand ? excelColors.grandTotalBg : excelColors.subTotalBg, isGrand ? 'FFFFE699' : 'FFD9E1F2') } };
             c.border = thinBorder;
@@ -3364,540 +3536,354 @@
           }
         });
       });
-
-      const buf = await wb.xlsx.writeBuffer();
-      const exportBase = (state.fileName || state.sheets[0]?.meta?.sheetName || 'RAB').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
-      return { buf, exportBase };
-    }
-
-    async function exportXlsx() {
-      try {
-        const { buf, exportBase } = await buildRabWorkbookBuffer();
-        const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-        const a = document.createElement('a'); a.href = blobUrl; a.download = `${exportBase}.xlsx`; a.click();
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
-        showToast(`Berhasil export ${exportBase}.xlsx (${state.sheets.length} sheet)!`);
-      } catch (err) { console.error(err); showToast('Gagal export XLSX: ' + err.message); }
-    }
-
-    // SHARE EXPORT MODAL (DASHBOARD) WITH PREBUILT EXCEL FILE
-    let shareTargetRabId = '';
-    let prebuiltShareFile = null;
-    let prebuiltShareBuildPromise = null;
-    let prebuiltShareRabId = '';
-
-    function resetPrebuiltShareFile() {
-      prebuiltShareFile = null;
-      prebuiltShareBuildPromise = null;
-      prebuiltShareRabId = '';
-    }
-
-    async function prepareShareExcelFile(rabId) {
-      const entry = rabDatabase.find(r => r.id === rabId);
-      if (!entry) return null;
-      if (prebuiltShareRabId === rabId && prebuiltShareFile) return prebuiltShareFile;
-      if (prebuiltShareRabId === rabId && prebuiltShareBuildPromise) return prebuiltShareBuildPromise;
-
-      const prevState = normalizeState(JSON.parse(JSON.stringify({
-        dbId: state.dbId,
-        fileName: state.fileName,
-        activeSheetIndex: state.activeSheetIndex,
-        sheets: state.sheets
-      })));
-
-      prebuiltShareRabId = rabId;
-      prebuiltShareBuildPromise = (async () => {
-        state = normalizeState(JSON.parse(JSON.stringify(entry.data)));
-        state.dbId = entry.id;
-        if (entry.fileName) state.fileName = entry.fileName;
-        const { buf, exportBase } = await buildRabWorkbookBuffer();
-        const fileName = `${exportBase}.xlsx`;
-        const file = new File([buf], fileName, {
-          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-        });
-        state = prevState;
-        prebuiltShareFile = file;
-        return file;
-      })().finally(() => {
-        prebuiltShareBuildPromise = null;
-      });
-
-      return prebuiltShareBuildPromise;
-    }
-
-    function openShareExportModal(rabId) {
-      const entry = rabDatabase.find(r => r.id === rabId);
-      if (!entry) return;
-      shareTargetRabId = rabId;
-      resetPrebuiltShareFile();
-      const titleEl = document.getElementById('shareExportRabTitle');
-      if (titleEl) titleEl.textContent = entry.fileName || entry.title || 'File RAB';
-      const hintEl = document.getElementById('shareWaHint');
-      if (hintEl) hintEl.textContent = 'Menyiapkan file Excel... Jika browser menolak share langsung, file akan diunduh & WhatsApp dibuka.';
-      document.getElementById('shareExportModal')?.classList.remove('hidden');
-
-      prepareShareExcelFile(rabId)
-        .then((file) => {
-          if (shareTargetRabId === rabId && file && hintEl) {
-            hintEl.textContent = `Siap: ${file.name}. Klik Share Excel by WA untuk melampirkan langsung.`;
-          }
-        })
-        .catch((err) => {
-          console.warn('Prebuild share file gagal:', err);
-        });
-    }
-
-    function closeShareExportModal() {
-      shareTargetRabId = '';
-      resetPrebuiltShareFile();
-      document.getElementById('shareExportModal')?.classList.add('hidden');
-    }
-
-    function fallbackDownloadAndOpenWa(file, rabTitle) {
-      const blobUrl = URL.createObjectURL(file);
-      const a = document.createElement('a');
-      a.href = blobUrl;
-      a.download = file.name;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
-      const waText = encodeURIComponent(
-        `Halo, berikut file RAB *${rabTitle || 'RAB'}* (file Excel ${file.name} sudah diunduh, silakan lampirkan).`
-      );
-      window.open(`https://wa.me/?text=${waText}`, '_blank');
-      showToast('Excel diunduh & WhatsApp dibuka. Silakan lampirkan file.');
+      return wb.xlsx.writeBuffer();
     }
 
     async function doShareExport(mode) {
-      const entry = rabDatabase.find(r => r.id === shareTargetRabId);
+      const entry = rabDatabase.find(r => r.id === shareExportTargetId);
       if (!entry) return;
+      const baseName = (entry.fileName || entry.title || 'RAB').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
+      closeShareExportModal();
 
-      if (mode === 'wa_excel') {
-        const rabTitle = entry.fileName || entry.title || 'RAB';
-        let file = prebuiltShareFile;
-
-        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({
-              title: rabTitle,
-              text: `Berikut file RAB: ${rabTitle}`,
-              files: [file]
-            });
-            closeShareExportModal();
-            showToast('File Excel berhasil dibagikan ke WhatsApp!');
-            return;
-          } catch (shareErr) {
-            if (shareErr?.name === 'AbortError') return;
-            console.warn('Web Share API ditolak browser, pakai fallback download + WA:', shareErr);
-          }
-        }
-
+      if (mode === 'excel') {
         try {
-          if (!file) {
-            file = await prepareShareExcelFile(shareTargetRabId);
-          }
-          if (!file) throw new Error('File Excel tidak dapat dibuat.');
-
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            try {
-              await navigator.share({
-                title: rabTitle,
-                text: `Berikut file RAB: ${rabTitle}`,
-                files: [file]
-              });
-              closeShareExportModal();
-              showToast('File Excel berhasil dibagikan ke WhatsApp!');
-              return;
-            } catch (shareErr) {
-              if (shareErr?.name === 'AbortError') return;
-            }
-          }
-
-          fallbackDownloadAndOpenWa(file, rabTitle);
-          closeShareExportModal();
+          const buf = await buildRabWorkbookBuffer(entry);
+          const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = `${baseName}.xlsx`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+          showToast(`Berhasil export ${baseName}.xlsx`);
         } catch (err) {
-          console.error(err);
-          showToast('Gagal menyiapkan Excel untuk WA: ' + err.message);
+          showToast('Gagal export Excel: ' + err.message);
         }
         return;
       }
 
-      const prevState = normalizeState(JSON.parse(JSON.stringify({
-        dbId: state.dbId,
-        fileName: state.fileName,
-        activeSheetIndex: state.activeSheetIndex,
-        sheets: state.sheets
-      })));
-
-      state = normalizeState(JSON.parse(JSON.stringify(entry.data)));
-      state.dbId = entry.id;
-      if (entry.fileName) state.fileName = entry.fileName;
-      renderSheetTabs(); renderMeta(); renderCategories();
-
-      closeShareExportModal();
-      if (mode === 'excel') {
-        await exportXlsx();
-        state = prevState;
-        renderSheetTabs(); renderMeta(); renderCategories();
-      } else if (mode === 'pdf') {
-        exportPdf();
+      if (mode === 'pdf') {
+        const src = normalizeState(JSON.parse(JSON.stringify(entry.data)));
+        const prevSheets = state.sheets;
+        const prevActive = state.activeSheetIndex;
+        state.sheets = src.sheets;
+        state.activeSheetIndex = 0;
+        openPreviewModal();
+        setTimeout(() => {
+          window.print();
+          state.sheets = prevSheets;
+          state.activeSheetIndex = prevActive;
+        }, 180);
       }
     }
 
-    // IMPORT XLSX
-    function cellToPlainText(v) {
-      if (v === null || v === undefined) return '';
-      if (typeof v === 'object') {
-        if (Array.isArray(v.richText)) return v.richText.map(rt => rt.text || '').join('');
-        if (v.result !== undefined) return String(v.result ?? '');
-        if (v.text !== undefined) return String(v.text ?? '');
-      }
-      return String(v);
-    }
-    function cellToNumber(v) {
-      if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
-      const s = cellToPlainText(v).replace(/[^0-9.,-]/g, '').replace(/\.(?=\d{3}(?:\D|$))/g, '').replace(',', '.');
-      const n = Number(s);
-      return Number.isFinite(n) ? n : 0;
-    }
-
+    // IMPORT XLSX (STRICT)
     async function handleImportXlsx(e) {
       const file = e.target.files?.[0]; if (!file) return;
       try {
         const buf = await file.arrayBuffer();
-        const wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf);
+        const wb = new ExcelJS.Workbook();
+        await wb.xlsx.load(buf);
         const importedSheets = [];
 
         wb.worksheets.forEach((ws, wsIdx) => {
-          const media = wb.model?.media || [];
-          const imgs = ws.getImages ? ws.getImages() : [];
-          if (imgs.length && !logoDataUrl) {
-            const imgObj = imgs[0];
-            const mItem = media[Number(imgObj.imageId)];
-            if (mItem && mItem.buffer) {
-              const ext = (mItem.extension || 'png').toLowerCase() === 'jpg' ? 'jpeg' : (mItem.extension || 'png').toLowerCase();
-              const bytes = new Uint8Array(mItem.buffer);
-              let bin = '';
-              for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-              logoDataUrl = `data:image/${ext};base64,${btoa(bin)}`;
-              try { localStorage.setItem(LOGO_STORAGE_KEY, logoDataUrl); } catch (err) {}
+          const rows = [];
+          ws.eachRow({ includeEmpty: false }, (r, rowNumber) => {
+            const vals = [];
+            for (let c = 1; c <= 11; c++) vals.push(r.getCell(c).value);
+            rows.push({ rowNumber, vals });
+          });
+
+          const getText = (v) => {
+            if (!v) return '';
+            if (typeof v === 'object') {
+              if (v.richText) return v.richText.map(x => x.text).join('');
+              if (v.result !== undefined) return String(v.result);
+              if (v.text !== undefined) return String(v.text);
             }
-          }
+            return String(v);
+          };
+          const getNum = (v) => {
+            if (typeof v === 'number') return v;
+            if (typeof v === 'object' && v?.result !== undefined) return Number(v.result) || 0;
+            return Number(String(v || '').replace(/[^0-9.-]/g, '')) || 0;
+          };
 
-          const title = cellToPlainText(ws.getCell('C6').value).trim() || ws.name;
-          const venueRaw = cellToPlainText(ws.getCell('D7').value).trim();
-          const dateRaw = cellToPlainText(ws.getCell('D8').value).trim();
-          const venue = venueRaw.replace(/^:\s*/, '');
-          const date = dateRaw.replace(/^:\s*/, '');
-
-          let includePpn = false;
-          let ppnPercent = 11;
-          let startRow = 12;
-          for (let r = 1; r <= Math.min(20, ws.rowCount); r++) {
-            const b = cellToPlainText(ws.getCell(r, 2).value).toLowerCase();
-            const d = cellToPlainText(ws.getCell(r, 4).value).toLowerCase();
-            if (b.includes('subject') || d.includes('notes')) startRow = r + 1;
-          }
+          const title = getText(rows.find(r => r.rowNumber === 6)?.vals[2]).trim() || ws.name;
+          const venue = getText(rows.find(r => r.rowNumber === 7)?.vals[3]).replace(/^:\s*/, '').trim();
+          const date = getText(rows.find(r => r.rowNumber === 8)?.vals[3]).replace(/^:\s*/, '').trim();
 
           const categories = [];
-          let currentCat = null;
-          let lastItem = null;
+          let currentCat = null, lastItem = null;
 
-          for (let r = startRow; r <= ws.rowCount; r++) {
-            const a = cellToPlainText(ws.getCell(r, 1).value).trim();
-            const b = cellToPlainText(ws.getCell(r, 2).value).trim();
-            const c = cellToPlainText(ws.getCell(r, 3).value).trim();
-            const d = cellToPlainText(ws.getCell(r, 4).value).trim();
-            const eQty = ws.getCell(r, 5).value;
-            const fUnit = cellToPlainText(ws.getCell(r, 6).value).trim();
-            const gFreq = ws.getCell(r, 7).value;
-            const hUnit = cellToPlainText(ws.getCell(r, 8).value).trim();
-            const iPrice = ws.getCell(r, 9).value;
-            const iLabel = cellToPlainText(ws.getCell(r, 9).value).toLowerCase();
-            const jLabel = cellToPlainText(ws.getCell(r, 10).value).toLowerCase();
+          rows.forEach(({ rowNumber, vals }) => {
+            if (rowNumber < 12) return;
+            const colA = getText(vals[0]).trim(), colB = getText(vals[1]).trim(), colC = getText(vals[2]).trim(), colD = getText(vals[3]).trim();
+            const colE = vals[4], colF = getText(vals[5]).trim(), colG = vals[6], colH = getText(vals[7]).trim(), colI = vals[8];
+            const iText = colI ? getText(colI).trim() : '';
+            if (['SUB TOTAL', 'TOTAL'].includes(iText.toUpperCase()) || iText.toUpperCase().startsWith('PPN')) return;
 
-            if (iLabel.includes('ppn') || jLabel.includes('ppn')) {
-              includePpn = true;
-              const match = (iLabel + ' ' + jLabel).match(/(\d+(?:[.,]\d+)?)\s*%/);
-              if (match) ppnPercent = Number(match[1].replace(',', '.'));
-              continue;
+            if (/^\d+$/.test(colA) && colB) {
+              currentCat = { id: uid(), name: colB, items: [] };
+              categories.push(currentCat); lastItem = null; return;
             }
-            if (iLabel.includes('sub total') || jLabel.includes('sub total') || iLabel === 'total' || jLabel === 'total') continue;
-
-            const hasAny = a || b || c || d || cellToPlainText(eQty) || cellToPlainText(iPrice);
-            if (!hasAny) { lastItem = null; continue; }
-
-            if (a && !Number.isNaN(Number(a)) && b && !c) {
-              currentCat = { id: uid(), name: b, items: [] };
-              categories.push(currentCat);
-              lastItem = null;
-              continue;
+            if (!currentCat) return;
+            if (/^\d+$/.test(colB) && (colC || colD)) {
+              lastItem = { id: uid(), subject: colC, notes: colD, qty: getNum(colE) || 1, unitQty: colF || 'paket', freq: getNum(colG) || 1, unitFreq: colH || 'hari', unitPrice: getNum(colI), children: [] };
+              currentCat.items.push(lastItem);
+              autoLearnSuggestion('subjectSuggestions', colC); autoLearnSuggestion('noteSuggestions', colD); autoLearnSuggestion('unitSuggestions', colF); autoLearnSuggestion('unitSuggestions', colH);
+              return;
             }
-
-            if (b && !Number.isNaN(Number(b)) && (c || d)) {
-              if (!currentCat) { currentCat = { id: uid(), name: 'IMPORTED', items: [] }; categories.push(currentCat); }
-              const newItem = {
-                id: uid(), subject: c, notes: d,
-                qty: cellToNumber(eQty) || 1, unitQty: fUnit || 'paket',
-                freq: cellToNumber(gFreq) || 1, unitFreq: hUnit || 'hari',
-                unitPrice: cellToNumber(iPrice), children: []
-              };
-              currentCat.items.push(newItem);
-              lastItem = newItem;
-              continue;
+            if (lastItem && colD) {
+              const hasPrice = getNum(colI) > 0;
+              lastItem.children.push({ id: uid(), isSpecOnly: !hasPrice, notes: colD, qty: colE !== null && colE !== undefined ? getNum(colE) : 1, unitQty: colF || 'unit', freq: hasPrice ? (getNum(colG) || 1) : '', unitFreq: hasPrice ? (colH || 'hari') : '', unitPrice: hasPrice ? getNum(colI) : '' });
+              autoLearnSuggestion('noteSuggestions', colD);
             }
-
-            if (!b && !c && d && lastItem) {
-              const priceNum = cellToNumber(iPrice);
-              const isSpecOnly = !(priceNum > 0);
-              lastItem.children.push({
-                id: uid(), isSpecOnly, notes: d,
-                qty: cellToNumber(eQty) || 1, unitQty: fUnit || 'unit',
-                freq: isSpecOnly ? '' : (cellToNumber(gFreq) || 1),
-                unitFreq: isSpecOnly ? '' : (hUnit || 'hari'),
-                unitPrice: isSpecOnly ? '' : priceNum
-              });
-            }
-          }
+          });
 
           importedSheets.push({
             id: uid(),
-            meta: { sheetName: ws.name || `Sheet ${wsIdx + 1}`, title, venue, date, folderMonth: currentMonthStr(), includePpn, ppnPercent },
+            meta: { sheetName: ws.name || `Sheet ${wsIdx + 1}`, title, venue, date, folderMonth: currentMonthStr(), includePpn: true, ppnPercent: 11 },
             categories
           });
         });
 
         if (!importedSheets.length) {
-          showImportErrorModal('Format Excel Tidak Dikenali', 'Tidak ditemukan sheet atau baris data RAB yang bisa dibaca pada file ini.');
-          e.target.value = '';
+          showImportError('Format Excel Tidak Dikenali', 'Tidak ditemukan sheet atau baris item RAB yang valid pada file yang diunggah.');
           return;
         }
         const prev = snapshotState();
-        const baseName = file.name.replace(/\.xlsx$/i, '');
-        state = normalizeState({ dbId: uid(), fileName: baseName, activeSheetIndex: 0, sheets: importedSheets });
-        saveState(); pushHistory(prev); renderSheetTabs(); renderMeta(); renderCategories(); renderLogoPreview();
-        saveCurrentToDatabase();
-        showToast(`Import ${importedSheets.length} sheet berhasil & tersimpan ke Database!`);
+        const fileBaseName = file.name.replace(/\.xlsx$/i, '').trim() || 'RAB_Import';
+        state = normalizeState({ dbId: uid(), fileName: fileBaseName, activeSheetIndex: 0, sheets: importedSheets });
+        saveState(); pushHistory(prev);
+        renderSheetTabs(); renderMeta(); renderCategories();
+        switchPage('editor');
+        showToast(`Import berhasil! (${importedSheets.length} sheet)`);
       } catch (err) {
         console.error(err);
-        showImportErrorModal('Gagal Import XLSX', err?.message || 'File Excel rusak atau tidak valid.');
+        showImportError('Gagal Membaca File XLSX', err?.message || 'File rusak atau tidak dapat dibaca oleh parser Excel.');
       }
       e.target.value = '';
     }
 
-    // IMPORT XLSX WITH GEMINI AI
+    // IMPORT AI (GEMINI)
+    function setAiLoading(show, title = 'Memproses Import AI...', desc = 'Gemini sedang membaca struktur Excel dan memetakan kategori, item, serta spesifikasi otomatis.') {
+      const ov = document.getElementById('aiLoadingOverlay');
+      if (!ov) return;
+      const t = document.getElementById('aiLoadingTitle');
+      const d = document.getElementById('aiLoadingDesc');
+      if (t) t.textContent = title;
+      if (d) d.textContent = desc;
+      ov.classList.toggle('hidden', !show);
+    }
+
+    function showImportError(title, message) {
+      const t = document.getElementById('importErrorTitle');
+      const m = document.getElementById('importErrorMessage');
+      if (t) t.textContent = title || 'Gagal Import File';
+      if (m) m.textContent = message || 'Terjadi kesalahan saat mengimport file.';
+      document.getElementById('importErrorModal')?.classList.remove('hidden');
+    }
+
+    function closeImportErrorModal() {
+      document.getElementById('importErrorModal')?.classList.add('hidden');
+    }
+
     async function handleImportXlsxWithAI(e) {
       const file = e.target.files?.[0]; if (!file) return;
       const apiKey = getGeminiApiKey();
       if (!apiKey) {
-        showImportErrorModal('Gemini API Key Belum Diatur', 'Silakan masukkan Gemini API Key di menu Pengaturan -> AI Import terlebih dahulu.');
         e.target.value = '';
+        showImportError('Gemini API Key Belum Diatur', 'Silakan masukkan Gemini API Key di menu Pengaturan → AI Import terlebih dahulu.');
+        openSettingsModal('ai');
         return;
       }
-
-      showAiLoading('Menganalisis Excel dengan AI...', `Membaca "${file.name}" dan menyusun ulang struktur RAB secara otomatis.`);
+      setAiLoading(true, 'Membaca File Excel...', 'Mengekstrak sheet dan baris data sebelum dikirim ke Gemini.');
       try {
         const buf = await file.arrayBuffer();
-        const wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf);
-        const sheetsDump = wb.worksheets.map(ws => {
+        const wb = new ExcelJS.Workbook();
+        await wb.xlsx.load(buf);
+        const sheetsDump = [];
+        wb.worksheets.forEach(ws => {
           const rows = [];
-          for (let r = 1; r <= Math.min(ws.rowCount, 250); r++) {
-            const vals = [];
-            for (let c = 1; c <= Math.min(ws.columnCount, 14); c++) vals.push(cellToPlainText(ws.getCell(r, c).value).trim());
-            if (vals.some(v => v !== '')) rows.push(vals);
-          }
-          return { sheetName: ws.name, rows };
+          ws.eachRow({ includeEmpty: false }, r => {
+            const arr = [];
+            for (let c = 1; c <= 14; c++) {
+              const v = r.getCell(c).value;
+              arr.push(typeof v === 'object' && v !== null ? (v.result ?? v.text ?? v.richText?.map(x => x.text).join('') ?? '') : (v ?? ''));
+            }
+            if (arr.some(x => String(x).trim() !== '')) rows.push(arr);
+          });
+          sheetsDump.push({ sheetName: ws.name, rows: rows.slice(0, 250) });
         });
 
-        const prompt = `Kamu adalah parser RAB event. Ubah data Excel berikut menjadi JSON murni tanpa markdown:
-{"sheets":[{"sheetName":"...","title":"...","venue":"...","date":"...","includePpn":true,"ppnPercent":11,"categories":[{"name":"...","items":[{"subject":"...","notes":"...","qty":1,"unitQty":"paket","freq":1,"unitFreq":"hari","unitPrice":0,"children":[{"isSpecOnly":true,"notes":"...","qty":1,"unitQty":"unit","freq":"","unitFreq":"","unitPrice":""}]}]}]}]}
-Data: ${JSON.stringify(sheetsDump).slice(0, 35000)}`;
+        setAiLoading(true, 'Memproses Import AI...', 'Gemini sedang memetakan kategori, subject, notes, qty, freq, dan unit price.');
+        const prompt = `Ubah data Excel berikut menjadi JSON valid dengan struktur:
+{"sheets":[{"sheetName":"","meta":{"title":"","venue":"","date":"","includePpn":true,"ppnPercent":11},"categories":[{"name":"","items":[{"subject":"","notes":"","qty":1,"unitQty":"paket","freq":1,"unitFreq":"hari","unitPrice":0,"children":[{"isSpecOnly":true,"notes":"","qty":1,"unitQty":"unit","freq":"","unitFreq":"","unitPrice":""}]}]}]}]}
+Abaikan baris SUB TOTAL, PPN, dan TOTAL. Output HANYA JSON valid tanpa markdown.
+Data: ${JSON.stringify(sheetsDump)}`;
 
         const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
         });
         const data = await resp.json();
-        if (!resp.ok) throw new Error(data?.error?.message || 'Gagal menghubungi Gemini API');
-        let text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        text = text.replace(/```json|```/gi, '').trim();
-        const parsed = JSON.parse(text);
-        if (!Array.isArray(parsed.sheets) || !parsed.sheets.length) throw new Error('Struktur JSON AI kosong');
+        if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+        const parsed = JSON.parse(cleaned);
+        if (!Array.isArray(parsed.sheets) || !parsed.sheets.length) throw new Error('Struktur JSON AI tidak valid.');
 
         const prev = snapshotState();
-        const baseName = file.name.replace(/\.xlsx$/i, '');
+        const fileBaseName = file.name.replace(/\.xlsx$/i, '').trim() || 'RAB_AI_Import';
         state = normalizeState({
           dbId: uid(),
-          fileName: baseName,
+          fileName: fileBaseName,
           activeSheetIndex: 0,
           sheets: parsed.sheets.map((sh, i) => ({
             id: uid(),
-            meta: { sheetName: sh.sheetName || `Sheet ${i + 1}`, title: sh.title || '', venue: sh.venue || '', date: sh.date || '', folderMonth: currentMonthStr(), includePpn: sh.includePpn !== false, ppnPercent: Number(sh.ppnPercent) || 11 },
+            meta: { sheetName: sh.sheetName || `Sheet ${i + 1}`, title: sh.meta?.title || '', venue: sh.meta?.venue || '', date: sh.meta?.date || '', folderMonth: currentMonthStr(), includePpn: sh.meta?.includePpn !== false, ppnPercent: Number(sh.meta?.ppnPercent) || 11 },
             categories: (sh.categories || []).map(cat => ({
               id: uid(), name: cat.name || 'KATEGORI',
               items: (cat.items || []).map(it => ({
-                id: uid(), subject: it.subject || '', notes: it.notes || '', qty: Number(it.qty) || 1, unitQty: it.unitQty || 'paket',
-                freq: Number(it.freq) || 1, unitFreq: it.unitFreq || 'hari', unitPrice: Number(it.unitPrice) || 0,
-                children: (it.children || []).map(ch => ({
-                  id: uid(), isSpecOnly: ch.isSpecOnly !== false && !(Number(ch.unitPrice) > 0), notes: ch.notes || '',
-                  qty: Number(ch.qty) || 1, unitQty: ch.unitQty || 'unit', freq: ch.freq || '', unitFreq: ch.unitFreq || '', unitPrice: ch.unitPrice || ''
-                }))
+                id: uid(), subject: it.subject || '', notes: it.notes || '', qty: Number(it.qty) || 1, unitQty: it.unitQty || 'paket', freq: Number(it.freq) || 1, unitFreq: it.unitFreq || 'hari', unitPrice: Number(it.unitPrice) || 0,
+                children: (it.children || []).map(ch => ({ id: uid(), isSpecOnly: ch.isSpecOnly !== false && !(Number(ch.unitPrice) > 0), notes: ch.notes || '', qty: ch.qty ?? 1, unitQty: ch.unitQty || 'unit', freq: ch.freq ?? '', unitFreq: ch.unitFreq || '', unitPrice: ch.unitPrice ?? '' }))
               }))
             }))
           }))
         });
-        saveState(); pushHistory(prev); renderSheetTabs(); renderMeta(); renderCategories();
-        saveCurrentToDatabase();
-        hideAiLoading();
-        showToast(`Import AI berhasil (${state.sheets.length} sheet) & tersimpan ke Database!`);
+        saveState(); pushHistory(prev);
+        renderSheetTabs(); renderMeta(); renderCategories();
+        switchPage('editor');
+        showToast(`Import AI berhasil! (${state.sheets.length} sheet)`);
       } catch (err) {
         console.error(err);
-        hideAiLoading();
-        showImportErrorModal('Gagal Import AI (Gemini)', err?.message || 'Terjadi kesalahan saat memproses file dengan AI.');
+        showImportError('Gagal Import AI (Gemini)', err?.message || 'Respons AI tidak valid atau koneksi terputus.');
+      } finally {
+        setAiLoading(false);
+        e.target.value = '';
       }
-      e.target.value = '';
     }
 
     // INIT
     setTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'dark');
-    switchPage('editor');
-    renderSheetTabs();
-    renderMeta();
-    renderCategories();
-    renderDashboard();
-    saveDatabase();
-    updateHistoryButtons();
+    renderSheetTabs(); renderMeta(); renderCategories(); saveDatabase(); updateHistoryButtons();
   </script>
 
-  <!-- FIREBASE CLOUD SYNC (MODULE) -->
+  <!-- FIREBASE CLOUD SYNC & GOOGLE AUTH (MODULAR v11) -->
   <script type="module">
-    import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-    import { getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+    import { initializeApp, getApps } from '[https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js](https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js)';
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, collectionGroup } from '[https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js](https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js)';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from '[https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js](https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js)';
 
-    const FB_CFG_KEY = 'rab_studio_fb_config_v1';
-    const DEFAULT_CFG = {
-      apiKey: "AIzaSyAJDiHhRYlk_DSY44xDabbzML8R1Ig30TE",
-      authDomain: "bikin-rab.firebaseapp.com",
-      projectId: "bikin-rab",
-      storageBucket: "bikin-rab.firebasestorage.app",
-      messagingSenderId: "228570246695",
-      appId: "1:228570246695:web:dded6e6ab73df8ce2aa802",
-      measurementId: "G-RP12RT7BRY"
-    };
-    const APP_SCOPE = typeof __app_id !== 'undefined' ? __app_id : 'rab-studio';
-    window._fbModules = { doc, setDoc, getDoc, getDocs, deleteDoc, collection };
+    window._fbModules = { collection, doc, getDoc, getDocs, setDoc, deleteDoc, collectionGroup };
 
-    let currentUserProfile = null;
-    let isLoginInProgress = false;
-
-    function getConfiguredFirebaseConfig() {
+    function getSavedFirebaseConfig() {
       try {
-        const raw = localStorage.getItem(FB_CFG_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
-        }
+        const raw = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
       } catch (e) {}
-      return DEFAULT_CFG;
+      return DEFAULT_FIREBASE_CONFIG;
     }
 
-    function setLoginButtonsLoading(loading) {
-      isLoginInProgress = loading;
-      const gateBtn = document.getElementById('gateLoginBtn');
-      const gateLabel = document.getElementById('gateLoginLabel');
-      const sbBtn = document.getElementById('sidebarLoginBtn');
-      const mobBtn = document.getElementById('mobileAuthBtn');
-      if (gateBtn) gateBtn.disabled = loading;
-      if (gateLabel) gateLabel.textContent = loading ? 'Membuka Google Login...' : 'Masuk dengan Google';
-      if (sbBtn) {
-        sbBtn.disabled = loading;
-        sbBtn.textContent = loading ? 'Proses...' : 'Login Google';
-      }
-      if (mobBtn) {
-        mobBtn.disabled = loading;
-        mobBtn.textContent = loading ? '...' : 'Login';
-      }
+    function updateCloudStatusUI(connected = false, label = 'Belum Terhubung') {
+      const badge = document.getElementById('cloudStatusBadge');
+      if (!badge) return;
+      badge.textContent = label;
+      badge.className = connected
+        ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-500'
+        : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300';
     }
 
-    function showAuthError(message) {
+    let currentUserRole = 'crew';
+    let currentUserBlocked = false;
+    let crewUsersCache = [];
+    window.isCurrentUserAdmin = function () { return currentUserRole === 'admin'; };
+
+    function setAuthError(msg = '') {
       const box = document.getElementById('authErrorBox');
       if (!box) return;
-      if (!message) {
+      if (!msg) {
         box.textContent = '';
         box.classList.add('hidden');
-        return;
+      } else {
+        box.textContent = msg;
+        box.classList.remove('hidden');
       }
-      box.textContent = message;
-      box.classList.remove('hidden');
     }
 
-    function updateAuthUI(user, profile) {
+    function setAuthButtonsLoading(loading) {
+      const gateBtn = document.getElementById('gateLoginBtn');
+      const gateLabel = document.getElementById('gateLoginLabel');
+      const sideBtn = document.getElementById('sidebarLoginBtn');
+      if (gateBtn) gateBtn.disabled = loading;
+      if (sideBtn) sideBtn.disabled = loading;
+      if (gateLabel) gateLabel.textContent = loading ? 'Membuka Google Login...' : 'Masuk dengan Google';
+    }
+
+    function updateAuthUI(user) {
       const avatar = document.getElementById('sidebarUserAvatar');
       const nameEl = document.getElementById('sidebarUserName');
       const emailEl = document.getElementById('sidebarUserEmail');
       const roleBadge = document.getElementById('sidebarUserRoleBadge');
+      const crewTabBtn = document.getElementById('tabBtnCrew');
       const loginBtn = document.getElementById('sidebarLoginBtn');
       const logoutBtn = document.getElementById('sidebarLogoutBtn');
-      const mobBtn = document.getElementById('mobileAuthBtn');
-      const gate = document.getElementById('authGateOverlay');
+      const mobileAuthBtn = document.getElementById('mobileAuthBtn');
+      const gateOverlay = document.getElementById('authGateOverlay');
       const blockedOverlay = document.getElementById('blockedUserOverlay');
-      const crewTabBtn = document.getElementById('tabBtnCrew');
-
-      const role = (profile?.role || 'crew').toLowerCase();
-      const isBlocked = role === 'blocked' || profile?.blocked === true;
-      const isAdmin = role === 'admin';
 
       if (user) {
-        const displayName = user.displayName || user.email || 'User Google';
-        const initials = displayName.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase() || 'U';
-        if (avatar) {
-          avatar.innerHTML = user.photoURL
-            ? `<img src="${user.photoURL}" alt="Avatar" class="w-full h-full object-cover" />`
-            : initials;
-        }
-        if (nameEl) nameEl.textContent = displayName;
+        if (nameEl) nameEl.textContent = user.displayName || 'User Google';
         if (emailEl) emailEl.textContent = user.email || '';
-        if (roleBadge) {
-          roleBadge.textContent = isBlocked ? 'BLOCKED' : (isAdmin ? 'ADMIN' : 'CREW');
-          roleBadge.className = `inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
-            isBlocked ? 'bg-red-500/20 text-red-500' : (isAdmin ? 'bg-orange-500/20 text-orange-500' : 'bg-blue-500/15 text-blue-500')
-          }`;
-          roleBadge.classList.remove('hidden');
+        if (avatar) {
+          if (user.photoURL) {
+            avatar.innerHTML = `<img src="${escapeAttr(user.photoURL)}" alt="Avatar" class="w-full h-full object-cover" />`;
+          } else {
+            avatar.textContent = (user.displayName || user.email || 'U').slice(0, 2).toUpperCase();
+          }
         }
+        if (roleBadge) {
+          roleBadge.classList.remove('hidden');
+          roleBadge.textContent = currentUserBlocked ? 'BLOCKED' : currentUserRole.toUpperCase();
+          roleBadge.className = currentUserBlocked
+            ? 'inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-red-500/20 text-red-500'
+            : (currentUserRole === 'admin'
+              ? 'inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-orange-500/20 text-orange-500'
+              : 'inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-blue-500/20 text-blue-500');
+        }
+        if (crewTabBtn) crewTabBtn.classList.toggle('hidden', currentUserRole !== 'admin' || currentUserBlocked);
         if (loginBtn) loginBtn.classList.add('hidden');
         if (logoutBtn) logoutBtn.classList.remove('hidden');
-        if (mobBtn) {
-          mobBtn.textContent = 'Keluar';
-          mobBtn.onclick = () => window.logoutGoogle();
+        if (mobileAuthBtn) {
+          mobileAuthBtn.textContent = 'Keluar';
+          mobileAuthBtn.onclick = () => logoutGoogle();
         }
-        if (crewTabBtn) crewTabBtn.classList.toggle('hidden', !isAdmin);
-
-        if (isBlocked) {
-          blockedOverlay?.classList.remove('hidden');
-          gate?.classList.add('hidden');
+        if (blockedOverlay) blockedOverlay.classList.toggle('hidden', !currentUserBlocked);
+        if (gateOverlay) gateOverlay.classList.add('hidden');
+        if (!currentUserBlocked) {
+          switchPage(currentPage || 'editor');
+        } else {
           document.getElementById('page-dashboard')?.classList.add('hidden');
           document.getElementById('page-editor')?.classList.add('hidden');
           document.getElementById('page-adj')?.classList.add('hidden');
           document.getElementById('page-settings')?.classList.add('hidden');
-        } else {
-          blockedOverlay?.classList.add('hidden');
-          gate?.classList.add('hidden');
-          window.switchPage(currentPage || 'editor');
         }
       } else {
-        if (avatar) avatar.textContent = 'RS';
+        currentUserRole = 'crew';
+        currentUserBlocked = false;
         if (nameEl) nameEl.textContent = 'Belum Login';
         if (emailEl) emailEl.textContent = 'Masuk dengan Google';
         if (roleBadge) roleBadge.classList.add('hidden');
+        if (crewTabBtn) crewTabBtn.classList.add('hidden');
+        if (avatar) avatar.textContent = 'RS';
         if (loginBtn) loginBtn.classList.remove('hidden');
         if (logoutBtn) logoutBtn.classList.add('hidden');
-        if (mobBtn) {
-          mobBtn.textContent = 'Login';
-          mobBtn.onclick = () => window.loginWithGoogle();
+        if (mobileAuthBtn) {
+          mobileAuthBtn.textContent = 'Login';
+          mobileAuthBtn.onclick = () => loginWithGoogle();
         }
-        if (crewTabBtn) crewTabBtn.classList.add('hidden');
-        blockedOverlay?.classList.add('hidden');
-        gate?.classList.remove('hidden');
+        if (blockedOverlay) blockedOverlay.classList.add('hidden');
+        if (gateOverlay) gateOverlay.classList.remove('hidden');
         document.getElementById('page-dashboard')?.classList.add('hidden');
         document.getElementById('page-editor')?.classList.add('hidden');
         document.getElementById('page-adj')?.classList.add('hidden');
@@ -3905,240 +3891,70 @@ Data: ${JSON.stringify(sheetsDump).slice(0, 35000)}`;
       }
     }
 
-    window.isCurrentUserAdmin = function () {
-      return (currentUserProfile?.role || '').toLowerCase() === 'admin';
-    };
-
     async function ensureUserProfile(user) {
-      if (!fbDb || !user) return { role: 'crew', blocked: false };
-      const ref = doc(fbDb, 'artifacts', APP_SCOPE, 'users_directory', user.uid);
-      let snap;
-      try {
-        snap = await getDoc(ref);
-      } catch (readErr) {
-        console.warn('Gagal baca users_directory, pakai profil fallback:', readErr);
-        return { uid: user.uid, email: user.email || '', name: user.displayName || '', role: 'crew', blocked: false };
-      }
-
+      if (!fbDb || !user) return;
+      const userRef = doc(fbDb, 'artifacts', APP_ID, 'users_directory', user.uid);
+      const snap = await getDoc(userRef);
+      const nowIso = new Date().toISOString();
       if (!snap.exists()) {
         const profile = {
           uid: user.uid,
           email: user.email || '',
-          name: user.displayName || '',
+          displayName: user.displayName || 'Crew',
           photoURL: user.photoURL || '',
           role: 'crew',
           blocked: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString()
+          createdAt: nowIso,
+          lastLoginAt: nowIso
         };
-        try {
-          await setDoc(ref, profile);
-        } catch (writeErr) {
-          console.warn('Gagal buat profil awal di users_directory:', writeErr);
-        }
-        return profile;
-      }
-
-      const existing = snap.data() || {};
-      const updated = {
-        ...existing,
-        uid: user.uid,
-        email: user.email || existing.email || '',
-        name: user.displayName || existing.name || '',
-        photoURL: user.photoURL || existing.photoURL || '',
-        updatedAt: new Date().toISOString()
-      };
-      try {
-        await setDoc(ref, updated, { merge: true });
-      } catch (mergeErr) {
-        console.warn('Gagal update last login di users_directory:', mergeErr);
-      }
-      return updated;
-    }
-
-    async function loadSharedSettingsFromCloud() {
-      if (!fbDb || !fbUser) return;
-      try {
-        const sharedRef = doc(fbDb, 'artifacts', APP_SCOPE, 'shared_settings', 'app');
-        const sharedSnap = await getDoc(sharedRef);
-        const sharedData = sharedSnap.exists() ? (sharedSnap.data() || {}) : {};
-
-        let legacyUserData = {};
-        try {
-          const userSettingsRef = doc(fbDb, 'artifacts', APP_SCOPE, 'users', fbUser.uid, 'settings', 'app');
-          const userSnap = await getDoc(userSettingsRef);
-          if (userSnap.exists()) legacyUserData = userSnap.data() || {};
-        } catch (e) {}
-
-        const defMaster = getDefaultMasterData();
-        const defColors = getDefaultExcelColors();
-
-        const mergeUniqueStrings = (baseArr, ...lists) => {
-          const out = [];
-          const seen = new Set();
-          [baseArr, ...lists].forEach(arr => {
-            if (!Array.isArray(arr)) return;
-            arr.forEach(item => {
-              const v = String(item || '').trim();
-              if (!v) return;
-              const key = v.toLowerCase();
-              if (!seen.has(key)) {
-                seen.add(key);
-                out.push(v);
-              }
-            });
-          });
-          return out;
-        };
-
-        const mergeTemplates = (baseTpls, ...lists) => {
-          const map = new Map();
-          [baseTpls, ...lists].forEach(arr => {
-            if (!Array.isArray(arr)) return;
-            arr.forEach(t => {
-              if (!t || (!t.subject && !t.notes)) return;
-              const key = `${String(t.subject || '').trim().toLowerCase()}__${String(t.notes || '').trim().toLowerCase()}`;
-              if (!map.has(key)) {
-                map.set(key, { ...t, id: t.id || uid(), specs: Array.isArray(t.specs) ? t.specs : [] });
-              }
-            });
-          });
-          return Array.from(map.values());
-        };
-
-        const mergedMaster = {
-          categorySuggestions: mergeUniqueStrings(defMaster.categorySuggestions, legacyUserData.masterData?.categorySuggestions, sharedData.masterData?.categorySuggestions),
-          subjectSuggestions: mergeUniqueStrings(defMaster.subjectSuggestions, legacyUserData.masterData?.subjectSuggestions, sharedData.masterData?.subjectSuggestions),
-          noteSuggestions: mergeUniqueStrings(defMaster.noteSuggestions, legacyUserData.masterData?.noteSuggestions, sharedData.masterData?.noteSuggestions),
-          unitSuggestions: mergeUniqueStrings(defMaster.unitSuggestions, legacyUserData.masterData?.unitSuggestions, sharedData.masterData?.unitSuggestions),
-          templates: mergeTemplates(defMaster.templates, legacyUserData.masterData?.templates, sharedData.masterData?.templates)
-        };
-
-        const mergedColors = {
-          ...defColors,
-          ...(legacyUserData.excelColors || {}),
-          ...(sharedData.excelColors || {})
-        };
-
-        masterData = mergedMaster;
-        excelColors = mergedColors;
-        window._cloudGeminiKey = sharedData.geminiApiKey || legacyUserData.geminiApiKey || '';
-
-        if (!sharedSnap.exists() && (legacyUserData.masterData || legacyUserData.excelColors || legacyUserData.geminiApiKey)) {
-          await setDoc(sharedRef, {
-            masterData: mergedMaster,
-            excelColors: mergedColors,
-            geminiApiKey: window._cloudGeminiKey,
-            updatedAt: new Date().toISOString(),
-            updatedBy: fbUser.uid
-          }, { merge: true });
-        }
-
-        const kEl = document.getElementById('geminiApiKeyInput');
-        if (kEl) kEl.value = window._cloudGeminiKey;
-        renderCategories();
-        renderSummary();
-      } catch (err) {
-        console.warn('Gagal memuat shared settings dari Cloud:', err);
-      }
-    }
-
-    window.saveSettingsToCloud = async function () {
-      if (!fbDb || !fbUser) return;
-      try {
-        const sharedRef = doc(fbDb, 'artifacts', APP_SCOPE, 'shared_settings', 'app');
-        await setDoc(sharedRef, {
-          masterData,
-          excelColors,
-          geminiApiKey: window._cloudGeminiKey || '',
-          updatedAt: new Date().toISOString(),
-          updatedBy: fbUser.uid
+        await setDoc(userRef, profile);
+        currentUserRole = 'crew';
+        currentUserBlocked = false;
+      } else {
+        const data = snap.data() || {};
+        currentUserRole = data.role === 'admin' ? 'admin' : 'crew';
+        currentUserBlocked = !!data.blocked;
+        await setDoc(userRef, {
+          email: user.email || data.email || '',
+          displayName: user.displayName || data.displayName || 'Crew',
+          photoURL: user.photoURL || data.photoURL || '',
+          lastLoginAt: nowIso
         }, { merge: true });
-      } catch (err) {
-        console.warn('Gagal simpan shared settings ke Cloud:', err);
       }
-    };
-
-    window.updateCloudStatusUI = function (statusText, isConnected) {
-      const badge = document.getElementById('cloudStatusBadge');
-      if (!badge) return;
-      if (statusText) badge.textContent = statusText;
-      else badge.textContent = isConnected ? 'Terhubung (Firestore)' : 'Belum Terhubung';
-      badge.className = isConnected
-        ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-500'
-        : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300';
-    };
-
-    window.initFirebaseCloud = function (customConfig) {
-      const cfg = customConfig || getConfiguredFirebaseConfig();
-      if (!cfg || !cfg.apiKey || !cfg.projectId) {
-        window.updateCloudStatusUI('Config Kosong', false);
-        return false;
-      }
-      try {
-        const appName = 'rab_studio_cloud';
-        const existing = getApps().find(a => a.name === appName);
-        const app = existing || initializeApp(cfg, appName);
-        fbDb = getFirestore(app);
-        fbAuth = getAuth(app);
-        window.updateCloudStatusUI('Siap (Auth)', true);
-
-        onAuthStateChanged(fbAuth, async (user) => {
-          fbUser = user || null;
-          setLoginButtonsLoading(false);
-          if (user) {
-            showAuthError('');
-            const profile = await ensureUserProfile(user);
-            currentUserProfile = profile;
-            updateAuthUI(user, profile);
-            const isBlocked = (profile?.role || '').toLowerCase() === 'blocked' || profile?.blocked === true;
-            if (!isBlocked) {
-              await loadSharedSettingsFromCloud();
-              await window.syncDatabaseFromCloud();
-            }
-          } else {
-            currentUserProfile = null;
-            updateAuthUI(null, null);
-          }
-        });
-        return true;
-      } catch (err) {
-        console.error('Firebase init error:', err);
-        window.updateCloudStatusUI('Error Config', false);
-        return false;
-      }
-    };
+    }
 
     window.loginWithGoogle = async function () {
-      if (isLoginInProgress) return;
-      showAuthError('');
-      if (!fbAuth) window.initFirebaseCloud();
-      if (!fbAuth) {
-        const msg = 'Firebase Auth belum siap. Cek konfigurasi Firebase.';
-        showAuthError(msg);
-        showToast(msg);
-        return;
-      }
-      setLoginButtonsLoading(true);
+      setAuthError('');
+      setAuthButtonsLoading(true);
       try {
+        if (!fbAuth) initFirebaseCloud(getSavedFirebaseConfig());
+        if (!fbAuth) {
+          throw new Error('Firebase Auth belum siap. Cek konfigurasi Firebase.');
+        }
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
         await signInWithPopup(fbAuth, provider);
-        showToast('Berhasil login dengan Google!');
       } catch (err) {
-        console.error(err);
-        setLoginButtonsLoading(false);
+        console.error('Login Google gagal:', err);
         const code = err?.code || '';
-        let msg = err?.message || 'Gagal login Google';
-        if (code === 'auth/unauthorized-domain') {
-          msg = `Domain "${window.location.hostname}" belum diizinkan di Firebase Console -> Authentication -> Settings -> Authorized domains.`;
-        } else if (code === 'auth/popup-blocked') {
-          msg = 'Popup login diblokir browser. Izinkan popup untuk situs ini lalu coba lagi.';
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+          try {
+            const provider = new GoogleAuthProvider();
+            await signInWithRedirect(fbAuth, provider);
+            return;
+          } catch (redirErr) {
+            setAuthError('Gagal membuka login Google: ' + (redirErr?.message || redirErr));
+          }
+        } else if (code === 'auth/unauthorized-domain') {
+          setAuthError('Domain ini belum diizinkan di Firebase Console → Authentication → Settings → Authorized domains.');
         } else if (code === 'auth/popup-closed-by-user') {
-          msg = 'Jendela login Google ditutup sebelum selesai.';
+          setAuthError('Jendela login Google ditutup sebelum selesai.');
+        } else {
+          setAuthError('Login Google gagal: ' + (err?.message || code || 'Unknown error'));
         }
-        showAuthError(msg);
-        showToast('Gagal login Google: ' + msg);
+        showToast('Login Google gagal.');
+      } finally {
+        setAuthButtonsLoading(false);
       }
     };
 
@@ -4146,161 +3962,230 @@ Data: ${JSON.stringify(sheetsDump).slice(0, 35000)}`;
       if (!fbAuth) return;
       try {
         await signOut(fbAuth);
-        fbUser = null;
-        currentUserProfile = null;
-        rabDatabase = [];
-        saveDatabase();
-        updateAuthUI(null, null);
         showToast('Berhasil keluar dari akun Google.');
       } catch (err) {
-        console.error(err);
         showToast('Gagal logout: ' + err.message);
       }
     };
 
-    window.connectFirebaseFromUI = function () {
-      const raw = (document.getElementById('firebaseConfigInput')?.value || '').trim();
-      if (!raw) return showToast('Tempel firebaseConfig JSON terlebih dahulu.');
-      try {
-        const parsed = JSON.parse(raw);
-        localStorage.setItem(FB_CFG_KEY, JSON.stringify(parsed));
-        if (window.initFirebaseCloud(parsed)) {
-          showToast('Firebase tersimpan & terhubung!');
-        }
-      } catch (err) {
-        showToast('Format JSON tidak valid: ' + err.message);
-      }
-    };
-
-    window.disconnectFirebase = function () {
-      localStorage.removeItem(FB_CFG_KEY);
-      fbDb = null;
-      window.updateCloudStatusUI('Terputus', false);
-      showToast('Koneksi Firebase dihapus.');
-    };
-
-    const origSaveCurrentToDatabase = window.saveCurrentToDatabase;
-    window.saveCurrentToDatabase = async function () {
-      if (!fbUser) {
-        showToast('Silakan login Google terlebih dahulu.');
-        return;
-      }
-      origSaveCurrentToDatabase();
+    async function loadSharedSettingsFromCloud() {
       if (!fbDb) return;
-      const entry = rabDatabase.find(r => r.id === state.dbId);
-      if (!entry) return;
-      entry.ownerId = fbUser.uid;
-      entry.ownerEmail = fbUser.email || '';
-      entry.ownerName = fbUser.displayName || '';
       try {
-        await setDoc(doc(fbDb, 'artifacts', APP_SCOPE, 'users', fbUser.uid, 'rab_docs', entry.id), entry);
-        window.updateCloudStatusUI('Tersinkron', true);
-      } catch (err) {
-        console.error('Firestore save error:', err);
-        window.updateCloudStatusUI('Gagal Sync', false);
-      }
-    };
-
-    window.syncDatabaseFromCloud = async function () {
-      if (!fbDb || !fbUser) return;
-      try {
-        const isAdmin = window.isCurrentUserAdmin();
-        const cloudDocs = [];
-
-        if (isAdmin) {
-          const usersSnap = await getDocs(collection(fbDb, 'artifacts', APP_SCOPE, 'users'));
-          for (const uDoc of usersSnap.docs) {
-            const uidKey = uDoc.id;
-            const docsSnap = await getDocs(collection(fbDb, 'artifacts', APP_SCOPE, 'users', uidKey, 'rab_docs'));
-            docsSnap.forEach(d => {
-              const val = d.data();
-              if (val && val.id) {
-                cloudDocs.push({ ...val, ownerId: val.ownerId || uidKey });
-              }
-            });
-          }
-        } else {
-          const snap = await getDocs(collection(fbDb, 'artifacts', APP_SCOPE, 'users', fbUser.uid, 'rab_docs'));
-          snap.forEach(d => {
-            const val = d.data();
-            if (val && val.id) {
-              cloudDocs.push({ ...val, ownerId: val.ownerId || fbUser.uid });
-            }
-          });
+        const ref = doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app');
+        const snap = await getDoc(ref);
+        if (!snap.exists()) return;
+        const d = snap.data() || {};
+        if (d.masterData) {
+          masterData = { ...getDefaultMasterData(), ...d.masterData };
+          localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(masterData));
         }
+        if (d.excelColors) {
+          excelColors = { ...getDefaultExcelColors(), ...d.excelColors };
+          localStorage.setItem(COLORS_STORAGE_KEY, JSON.stringify(excelColors));
+        }
+        if (typeof d.geminiApiKey === 'string') {
+          window._cloudGeminiKey = d.geminiApiKey;
+        }
+        if (currentPage === 'editor') renderCategories();
+        if (currentPage === 'settings') initSettingsPage('categories');
+      } catch (e) {
+        console.error('Gagal load shared settings:', e);
+      }
+    }
 
-        const mergedMap = new Map();
-        cloudDocs.forEach(d => mergedMap.set(d.id, d));
-        rabDatabase = Array.from(mergedMap.values()).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-        saveDatabase();
-        if (currentPage === 'dashboard') renderDashboard();
-        window.updateCloudStatusUI('Tersinkron', true);
-      } catch (err) {
-        console.error('Firestore sync error:', err);
-        window.updateCloudStatusUI('Error Sync', false);
+    window.saveSettingsToCloud = async function () {
+      if (!fbDb || !fbUser || currentUserBlocked) return;
+      try {
+        const ref = doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app');
+        await setDoc(ref, {
+          masterData,
+          excelColors,
+          geminiApiKey: getGeminiApiKey(),
+          updatedAt: new Date().toISOString(),
+          updatedBy: fbUser.uid
+        }, { merge: true });
+      } catch (e) {
+        console.error('Gagal simpan shared settings:', e);
       }
     };
 
     window.refreshCrewList = async function () {
-      const container = document.getElementById('crewManagementList');
-      if (!container) return;
-      if (!fbDb || !fbUser || !window.isCurrentUserAdmin()) {
-        container.innerHTML = `<div class="text-xs text-zinc-500">Hanya Admin yang dapat mengakses Manajemen Crew.</div>`;
+      if (!fbDb || !fbUser || currentUserRole !== 'admin') return;
+      try {
+        const snap = await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users_directory'));
+        crewUsersCache = snap.docs.map(d => ({ uid: d.id, ...(d.data() || {}) }));
+        renderCrewManagementList();
+      } catch (e) {
+        console.error('Gagal memuat daftar crew:', e);
+        showToast('Gagal memuat daftar crew.');
+      }
+    };
+
+    window.renderCrewManagementList = function () {
+      const el = document.getElementById('crewManagementList');
+      if (!el) return;
+      if (!crewUsersCache.length) {
+        el.innerHTML = `<div class="text-xs text-zinc-500 py-6 text-center">Belum ada data user. Klik Refresh Daftar.</div>`;
         return;
       }
-      try {
-        const snap = await getDocs(collection(fbDb, 'artifacts', APP_SCOPE, 'users_directory'));
-        const users = [];
-        snap.forEach(d => users.push(d.data()));
-        if (!users.length) {
-          container.innerHTML = `<div class="text-xs text-zinc-500">Belum ada user terdaftar.</div>`;
-          return;
-        }
-        container.innerHTML = users.map(u => {
-          const role = (u.role || 'crew').toLowerCase();
-          const isSelf = u.uid === fbUser.uid;
-          return `
-            <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800">
-              <div class="min-w-0">
-                <p class="text-sm font-bold text-zinc-900 dark:text-white truncate">${escapeAttr(u.name || u.email || u.uid)} ${isSelf ? '<span class="text-[10px] text-orange-500">(Anda)</span>' : ''}</p>
-                <p class="text-xs text-zinc-500 truncate">${escapeAttr(u.email || '-')}</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <select onchange="window.updateUserRole('${u.uid}', this.value)" ${isSelf ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                  <option value="admin" ${role === 'admin' ? 'selected' : ''}>Admin</option>
-                  <option value="crew" ${role === 'crew' ? 'selected' : ''}>Crew</option>
-                  <option value="blocked" ${role === 'blocked' ? 'selected' : ''}>Block</option>
-                </select>
-              </div>
+      el.innerHTML = crewUsersCache.map(u => {
+        const isSelf = fbUser && u.uid === fbUser.uid;
+        const role = u.role === 'admin' ? 'admin' : 'crew';
+        const blocked = !!u.blocked;
+        return `
+          <div class="px-4 py-3 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white truncate">${escapeAttr(u.displayName || 'Crew')} ${isSelf ? '<span class="text-[10px] text-orange-500">(Anda)</span>' : ''}</p>
+              <p class="text-[11px] text-zinc-500 truncate">${escapeAttr(u.email || u.uid)}</p>
             </div>
-          `;
-        }).join('');
-      } catch (err) {
-        console.error(err);
-        container.innerHTML = `<div class="text-xs text-red-500">Gagal memuat daftar crew: ${escapeAttr(err.message)}</div>`;
-      }
+            <div class="flex items-center gap-2">
+              <select ${isSelf ? 'disabled' : ''} onchange="setCrewRole('${u.uid}', this.value)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                <option value="crew" ${role === 'crew' ? 'selected' : ''}>Crew</option>
+                <option value="admin" ${role === 'admin' ? 'selected' : ''}>Admin</option>
+              </select>
+              <button ${isSelf ? 'disabled' : ''} onclick="toggleCrewBlock('${u.uid}', ${!blocked})" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${blocked ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-red-500/15 hover:bg-red-500/25 text-red-500'} disabled:opacity-40">
+                ${blocked ? 'Unblock' : 'Block'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
     };
 
-    window.updateUserRole = async function (targetUid, newRole) {
-      if (!fbDb || !fbUser || !window.isCurrentUserAdmin()) return;
-      if (targetUid === fbUser.uid) return showToast('Tidak bisa mengubah peran akun sendiri.');
+    window.setCrewRole = async function (uidTarget, role) {
+      if (!fbDb || currentUserRole !== 'admin') return;
       try {
-        const isBlocked = newRole === 'blocked';
-        await setDoc(doc(fbDb, 'artifacts', APP_SCOPE, 'users_directory', targetUid), {
-          role: newRole,
-          blocked: isBlocked,
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
-        showToast(`Peran user diperbarui menjadi ${newRole.toUpperCase()}.`);
-        await window.refreshCrewList();
-      } catch (err) {
-        console.error(err);
-        showToast('Gagal update peran: ' + err.message);
+        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users_directory', uidTarget), { role: role === 'admin' ? 'admin' : 'crew' }, { merge: true });
+        await refreshCrewList();
+        showToast('Role crew diperbarui.');
+      } catch (e) {
+        showToast('Gagal ubah role: ' + e.message);
       }
     };
 
-    updateAuthUI(null, null);
-    window.initFirebaseCloud();
+    window.toggleCrewBlock = async function (uidTarget, blocked) {
+      if (!fbDb || currentUserRole !== 'admin') return;
+      try {
+        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users_directory', uidTarget), { blocked: !!blocked }, { merge: true });
+        await refreshCrewList();
+        showToast(blocked ? 'User diblokir.' : 'Blokir user dibuka.');
+      } catch (e) {
+        showToast('Gagal ubah status blokir: ' + e.message);
+      }
+    };
+
+    function initFirebaseCloud(cfg) {
+      if (!cfg || !cfg.projectId) return false;
+      try {
+        const app = getApps().length ? getApps()[0] : initializeApp(cfg);
+        fbDb = getFirestore(app);
+        fbAuth = getAuth(app);
+        getRedirectResult(fbAuth).catch((err) => {
+          if (err?.code) setAuthError('Login redirect gagal: ' + (err.message || err.code));
+        });
+        onAuthStateChanged(fbAuth, async (user) => {
+          fbUser = user || null;
+          if (fbUser) {
+            setAuthError('');
+            await ensureUserProfile(fbUser);
+            if (currentUserBlocked) {
+              updateCloudStatusUI(false, 'Diblokir');
+              updateAuthUI(fbUser);
+              return;
+            }
+            updateCloudStatusUI(true, `Cloud (${currentUserRole.toUpperCase()})`);
+            updateAuthUI(fbUser);
+            await loadSharedSettingsFromCloud();
+            await window.syncDatabaseFromCloud();
+            if (currentUserRole === 'admin') await refreshCrewList();
+          } else {
+            updateCloudStatusUI(false, 'Belum Login');
+            updateAuthUI(null);
+          }
+        });
+        return true;
+      } catch (e) {
+        console.error(e);
+        updateCloudStatusUI(false, 'Error Config');
+        return false;
+      }
+    }
+
+    window.connectFirebaseFromUI = function () {
+      const raw = document.getElementById('firebaseConfigInput')?.value || '';
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.projectId || !parsed.apiKey) return showToast('Config JSON harus memiliki apiKey dan projectId.');
+        localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(parsed, null, 2));
+        if (initFirebaseCloud(parsed)) {
+          showToast('Firebase Cloud terhubung! Silakan login Google.');
+        }
+      } catch (e) {
+        showToast('Format JSON Firebase Config tidak valid.');
+      }
+    };
+
+    window.disconnectFirebase = function () {
+      localStorage.removeItem(FB_CONFIG_STORAGE_KEY);
+      fbDb = null;
+      updateCloudStatusUI(false, 'Terputus');
+      showToast('Koneksi Firebase diputus.');
+    };
+
+    const origSaveDb = window.saveDatabase;
+    window.saveDatabase = function () {
+      origSaveDb();
+      if (!fbDb || !fbUser || currentUserBlocked) return;
+      const latest = rabDatabase[0];
+      if (!latest) return;
+      const ownerId = latest.ownerId || fbUser.uid;
+      const payload = {
+        ...latest,
+        ownerId,
+        ownerEmail: latest.ownerEmail || fbUser.email || '',
+        ownerName: latest.ownerName || fbUser.displayName || fbUser.email || 'Crew'
+      };
+      setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', ownerId, 'rab_docs', payload.id), payload).catch(err => console.error('Cloud save error:', err));
+    };
+
+    window.syncDatabaseFromCloud = async function () {
+      if (!fbDb || !fbUser || currentUserBlocked) return;
+      try {
+        let docs = [];
+        if (currentUserRole === 'admin') {
+          const snap = await getDocs(collectionGroup(fbDb, 'rab_docs'));
+          docs = snap.docs
+            .filter(d => d.ref.path.startsWith(`artifacts/${APP_ID}/users/`))
+            .map(d => {
+              const parts = d.ref.path.split('/');
+              const uidFromPath = parts[3] || fbUser.uid;
+              return { id: d.id, ownerId: uidFromPath, ...(d.data() || {}) };
+            });
+        } else {
+          const colRef = collection(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs');
+          const snap = await getDocs(colRef);
+          docs = snap.docs.map(d => ({ id: d.id, ownerId: fbUser.uid, ...(d.data() || {}) }));
+        }
+        docs.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+        rabDatabase = docs;
+        localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(rabDatabase));
+        const badge = document.getElementById('navRabCountBadge');
+        if (badge) badge.textContent = rabDatabase.length;
+        if (currentPage === 'dashboard') renderDashboard();
+        showToast(`Sinkronisasi cloud selesai (${docs.length} RAB).`);
+      } catch (e) {
+        console.error(e);
+        showToast('Gagal tarik data dari cloud.');
+      }
+    };
+
+    const initialConfig = getSavedFirebaseConfig();
+    if (initialConfig) {
+      const ta = document.getElementById('firebaseConfigInput');
+      if (ta && !ta.value) ta.value = JSON.stringify(initialConfig, null, 2);
+      initFirebaseCloud(initialConfig);
+    }
+    updateAuthUI(null);
   </script>
 </body>
 </html>
