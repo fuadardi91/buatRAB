@@ -2113,11 +2113,13 @@
         });
 
         const buf = await wb.xlsx.writeBuffer();
+        const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+        a.href = blobUrl;
         const exportBase = (adjState.fileName || adjSheets[0]?.meta?.sheetName || 'RAP').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
         a.download = `${exportBase}.xlsx`;
         a.click();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
         showToast(`Berhasil export ${exportBase}.xlsx!`);
       } catch (err) {
         console.error(err);
@@ -2278,7 +2280,10 @@
                         const badge = r.docType === 'rap'
                           ? '<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-500 align-middle">RAP</span>'
                           : (r.docType === 'markup' ? '<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-500 align-middle">MARK UP</span>' : '');
-                        const crewLabel = r.ownerName || r.ownerEmail || '';
+                        const rawOwnerName = (r.ownerName || '').trim();
+                        const crewLabel = rawOwnerName && !rawOwnerName.includes('@')
+                          ? rawOwnerName
+                          : (r.ownerEmail ? r.ownerEmail.split('@')[0] : '');
                         const ownerBadge = crewLabel ? `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400 align-middle">👤 ${escapeAttr(crewLabel)}</span>` : '';
                         const isSharedToMe = fbUser && r.ownerId && r.ownerId !== fbUser.uid && Array.isArray(r.sharedWith) && r.sharedWith.includes(fbUser.uid);
                         const sharedBadge = isSharedToMe ? `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/15 text-violet-500 align-middle">Shared</span>` : '';
@@ -3222,9 +3227,8 @@
     }
 
     // EXPORT XLSX
-    async function exportXlsx() {
-      try {
-        const wb = new ExcelJS.Workbook();
+    async function buildRabWorkbookBuffer() {
+      const wb = new ExcelJS.Workbook();
         let sharedLogoId = null;
         if (logoDataUrl) {
           const isPng = logoDataUrl.includes('image/png');
@@ -3360,12 +3364,20 @@
           });
         });
 
-        const buf = await wb.xlsx.writeBuffer();
+      const buf = await wb.xlsx.writeBuffer();
+      const exportBase = (state.fileName || state.sheets[0]?.meta?.sheetName || 'RAB').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
+      return { buf, exportBase };
+    }
+
+    async function exportXlsx() {
+      try {
+        const { buf, exportBase } = await buildRabWorkbookBuffer();
+        const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-        const exportBase = (state.fileName || state.sheets[0]?.meta?.sheetName || 'RAB').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
+        a.href = blobUrl;
         a.download = `${exportBase}.xlsx`;
         a.click();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
         showToast(`Berhasil export ${exportBase}.xlsx (${state.sheets.length} sheet)!`);
       } catch (err) {
         console.error(err);
@@ -3763,7 +3775,13 @@
         const snap = await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users_directory'));
         allUsersCache = [];
         snap.forEach(d => allUsersCache.push({ uid: d.id, ...d.data() }));
-        allUsersCache.sort((a, b) => (a.role === 'admin' ? -1 : 1));
+        const roleRank = { admin: 0, crew: 1, blocked: 2 };
+        allUsersCache.sort((a, b) => {
+          const ra = roleRank[a.role || 'crew'] ?? 1;
+          const rb = roleRank[b.role || 'crew'] ?? 1;
+          if (ra !== rb) return ra - rb;
+          return (a.displayName || a.email || '').localeCompare(b.displayName || b.email || '');
+        });
         if (!allUsersCache.length) {
           el.innerHTML = `<div class="text-xs text-zinc-500 text-center py-4">Belum ada user terdaftar.</div>`;
           return;
@@ -3897,24 +3915,10 @@
         return;
       }
       if (mode === 'wa_excel') {
-        // Export Excel ke Blob lalu share via Web Share API (atau download + buka WhatsApp)
+        // Export Excel lengkap (logo, warna, rumus, spec) lalu share via Web Share API / WA
         try {
-          const wb = new ExcelJS.Workbook();
-          const rpFmt = '_("Rp"* #,##0_);_("Rp"* \(#,##0\);_("Rp"* "-"_);_(@_)';
-          state.sheets.forEach((sh, shIdx) => {
-            const ws = wb.addWorksheet((sh.meta?.sheetName || `RAB_${shIdx + 1}`).replace(/[:\\/\?\*\[\]]/g, '').slice(0, 31));
-            ws.addRow([sh.meta?.title || state.fileName || 'RAB']);
-            ws.addRow(['No', 'Subject', 'Notes', 'Qty', 'Satuan', 'Freq', 'Satuan', 'Unit Price', 'Sub Total']);
-            (sh.categories || []).forEach((cat, ci) => {
-              ws.addRow([ci + 1, cat.name]);
-              (cat.items || []).forEach((it, ii) => {
-                const r = ws.addRow(['', ii + 1, it.subject || '', it.notes || '', Number(it.qty)||0, it.unitQty||'', Number(it.freq)||0, it.unitFreq||'', Number(it.unitPrice)||0, (Number(it.qty)||0)*(Number(it.freq)||0)*(Number(it.unitPrice)||0)]);
-                r.getCell(9).numFmt = rpFmt; r.getCell(10).numFmt = rpFmt;
-              });
-            });
-          });
-          const buf = await wb.xlsx.writeBuffer();
-          const fileName = ((state.fileName || 'RAB').trim().replace(/[\/:*?"<>|]/g, '_').replace(/\s+/g, '_')) + '.xlsx';
+          const { buf, exportBase } = await buildRabWorkbookBuffer();
+          const fileName = `${exportBase}.xlsx`;
           const file = new File([buf], fileName, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -3925,13 +3929,15 @@
             });
           } else {
             // Fallback desktop: download file & buka WhatsApp
+            const blobUrl = URL.createObjectURL(file);
             const a = document.createElement('a');
-            a.href = URL.createObjectURL(file);
+            a.href = blobUrl;
             a.download = fileName;
             a.click();
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
             const waText = encodeURIComponent(`Halo, berikut file RAB *${state.fileName || 'RAB'}* (file Excel ${fileName} sudah diunduh, silakan lampirkan).`);
             window.open(`https://wa.me/?text=${waText}`, '_blank');
-            showToast('Excel diunduh & WhatsApp dibuka. Silakan lampirkan file.');
+            showToast('Excel lengkap diunduh & WhatsApp dibuka. Silakan lampirkan file.');
           }
         } catch (err) {
           showToast('Gagal share Excel ke WA: ' + err.message);
@@ -4074,6 +4080,13 @@
         fbUser = null;
         currentUserRole = 'crew';
         rabDatabase = [];
+        try {
+          localStorage.removeItem(DB_STORAGE_KEY);
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(ADJ_STORAGE_KEY);
+        } catch (_) {}
+        const badge = document.getElementById('navRabCountBadge');
+        if (badge) badge.textContent = '0';
         setAuthError('');
         applyAuthGateUI();
         setAuthButtonsBusy(false);
@@ -4119,20 +4132,28 @@
       };
     }
 
+    let isSavingToDb = false;
     const origSaveDb = window.saveCurrentToDatabase;
     window.saveCurrentToDatabase = async function () {
       if (!fbUser || currentUserRole === 'blocked') return showToast('Login Google terlebih dahulu untuk menyimpan.');
-      await origSaveDb();
-      if (fbDb && fbUser) {
-        const entry = rabDatabase.find(r => r.id === state.dbId);
-        if (entry) {
-          entry.ownerId = entry.ownerId || fbUser.uid;
-          entry.ownerEmail = entry.ownerEmail || fbUser.email || '';
-          entry.ownerName = entry.ownerName || fbUser.displayName || fbUser.email || 'Crew';
-          try {
-            await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', entry.ownerId, 'rab_docs', entry.id), entry, { merge: true });
-          } catch (err) { console.error(err); }
+      if (isSavingToDb) return;
+      isSavingToDb = true;
+      try {
+        await origSaveDb();
+        if (fbDb && fbUser) {
+          const entry = rabDatabase.find(r => r.id === state.dbId);
+          if (entry) {
+            const cleanDisplayName = (fbUser.displayName || '').trim() || (fbUser.email ? fbUser.email.split('@')[0] : 'Crew');
+            entry.ownerId = entry.ownerId || fbUser.uid;
+            entry.ownerEmail = entry.ownerEmail || fbUser.email || '';
+            entry.ownerName = (entry.ownerName && !entry.ownerName.includes('@')) ? entry.ownerName : cleanDisplayName;
+            try {
+              await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', entry.ownerId, 'rab_docs', entry.id), entry, { merge: true });
+            } catch (err) { console.error(err); }
+          }
         }
+      } finally {
+        isSavingToDb = false;
       }
     };
 
