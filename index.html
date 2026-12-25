@@ -71,21 +71,63 @@
     .dragging { opacity: 0.45; }
 
     /* Print / Export PDF styles */
-    @page { size: A4 landscape; margin: 10mm; }
+    @page { size: A4 landscape; margin: 8mm; }
     @media print {
-      body * { visibility: hidden !important; }
-      #printArea, #printArea * { visibility: visible !important; }
-      #printArea {
-        position: fixed !important;
-        left: 0 !important;
-        top: 0 !important;
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
         width: 100% !important;
+        height: auto !important;
+      }
+      body > *:not(#previewModal) {
+        display: none !important;
+      }
+      #previewModal {
+        position: static !important;
+        display: block !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      #previewModal > div {
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      #previewModal > div > div.flex-1 {
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      #printArea {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
         box-shadow: none !important;
+        border-radius: 0 !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
+      }
+      #printArea table {
+        page-break-inside: auto;
+      }
+      #printArea tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+      }
+      #printArea thead {
+        display: table-header-group;
       }
       .no-print { display: none !important; }
     }
@@ -595,6 +637,47 @@
   <!-- TOAST -->
   <div id="toast" class="fixed top-6 right-6 z-[80] hidden">
     <div id="toastInner" class="px-4 py-2.5 rounded-xl bg-zinc-900 text-white border border-zinc-700 text-xs sm:text-sm font-medium shadow-2xl"></div>
+  </div>
+
+  <!-- AI IMPORT LOADING OVERLAY (BLUR) -->
+  <div id="aiLoadingOverlay" class="fixed inset-0 z-[90] hidden bg-black/55 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white/95 dark:bg-[#111113]/95 border border-zinc-200 dark:border-zinc-700 rounded-2xl px-7 py-6 max-w-sm w-full shadow-2xl flex flex-col items-center text-center space-y-4">
+      <div class="relative w-14 h-14 flex items-center justify-center">
+        <div class="absolute inset-0 rounded-full border-4 border-indigo-500/20"></div>
+        <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-indigo-500 border-r-orange-500 animate-spin"></div>
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      </div>
+      <div class="space-y-1">
+        <h4 id="aiLoadingTitle" class="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">Memproses Import AI...</h4>
+        <p id="aiLoadingDesc" class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">Gemini sedang membaca struktur Excel dan memetakan kategori, item, serta spesifikasi otomatis.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPORT ERROR POPUP MODAL -->
+  <div id="importErrorModal" onclick="if (event.target === this) closeImportErrorModal();" class="fixed inset-0 z-[95] hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#111113] border border-red-500/30 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 bg-red-500/10 border-b border-red-500/20 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-red-500/20 text-red-500 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+            </svg>
+          </div>
+          <h3 id="importErrorTitle" class="text-sm sm:text-base font-bold text-red-600 dark:text-red-400">Gagal Import File</h3>
+        </div>
+        <button onclick="closeImportErrorModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
+      </div>
+      <div class="p-5 space-y-2.5">
+        <p id="importErrorMessage" class="text-xs sm:text-sm text-zinc-700 dark:text-zinc-200 leading-relaxed whitespace-pre-line"></p>
+        <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Pastikan file berformat <strong>.xlsx</strong> yang valid, atau coba gunakan fitur <strong>Import AI (Gemini)</strong> jika tata letak tabel berbeda.</p>
+      </div>
+      <div class="px-5 py-3.5 bg-zinc-50 dark:bg-[#18181b] border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-end gap-2">
+        <button onclick="closeImportErrorModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-red-600 hover:bg-red-700 text-white transition">Mengerti</button>
+      </div>
+    </div>
   </div>
 
   <!-- NEW RAB CONFIRM MODAL -->
@@ -1535,6 +1618,7 @@
       const m = sh.meta || {};
       const mode = m.adjMode || adjState.mode || 'markup';
       const isRap = mode === 'rap';
+      const c = excelColors;
       const usePpn = m.includePpn !== false;
       const ppnPct = Number(m.ppnPercent) || 0;
       let totalOld = 0, totalNew = 0;
@@ -1543,33 +1627,41 @@
         const t = calcAdjCategoryTotals(cat);
         totalOld += t.baseSub;
         totalNew += t.newSub;
-        const catColor = isRap ? (t.newSub > t.baseSub ? '#dc2626' : (t.newSub < t.baseSub ? '#16a34a' : '#ca8a04')) : '#000';
+        const catColor = isRap ? (t.newSub > t.baseSub ? '#dc2626' : (t.newSub < t.baseSub ? '#16a34a' : '#ca8a04')) : c.categoryText;
         const itemsHtml = (cat.items || []).map((it, ii) => {
           const oldSub = it.isLockedSource ? (Number(it.qty) || 0) * (Number(it.freq) || 0) * (Number(it.baseUnitPrice) || 0) : 0;
           const newSub = calcItemSubTotal(it);
           const itemColor = isRap ? (newSub > oldSub ? '#dc2626' : (newSub < oldSub ? '#16a34a' : '#ca8a04')) : '#000';
           return `
-            <tr style="font-size:10px;">
-              <td style="border:1px solid #000; padding:3px 4px; text-align:center;">${ii + 1}</td>
-              <td style="border:1px solid #000; padding:3px 6px;">${escapeAttr(it.subject || '')}</td>
-              <td style="border:1px solid #000; padding:3px 6px;">${escapeAttr(it.notes || '')}</td>
-              <td style="border:1px solid #000; padding:3px 4px; text-align:center;">${it.qty || 0} ${escapeAttr(it.unitQty || '')}</td>
-              <td style="border:1px solid #000; padding:3px 4px; text-align:center;">${it.freq || 0} ${escapeAttr(it.unitFreq || '')}</td>
-              <td style="border:1px solid #000; padding:3px 6px; text-align:right;">${it.isLockedSource ? formatRp(it.baseUnitPrice) : '—'}</td>
-              <td style="border:1px solid #000; padding:3px 6px; text-align:right;">${formatRp(it.unitPrice)}</td>
-              <td style="border:1px solid #000; padding:3px 6px; text-align:right;">${it.isLockedSource ? formatRp(oldSub) : '—'}</td>
-              <td style="border:1px solid #000; padding:3px 6px; text-align:right; font-weight:700; color:${itemColor};">${formatRp(newSub)}</td>
+            <tr style="font-size:9.5px; line-height:1.25;">
+              <td style="border:1px solid #000; padding:3px 2px; text-align:center;"></td>
+              <td style="border:1px solid #000; padding:3px 2px; text-align:center;">${ii + 1}</td>
+              <td style="border:1px solid #000; padding:3px 5px; font-weight:500;">${escapeAttr(it.subject || '')}</td>
+              <td style="border:1px solid #000; padding:3px 5px;">${escapeAttr(it.notes || '')}</td>
+              <td style="border:1px solid #000; padding:3px 2px; text-align:center;">${it.qty || 0}</td>
+              <td style="border:1px solid #000; padding:3px 3px;">${escapeAttr(it.unitQty || '')}</td>
+              <td style="border:1px solid #000; padding:3px 2px; text-align:center;">${it.freq || 0}</td>
+              <td style="border:1px solid #000; padding:3px 3px;">${escapeAttr(it.unitFreq || '')}</td>
+              <td style="border:1px solid #000; padding:3px 4px; text-align:right; white-space:nowrap;">${it.isLockedSource ? formatRp(it.baseUnitPrice) : '—'}</td>
+              <td style="border:1px solid #000; padding:3px 4px; text-align:right; white-space:nowrap;">${formatRp(it.unitPrice)}</td>
+              <td style="border:1px solid #000; padding:3px 4px; text-align:right; white-space:nowrap;">${it.isLockedSource ? formatRp(oldSub) : '—'}</td>
+              <td style="border:1px solid #000; padding:3px 4px; text-align:right; font-weight:700; color:${itemColor}; white-space:nowrap;">${formatRp(newSub)}</td>
+              <td style="border:1px solid #000; padding:3px 4px;"></td>
+              <td style="border:1px solid #000; padding:3px 4px;"></td>
             </tr>
           `;
         }).join('');
+
         return `
-          <tr style="background:#ededed; font-weight:700; font-size:11px;">
-            <td style="border:1px solid #000; padding:4px; text-align:center;">${ci + 1}</td>
-            <td colspan="6" style="border:1px solid #000; padding:4px 6px;">${escapeAttr(cat.name || '')}</td>
-            <td style="border:1px solid #000; padding:4px 6px; text-align:right;">${formatRp(t.baseSub)}</td>
-            <td style="border:1px solid #000; padding:4px 6px; text-align:right; color:${catColor};">${formatRp(t.newSub)}</td>
+          <tr style="background:${c.categoryBg}; color:${c.categoryText}; font-weight:700; font-size:10px;">
+            <td style="border:1px solid #000; padding:4px 2px; text-align:center;">${ci + 1}</td>
+            <td colspan="2" style="border:1px solid #000; padding:4px 5px;">${escapeAttr(cat.name || '')}</td>
+            <td colspan="9" style="border:1px solid #000; padding:4px;"></td>
+            <td style="border:1px solid #000; padding:4px 4px; text-align:right; white-space:nowrap;">${formatRp(t.baseSub)}</td>
+            <td style="border:1px solid #000; padding:4px 4px; text-align:right; color:${catColor}; white-space:nowrap;">${formatRp(t.newSub)}</td>
           </tr>
           ${itemsHtml}
+          <tr style="height:5px;"><td colspan="14" style="border:none; padding:0;"></td></tr>
         `;
       }).join('');
 
@@ -1577,45 +1669,102 @@
       const ppnNew = usePpn ? Math.round(totalNew * (ppnPct / 100)) : 0;
       const grandOld = totalOld + ppnOld;
       const grandNew = totalNew + ppnNew;
-      const grandColor = isRap ? (grandNew > grandOld ? '#dc2626' : (grandNew < grandOld ? '#16a34a' : '#ca8a04')) : '#000';
+      const marginRp = grandOld - grandNew;
+      const marginPct = grandOld > 0 ? ((marginRp / grandOld) * 100).toFixed(2) : '0.00';
+      const grandColor = isRap ? (grandNew > grandOld ? '#dc2626' : (grandNew < grandOld ? '#16a34a' : '#ca8a04')) : c.grandTotalText;
+      const marginColor = marginRp > 0 ? '#16a34a' : (marginRp < 0 ? '#dc2626' : '#ca8a04');
 
       areaEl.innerHTML = `
-        <div style="font-family:Calibri, Arial, sans-serif; color:#000;">
-          <div style="font-size:16px; font-weight:700; margin-bottom:4px;">${escapeAttr(adjState.fileName || (isRap ? 'RAP' : 'MARK UP RAB'))}</div>
-          <div style="font-size:11px; margin-bottom:10px;">${escapeAttr(m.title || '')} • ${escapeAttr(m.venue || '')}</div>
-          <table style="width:100%; border-collapse:collapse;">
+        <div style="font-family:Calibri, Arial, sans-serif; color:#000; background:#fff; width:100%;">
+          <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+            <colgroup>
+              <col style="width:2.8%;" />
+              <col style="width:2.8%;" />
+              <col style="width:14.4%;" />
+              <col style="width:16%;" />
+              <col style="width:3.2%;" />
+              <col style="width:4.3%;" />
+              <col style="width:3.2%;" />
+              <col style="width:4.3%;" />
+              <col style="width:8%;" />
+              <col style="width:8%;" />
+              <col style="width:8.25%;" />
+              <col style="width:8.25%;" />
+              <col style="width:8.25%;" />
+              <col style="width:8.25%;" />
+            </colgroup>
+            <tbody>
+              <tr style="height:60px;">
+                <td colspan="4" style="vertical-align:middle; padding:2px 0;">
+                  ${logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo" style="max-height:56px; max-width:180px; object-fit:contain; display:block;" />` : ''}
+                </td>
+                <td colspan="10"></td>
+              </tr>
+              <tr style="height:8px;"><td colspan="14"></td></tr>
+              <tr>
+                <td colspan="2"></td>
+                <td colspan="12" style="font-size:15px; font-weight:700; color:${c.titleText}; padding:2px 0 4px 0;">${escapeAttr(m.title || adjState.fileName || (isRap ? 'RAP' : 'MARK UP RAB'))}</td>
+              </tr>
+              <tr style="font-size:10.5px;">
+                <td colspan="2"></td>
+                <td style="font-weight:600;">Venue</td>
+                <td colspan="11">: ${escapeAttr(m.venue || '-')}</td>
+              </tr>
+              <tr style="font-size:10.5px;">
+                <td colspan="2"></td>
+                <td style="font-weight:600; padding-bottom:6px;">Date</td>
+                <td colspan="11" style="padding-bottom:6px;">: ${escapeAttr(m.date || '-')}</td>
+              </tr>
+            </tbody>
             <thead>
-              <tr style="background:#d9e1f2; font-size:10px; font-weight:700; text-align:center;">
-                <th style="border:1px solid #000; padding:5px;">No</th>
-                <th style="border:1px solid #000; padding:5px;">Subject</th>
-                <th style="border:1px solid #000; padding:5px;">Notes</th>
-                <th style="border:1px solid #000; padding:5px;">Qty</th>
-                <th style="border:1px solid #000; padding:5px;">Freq</th>
-                <th style="border:1px solid #000; padding:5px;">Unit Lama</th>
-                <th style="border:1px solid #000; padding:5px;">Unit Baru</th>
-                <th style="border:1px solid #000; padding:5px;">Sub Total Lama</th>
-                <th style="border:1px solid #000; padding:5px;">Sub Total Baru</th>
+              <tr style="background:${c.headerBg}; color:${c.headerText}; font-size:9.5px; font-weight:700; text-align:center;">
+                <th style="border:1px solid #000; padding:5px 2px;">No</th>
+                <th colspan="2" style="border:1px solid #000; padding:5px 3px;">Subject</th>
+                <th style="border:1px solid #000; padding:5px 3px;">Notes</th>
+                <th colspan="2" style="border:1px solid #000; padding:5px 2px;">Qty</th>
+                <th colspan="2" style="border:1px solid #000; padding:5px 2px;">Freq</th>
+                <th style="border:1px solid #000; padding:5px 3px;">Unit Lama</th>
+                <th style="border:1px solid #000; padding:5px 3px;">Unit Baru</th>
+                <th style="border:1px solid #000; padding:5px 3px;">Sub Total Lama</th>
+                <th style="border:1px solid #000; padding:5px 3px;">Sub Total Baru</th>
+                <th style="border:1px solid #000; padding:5px 3px;">Total Lama</th>
+                <th style="border:1px solid #000; padding:5px 3px;">Total Baru</th>
               </tr>
             </thead>
             <tbody>
               ${rowsHtml}
-              <tr style="background:#d9e1f2; font-weight:700; font-size:11px;">
-                <td colspan="7" style="border:1px solid #000; padding:5px; text-align:right;">SUB TOTAL</td>
-                <td style="border:1px solid #000; padding:5px; text-align:right;">${formatRp(totalOld)}</td>
-                <td style="border:1px solid #000; padding:5px; text-align:right;">${formatRp(totalNew)}</td>
+              <tr style="background:${c.subTotalBg}; color:${c.subTotalText}; font-weight:700; font-size:10.5px;">
+                <td colspan="10" style="border:none; background:#fff;"></td>
+                <td colspan="2" style="border:1px solid #000; padding:5px; text-align:center;">SUB TOTAL</td>
+                <td style="border:1px solid #000; padding:5px 4px; text-align:right; white-space:nowrap;">${formatRp(totalOld)}</td>
+                <td style="border:1px solid #000; padding:5px 4px; text-align:right; white-space:nowrap;">${formatRp(totalNew)}</td>
               </tr>
               ${usePpn ? `
-                <tr style="background:#d9e1f2; font-weight:700; font-size:11px;">
-                  <td colspan="7" style="border:1px solid #000; padding:5px; text-align:right;">PPN (${ppnPct}%)</td>
-                  <td style="border:1px solid #000; padding:5px; text-align:right;">${formatRp(ppnOld)}</td>
-                  <td style="border:1px solid #000; padding:5px; text-align:right;">${formatRp(ppnNew)}</td>
+                <tr style="background:${c.subTotalBg}; color:${c.subTotalText}; font-weight:700; font-size:10.5px;">
+                  <td colspan="10" style="border:none; background:#fff;"></td>
+                  <td colspan="2" style="border:1px solid #000; padding:5px; text-align:center;">PPN (${ppnPct}%)</td>
+                  <td style="border:1px solid #000; padding:5px 4px; text-align:right; white-space:nowrap;">${formatRp(ppnOld)}</td>
+                  <td style="border:1px solid #000; padding:5px 4px; text-align:right; white-space:nowrap;">${formatRp(ppnNew)}</td>
                 </tr>
               ` : ''}
-              <tr style="background:#ffe699; font-weight:700; font-size:12px;">
-                <td colspan="7" style="border:1px solid #000; padding:6px; text-align:right;">GRAND TOTAL</td>
-                <td style="border:1px solid #000; padding:6px; text-align:right;">${formatRp(grandOld)}</td>
-                <td style="border:1px solid #000; padding:6px; text-align:right; color:${grandColor};">${formatRp(grandNew)}</td>
+              <tr style="background:${c.grandTotalBg}; color:${c.grandTotalText}; font-weight:700; font-size:11px;">
+                <td colspan="10" style="border:none; background:#fff;"></td>
+                <td colspan="2" style="border:1px solid #000; padding:6px; text-align:center;">TOTAL</td>
+                <td style="border:1px solid #000; padding:6px 4px; text-align:right; white-space:nowrap;">${formatRp(grandOld)}</td>
+                <td style="border:1px solid #000; padding:6px 4px; text-align:right; color:${grandColor}; white-space:nowrap;">${formatRp(grandNew)}</td>
               </tr>
+              ${isRap ? `
+                <tr style="background:#f2f2f2; color:${marginColor}; font-weight:700; font-size:10.5px;">
+                  <td colspan="10" style="border:none; background:#fff;"></td>
+                  <td colspan="2" style="border:1px solid #000; padding:5px; text-align:center;">MARGIN (Rp)</td>
+                  <td colspan="2" style="border:1px solid #000; padding:5px 4px; text-align:right; white-space:nowrap;">${formatRp(marginRp)}</td>
+                </tr>
+                <tr style="background:#f2f2f2; color:${marginColor}; font-weight:700; font-size:10.5px;">
+                  <td colspan="10" style="border:none; background:#fff;"></td>
+                  <td colspan="2" style="border:1px solid #000; padding:5px; text-align:center;">MARGIN (%)</td>
+                  <td colspan="2" style="border:1px solid #000; padding:5px 4px; text-align:right; white-space:nowrap;">${marginPct}%</td>
+                </tr>
+              ` : ''}
             </tbody>
           </table>
         </div>
@@ -1623,187 +1772,223 @@
     }
 
     function openAdjPreviewModal() {
-      const backup = state;
-      const isRap = adjState.mode === 'rap';
       const adjSheets = adjState.sheets || [];
-      state = normalizeState(buildAdjStateForExport());
-      openPreviewModal();
+      if (!adjSheets.length) return showToast('Import RAB terlebih dahulu.');
+      const shIdx = adjState.activeSheetIndex || 0;
+      const sh = adjSheets[shIdx] || adjSheets[0];
 
-      if (isRap && adjSheets.length) {
-        const shIdx = state.activeSheetIndex || 0;
-        const sh = adjSheets[shIdx] || adjSheets[0];
-        const m = sh.meta || {};
-        let baseSub = 0, newSub = 0;
-        (sh.categories || []).forEach(cat => {
-          const t = calcAdjCategoryTotals(cat);
-          baseSub += t.baseSub;
-          newSub += t.newSub;
-        });
-        const usePpn = m.includePpn !== false;
-        const ppnPct = Number(m.ppnPercent) || 0;
-        const baseGrand = baseSub + (usePpn ? Math.round(baseSub * (ppnPct / 100)) : 0);
-        const newGrand = newSub + (usePpn ? Math.round(newSub * (ppnPct / 100)) : 0);
-        const marginRp = baseGrand - newGrand;
-        const marginPct = baseGrand > 0 ? ((marginRp / baseGrand) * 100).toFixed(2) : '0.00';
-        const color = marginRp > 0 ? '#16a34a' : (marginRp < 0 ? '#dc2626' : '#ca8a04');
-
-        const tbody = document.querySelector('#printArea table tbody');
-        if (tbody) {
-          tbody.insertAdjacentHTML('beforeend', `
-            <tr style="background:#f4f4f5; color:${color}; font-weight:700; font-size:12px;">
-              <td colspan="8" style="border:none; background:#fff;"></td>
-              <td colspan="2" style="border:1px solid #000; padding:6px; text-align:center;">MARGIN (Rp)</td>
-              <td style="border:1px solid #000; padding:6px; text-align:right;">${formatRp(marginRp)}</td>
-            </tr>
-            <tr style="background:#f4f4f5; color:${color}; font-weight:700; font-size:12px;">
-              <td colspan="8" style="border:none; background:#fff;"></td>
-              <td colspan="2" style="border:1px solid #000; padding:6px; text-align:center;">MARGIN (%)</td>
-              <td style="border:1px solid #000; padding:6px; text-align:right;">${marginPct}%</td>
-            </tr>
-          `);
-        }
+      const tabsEl = document.getElementById('previewSheetTabs');
+      if (tabsEl) {
+        tabsEl.innerHTML = adjSheets.length > 1 ? adjSheets.map((s, i) => `
+          <button onclick="adjState.activeSheetIndex=${i}; renderAdjPrintArea(document.getElementById('printArea'), adjState.sheets[${i}]);" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${i === shIdx ? 'bg-orange-500 text-white' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'}">${escapeAttr(s.meta?.sheetName || 'Sheet ' + (i + 1))}</button>
+        `).join('') : '';
       }
 
-      state = backup;
+      renderAdjPrintArea(document.getElementById('printArea'), sh);
+      document.getElementById('previewModal')?.classList.remove('hidden');
     }
 
     async function exportAdjXlsx() {
-      const backup = state;
       const isRap = adjState.mode === 'rap';
       const adjSheets = adjState.sheets || [];
-      state = normalizeState(buildAdjStateForExport());
+      if (!adjSheets.length) return showToast('Import RAB terlebih dahulu.');
 
       try {
         const wb = new ExcelJS.Workbook();
         let sharedLogoId = null;
         if (logoDataUrl) {
-          const ext = logoDataUrl.includes('image/png') ? 'png' : 'jpeg';
-          sharedLogoId = wb.addImage({ base64: logoDataUrl, extension: ext });
+          const isPng = logoDataUrl.includes('image/png');
+          const ext = isPng ? 'png' : 'jpeg';
+          const base64Clean = String(logoDataUrl).replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+          sharedLogoId = wb.addImage({ base64: base64Clean, extension: ext });
         }
 
         const thinBorder = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
         const rpFmt = '_("Rp"* #,##0_);_("Rp"* \\(#,##0\\);_("Rp"* "-"_);_(@_)';
 
-        state.sheets.forEach((sh, shIdx) => {
-          const srcSh = adjSheets[shIdx] || adjSheets[0];
+        adjSheets.forEach((sh, shIdx) => {
           const m = sh.meta || {};
           const rawName = (m.sheetName || `RAP_${shIdx + 1}`).replace(/[:\\\/\?\*\[\]]/g, '').slice(0, 31);
           const ws = wb.addWorksheet(rawName || `Sheet_${shIdx + 1}`);
           ws.columns = [
-            { key: 'A', width: 5.5 }, { key: 'B', width: 6 }, { key: 'C', width: 39.5 }, { key: 'D', width: 46.8 },
-            { key: 'E', width: 5.5 }, { key: 'F', width: 7.5 }, { key: 'G', width: 5.5 }, { key: 'H', width: 7.5 },
-            { key: 'I', width: 15.5 }, { key: 'J', width: 16.3 }, { key: 'K', width: 24.3 }
+            { key: 'A', width: 5 },   // No
+            { key: 'B', width: 5 },   // No Item
+            { key: 'C', width: 32 },  // Subject
+            { key: 'D', width: 36 },  // Notes
+            { key: 'E', width: 5.5 }, // Qty
+            { key: 'F', width: 7.5 }, // Satuan
+            { key: 'G', width: 5.5 }, // Freq
+            { key: 'H', width: 7.5 }, // Satuan
+            { key: 'I', width: 15 },  // Unit Lama
+            { key: 'J', width: 15 },  // Unit Baru
+            { key: 'K', width: 17 },  // Sub Total Lama
+            { key: 'L', width: 17 },  // Sub Total Baru
+            { key: 'M', width: 19 },  // Total Lama
+            { key: 'N', width: 19 }   // Total Baru
           ];
           if (sharedLogoId !== null) {
-            ws.addImage(sharedLogoId, { tl: { col: 0, row: 0 }, br: { col: 3, row: 4 } });
+            ws.addImage(sharedLogoId, { tl: { col: 0.1, row: 0.2 }, ext: { width: 185, height: 68 } });
           }
-          ws.mergeCells('C6:K6');
+          ws.mergeCells('C6:N6');
           const tc = ws.getCell('C6');
-          tc.value = m.title || '';
+          tc.value = m.title || adjState.fileName || '';
           tc.font = { name: 'Calibri', size: 16, bold: true, color: { argb: hexToArgb(excelColors.titleText, 'FF000000') } };
           tc.alignment = { horizontal: 'left', vertical: 'middle' };
 
           ws.getCell('C7').value = 'Venue'; ws.getCell('D7').value = ': ' + (m.venue || '');
           ws.getCell('C8').value = 'Date'; ws.getCell('D8').value = ': ' + (m.date || '');
 
-          ['A10:A11','B10:C11','D10:D11','E10:F11','G10:H11','I10:I11','J10:J11','K10:K11'].forEach(rg => ws.mergeCells(rg));
-          [['A10','No'],['B10','Subject'],['D10','Notes'],['E10','Qty'],['G10','Freq'],['I10','Unit'],['J10','Sub Total'],['K10','Total']].forEach(([coord, text]) => {
+          ['A10:A11','B10:C11','D10:D11','E10:F11','G10:H11','I10:I11','J10:J11','K10:K11','L10:L11','M10:M11','N10:N11'].forEach(rg => ws.mergeCells(rg));
+          [
+            ['A10','No'],['B10','Subject'],['D10','Notes'],['E10','Qty'],['G10','Freq'],
+            ['I10','Unit Lama'],['J10','Unit Baru'],['K10','Sub Total Lama'],['L10','Sub Total Baru'],
+            ['M10','Total Lama'],['N10','Total Baru']
+          ].forEach(([coord, text]) => {
             const c = ws.getCell(coord); c.value = text;
             c.font = { name: 'Calibri', size: 11, bold: true, color: { argb: hexToArgb(excelColors.headerText, 'FF000000') } };
-            c.alignment = { horizontal: 'center', vertical: 'middle' };
+            c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
             c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(excelColors.headerBg, 'FFD9E1F2') } };
           });
-          for (let r = 10; r <= 11; r++) for (let col = 1; col <= 11; col++) ws.getCell(r, col).border = thinBorder;
+          for (let r = 10; r <= 11; r++) for (let col = 1; col <= 14; col++) ws.getCell(r, col).border = thinBorder;
 
           let row = 12;
-          const catTotalCells = [];
-          let baseSubTotal = 0;
+          const catOldCells = [];
+          const catNewCells = [];
+          let totalOldVal = 0;
+          let totalNewVal = 0;
 
           (sh.categories || []).forEach((cat, catIdx) => {
-            const srcCat = srcSh?.categories?.[catIdx];
-            if (srcCat) baseSubTotal += calcAdjCategoryTotals(srcCat).baseSub;
-
             const catRow = row;
             ws.mergeCells(`B${catRow}:C${catRow}`);
             ws.getCell(`A${catRow}`).value = catIdx + 1; ws.getCell(`A${catRow}`).alignment = { horizontal: 'center', vertical: 'middle' };
             ws.getCell(`B${catRow}`).value = cat.name;
-            for (let col = 1; col <= 11; col++) {
+            for (let col = 1; col <= 14; col++) {
               const cell = ws.getCell(catRow, col);
-              cell.font = { name: 'Calibri', size: 12, bold: true, color: { argb: hexToArgb(excelColors.categoryText, 'FF000000') } };
+              cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: hexToArgb(excelColors.categoryText, 'FF000000') } };
               cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(excelColors.categoryBg, 'FFEDEDED') } };
               cell.border = thinBorder;
             }
             row++; const startItemRow = row;
+            let catOldSum = 0;
+            let catNewSum = 0;
+
             (cat.items || []).forEach((item, itemIdx) => {
+              const qVal = Number(item.qty) || 0;
+              const fVal = Number(item.freq) || 0;
+              const oldPrice = item.isLockedSource ? (Number(item.baseUnitPrice) || 0) : 0;
+              const newPrice = Number(item.unitPrice) || 0;
+              const oldSub = qVal * fVal * oldPrice;
+              const newSub = qVal * fVal * newPrice;
+              catOldSum += oldSub;
+              catNewSum += newSub;
+
               ws.getCell(`B${row}`).value = itemIdx + 1; ws.getCell(`B${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
-              ws.getCell(`C${row}`).value = item.subject || ''; ws.getCell(`D${row}`).value = item.notes || '';
-              ws.getCell(`E${row}`).value = Number(item.qty) || 0; ws.getCell(`F${row}`).value = item.unitQty || '';
-              ws.getCell(`G${row}`).value = Number(item.freq) || 0; ws.getCell(`H${row}`).value = item.unitFreq || '';
-              ws.getCell(`I${row}`).value = Number(item.unitPrice) || 0; ws.getCell(`I${row}`).numFmt = rpFmt;
-              ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}` }; ws.getCell(`J${row}`).numFmt = rpFmt;
-              for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
+              ws.getCell(`C${row}`).value = item.subject || '';
+              ws.getCell(`D${row}`).value = item.notes || '';
+              ws.getCell(`E${row}`).value = qVal; ws.getCell(`F${row}`).value = item.unitQty || '';
+              ws.getCell(`G${row}`).value = fVal; ws.getCell(`H${row}`).value = item.unitFreq || '';
+              ws.getCell(`I${row}`).value = oldPrice; ws.getCell(`I${row}`).numFmt = rpFmt;
+              ws.getCell(`J${row}`).value = newPrice; ws.getCell(`J${row}`).numFmt = rpFmt;
+              ws.getCell(`K${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: oldSub }; ws.getCell(`K${row}`).numFmt = rpFmt;
+              ws.getCell(`L${row}`).value = { formula: `E${row}*G${row}*J${row}`, result: newSub }; ws.getCell(`L${row}`).numFmt = rpFmt;
+
+              for (let col = 1; col <= 14; col++) ws.getCell(row, col).border = thinBorder;
+              if (isRap) {
+                ws.getCell(`L${row}`).font = {
+                  name: 'Calibri', size: 11, bold: true,
+                  color: { argb: newSub > oldSub ? 'FFDC2626' : (newSub < oldSub ? 'FF16A34A' : 'FFCA8A04') }
+                };
+              }
               row++;
             });
+
             const endItemRow = row - 1;
-            const totalCell = ws.getCell(`K${catRow}`);
-            totalCell.value = endItemRow >= startItemRow ? { formula: `SUM(J${startItemRow}:J${endItemRow})` } : 0;
-            totalCell.numFmt = rpFmt;
-            catTotalCells.push(`K${catRow}`);
+            const totalOldCell = ws.getCell(`M${catRow}`);
+            const totalNewCell = ws.getCell(`N${catRow}`);
+            totalOldCell.value = endItemRow >= startItemRow ? { formula: `SUM(K${startItemRow}:K${endItemRow})`, result: catOldSum } : 0;
+            totalNewCell.value = endItemRow >= startItemRow ? { formula: `SUM(L${startItemRow}:L${endItemRow})`, result: catNewSum } : 0;
+            totalOldCell.numFmt = rpFmt;
+            totalNewCell.numFmt = rpFmt;
+            if (isRap) {
+              totalNewCell.font = {
+                name: 'Calibri', size: 11, bold: true,
+                color: { argb: catNewSum > catOldSum ? 'FFDC2626' : (catNewSum < catOldSum ? 'FF16A34A' : 'FFCA8A04') }
+              };
+            }
+            catOldCells.push(`M${catRow}`);
+            catNewCells.push(`N${catRow}`);
+            totalOldVal += catOldSum;
+            totalNewVal += catNewSum;
             row++;
           });
 
           const usePpn = m.includePpn !== false;
           const ppnRate = (Number(m.ppnPercent) || 0) / 100;
+          const ppnOldVal = usePpn ? Math.round(totalOldVal * ppnRate) : 0;
+          const ppnNewVal = usePpn ? Math.round(totalNewVal * ppnRate) : 0;
+          const grandOldVal = totalOldVal + ppnOldVal;
+          const grandNewVal = totalNewVal + ppnNewVal;
+
           const subRow = row;
           const ppnRow = usePpn ? row + 1 : null;
           const grandRow = usePpn ? row + 2 : row + 1;
 
-          ws.mergeCells(`I${subRow}:J${subRow}`);
-          ws.getCell(`I${subRow}`).value = 'SUB TOTAL';
-          ws.getCell(`K${subRow}`).value = { formula: catTotalCells.length ? catTotalCells.join('+') : '0' };
+          ws.mergeCells(`K${subRow}:L${subRow}`);
+          ws.getCell(`K${subRow}`).value = 'SUB TOTAL';
+          ws.getCell(`M${subRow}`).value = { formula: catOldCells.length ? catOldCells.join('+') : '0', result: totalOldVal };
+          ws.getCell(`N${subRow}`).value = { formula: catNewCells.length ? catNewCells.join('+') : '0', result: totalNewVal };
+
           if (usePpn) {
-            ws.mergeCells(`I${ppnRow}:J${ppnRow}`);
-            ws.getCell(`I${ppnRow}`).value = `PPN (${m.ppnPercent ?? 11}%)`;
-            ws.getCell(`K${ppnRow}`).value = { formula: `K${subRow}*${ppnRate}` };
+            ws.mergeCells(`K${ppnRow}:L${ppnRow}`);
+            ws.getCell(`K${ppnRow}`).value = `PPN (${m.ppnPercent ?? 11}%)`;
+            ws.getCell(`M${ppnRow}`).value = { formula: `M${subRow}*${ppnRate}`, result: ppnOldVal };
+            ws.getCell(`N${ppnRow}`).value = { formula: `N${subRow}*${ppnRate}`, result: ppnNewVal };
           }
-          ws.mergeCells(`I${grandRow}:J${grandRow}`);
-          ws.getCell(`I${grandRow}`).value = 'TOTAL';
-          ws.getCell(`K${grandRow}`).value = { formula: usePpn ? `K${subRow}+K${ppnRow}` : `K${subRow}` };
+
+          ws.mergeCells(`K${grandRow}:L${grandRow}`);
+          ws.getCell(`K${grandRow}`).value = 'TOTAL';
+          ws.getCell(`M${grandRow}`).value = { formula: usePpn ? `M${subRow}+M${ppnRow}` : `M${subRow}`, result: grandOldVal };
+          ws.getCell(`N${grandRow}`).value = { formula: usePpn ? `N${subRow}+N${ppnRow}` : `N${subRow}`, result: grandNewVal };
 
           const rowsToStyle = usePpn ? [subRow, ppnRow, grandRow] : [subRow, grandRow];
           rowsToStyle.forEach(r => {
-            for (let col = 9; col <= 11; col++) {
+            for (let col = 11; col <= 14; col++) {
               const c = ws.getCell(r, col);
               const isGrand = r === grandRow;
-              c.font = { name: 'Calibri', size: 14, bold: true, color: { argb: hexToArgb(isGrand ? excelColors.grandTotalText : excelColors.subTotalText, 'FF000000') } };
+              c.font = { name: 'Calibri', size: isGrand ? 13 : 12, bold: true, color: { argb: hexToArgb(isGrand ? excelColors.grandTotalText : excelColors.subTotalText, 'FF000000') } };
               c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(isGrand ? excelColors.grandTotalBg : excelColors.subTotalBg, isGrand ? 'FFFFE699' : 'FFD9E1F2') } };
               c.border = thinBorder;
-              if (col === 9) c.alignment = { horizontal: 'center', vertical: 'middle' };
-              if (col === 11) c.numFmt = rpFmt;
+              if (col === 11) c.alignment = { horizontal: 'center', vertical: 'middle' };
+              if (col === 13 || col === 14) c.numFmt = rpFmt;
             }
           });
 
           if (isRap) {
-            const baseGrand = baseSubTotal + (usePpn ? Math.round(baseSubTotal * ppnRate) : 0);
+            const marginRp = grandOldVal - grandNewVal;
+            const marginPct = grandOldVal > 0 ? (marginRp / grandOldVal) : 0;
+            const marginColor = marginRp > 0 ? 'FF16A34A' : (marginRp < 0 ? 'FFDC2626' : 'FFCA8A04');
+
             const marginRpRow = grandRow + 1;
             const marginPctRow = grandRow + 2;
 
-            ws.mergeCells(`I${marginRpRow}:J${marginRpRow}`);
-            ws.getCell(`I${marginRpRow}`).value = 'MARGIN (Rp)';
-            ws.getCell(`K${marginRpRow}`).value = { formula: `${baseGrand}-K${grandRow}` };
+            ws.mergeCells(`K${marginRpRow}:L${marginRpRow}`);
+            ws.mergeCells(`M${marginRpRow}:N${marginRpRow}`);
+            ws.getCell(`K${marginRpRow}`).value = 'MARGIN (Rp)';
+            ws.getCell(`M${marginRpRow}`).value = { formula: `M${grandRow}-N${grandRow}`, result: marginRp };
 
-            ws.mergeCells(`I${marginPctRow}:J${marginPctRow}`);
-            ws.getCell(`I${marginPctRow}`).value = 'MARGIN (%)';
-            ws.getCell(`K${marginPctRow}`).value = baseGrand > 0 ? { formula: `K${marginRpRow}/${baseGrand}` } : 0;
+            ws.mergeCells(`K${marginPctRow}:L${marginPctRow}`);
+            ws.mergeCells(`M${marginPctRow}:N${marginPctRow}`);
+            ws.getCell(`K${marginPctRow}`).value = 'MARGIN (%)';
+            ws.getCell(`M${marginPctRow}`).value = { formula: `IF(M${grandRow}>0, M${marginRpRow}/M${grandRow}, 0)`, result: marginPct };
 
             [marginRpRow, marginPctRow].forEach((r, idx) => {
-              for (let col = 9; col <= 11; col++) {
+              for (let col = 11; col <= 14; col++) {
                 const c = ws.getCell(r, col);
-                c.font = { name: 'Calibri', size: 12, bold: true, color: { argb: 'FF000000' } };
+                c.font = { name: 'Calibri', size: 12, bold: true, color: { argb: marginColor } };
                 c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF2F2F2' } };
                 c.border = thinBorder;
-                if (col === 9) c.alignment = { horizontal: 'center', vertical: 'middle' };
-                if (col === 11) c.numFmt = idx === 0 ? rpFmt : '0.00%';
+                if (col === 11) c.alignment = { horizontal: 'center', vertical: 'middle' };
+                if (col === 13) c.numFmt = idx === 0 ? rpFmt : '0.00%';
               }
             });
           }
@@ -1812,15 +1997,13 @@
         const buf = await wb.xlsx.writeBuffer();
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-        const exportBase = (state.fileName || state.sheets[0]?.meta?.sheetName || 'RAP').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
+        const exportBase = (adjState.fileName || adjSheets[0]?.meta?.sheetName || 'RAP').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
         a.download = `${exportBase}.xlsx`;
         a.click();
         showToast(`Berhasil export ${exportBase}.xlsx!`);
       } catch (err) {
         console.error(err);
         showToast('Gagal export XLSX: ' + err.message);
-      } finally {
-        state = backup;
       }
     }
 
@@ -2216,47 +2399,48 @@
           const childRows = (item.children || []).map(ch => {
             const chSub = ch.isSpecOnly ? 0 : calcItemSubTotal(ch);
             return `
-              <tr style="font-size:10px;">
+              <tr style="font-size:10px; line-height:1.25;">
                 <td style="border:1px solid #000; padding:3px 4px;"></td>
                 <td style="border:1px solid #000; padding:3px 4px;"></td>
                 <td style="border:1px solid #000; padding:3px 6px;"></td>
                 <td style="border:1px solid #000; padding:3px 6px;">${escapeAttr(ch.notes || '')}</td>
-                <td style="border:1px solid #000; padding:3px 4px; text-align:center;">${ch.qty || ''}</td>
-                <td style="border:1px solid #000; padding:3px 4px;">${escapeAttr(ch.unitQty || '')}</td>
-                <td style="border:1px solid #000; padding:3px 4px; text-align:center;">${ch.isSpecOnly ? '' : (ch.freq || '')}</td>
-                <td style="border:1px solid #000; padding:3px 4px;">${ch.isSpecOnly ? '' : escapeAttr(ch.unitFreq || '')}</td>
-                <td style="border:1px solid #000; padding:3px 6px; text-align:right;">${ch.isSpecOnly ? '' : formatRp(ch.unitPrice)}</td>
-                <td style="border:1px solid #000; padding:3px 6px; text-align:right;">${ch.isSpecOnly ? '' : formatRp(chSub)}</td>
-                <td style="border:1px solid #000; padding:3px 6px;"></td>
+                <td style="border:1px solid #000; padding:3px 3px; text-align:center;">${ch.qty !== '' && ch.qty !== undefined ? ch.qty : ''}</td>
+                <td style="border:1px solid #000; padding:3px 4px; text-align:left;">${escapeAttr(ch.unitQty || '')}</td>
+                <td style="border:1px solid #000; padding:3px 3px; text-align:center;">${ch.isSpecOnly ? '' : (ch.freq || '')}</td>
+                <td style="border:1px solid #000; padding:3px 4px; text-align:left;">${ch.isSpecOnly ? '' : escapeAttr(ch.unitFreq || '')}</td>
+                <td style="border:1px solid #000; padding:3px 5px; text-align:right; white-space:nowrap;">${ch.isSpecOnly ? '' : formatRp(ch.unitPrice)}</td>
+                <td style="border:1px solid #000; padding:3px 5px; text-align:right; white-space:nowrap;">${ch.isSpecOnly ? '' : formatRp(chSub)}</td>
+                <td style="border:1px solid #000; padding:3px 5px;"></td>
               </tr>
             `;
           }).join('');
           return `
-            <tr style="font-size:11px;">
-              <td style="border:1px solid #000; padding:4px;"></td>
-              <td style="border:1px solid #000; padding:4px; text-align:center;">${ii + 1}</td>
-              <td style="border:1px solid #000; padding:4px 6px; font-weight:500;">${escapeAttr(item.subject || '')}</td>
-              <td style="border:1px solid #000; padding:4px 6px;">${escapeAttr(item.notes || '')}</td>
-              <td style="border:1px solid #000; padding:4px; text-align:center;">${item.qty || 0}</td>
-              <td style="border:1px solid #000; padding:4px;">${escapeAttr(item.unitQty || '')}</td>
-              <td style="border:1px solid #000; padding:4px; text-align:center;">${item.freq || 0}</td>
-              <td style="border:1px solid #000; padding:4px;">${escapeAttr(item.unitFreq || '')}</td>
-              <td style="border:1px solid #000; padding:4px 6px; text-align:right;">${formatRp(item.unitPrice)}</td>
-              <td style="border:1px solid #000; padding:4px 6px; text-align:right;">${formatRp(itemSub)}</td>
-              <td style="border:1px solid #000; padding:4px 6px;"></td>
+            <tr style="font-size:10.5px; line-height:1.3;">
+              <td style="border:1px solid #000; padding:3px 4px;"></td>
+              <td style="border:1px solid #000; padding:3px 4px; text-align:center;">${ii + 1}</td>
+              <td style="border:1px solid #000; padding:3px 6px; font-weight:500;">${escapeAttr(item.subject || '')}</td>
+              <td style="border:1px solid #000; padding:3px 6px;">${escapeAttr(item.notes || '')}</td>
+              <td style="border:1px solid #000; padding:3px 3px; text-align:center;">${item.qty || 0}</td>
+              <td style="border:1px solid #000; padding:3px 4px; text-align:left;">${escapeAttr(item.unitQty || '')}</td>
+              <td style="border:1px solid #000; padding:3px 3px; text-align:center;">${item.freq || 0}</td>
+              <td style="border:1px solid #000; padding:3px 4px; text-align:left;">${escapeAttr(item.unitFreq || '')}</td>
+              <td style="border:1px solid #000; padding:3px 5px; text-align:right; white-space:nowrap;">${formatRp(item.unitPrice)}</td>
+              <td style="border:1px solid #000; padding:3px 5px; text-align:right; white-space:nowrap;">${formatRp(itemSub)}</td>
+              <td style="border:1px solid #000; padding:3px 5px;"></td>
             </tr>
             ${childRows}
           `;
         }).join('');
 
         return `
-          <tr style="background:${c.categoryBg}; color:${c.categoryText}; font-weight:700; font-size:12px;">
-            <td style="border:1px solid #000; padding:5px; text-align:center;">${ci + 1}</td>
-            <td colspan="2" style="border:1px solid #000; padding:5px 6px;">${escapeAttr(cat.name || '')}</td>
-            <td colspan="7" style="border:1px solid #000; padding:5px;"></td>
-            <td style="border:1px solid #000; padding:5px 6px; text-align:right;">${formatRp(catTotal)}</td>
+          <tr style="background:${c.categoryBg}; color:${c.categoryText}; font-weight:700; font-size:11px;">
+            <td style="border:1px solid #000; padding:4px; text-align:center;">${ci + 1}</td>
+            <td colspan="2" style="border:1px solid #000; padding:4px 6px;">${escapeAttr(cat.name || '')}</td>
+            <td colspan="7" style="border:1px solid #000; padding:4px;"></td>
+            <td style="border:1px solid #000; padding:4px 5px; text-align:right; white-space:nowrap;">${formatRp(catTotal)}</td>
           </tr>
           ${itemRows}
+          <tr style="height:6px;"><td colspan="11" style="border:none; padding:0;"></td></tr>
         `;
       }).join('');
 
@@ -2266,28 +2450,59 @@
       const grandTotal = grandSub + ppnVal;
 
       areaEl.innerHTML = `
-        <div style="font-family:Calibri, Arial, sans-serif; color:#000;">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; gap:16px;">
-            <div style="min-height:52px; display:flex; align-items:center;">
-              ${logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo" style="max-height:60px; max-width:180px; object-fit:contain;" />` : ''}
-            </div>
-            <div style="font-size:12px; line-height:1.5; min-width:240px;">
-              <div style="font-size:16px; font-weight:700; margin-bottom:4px;">${escapeAttr(m.title || '')}</div>
-              <div><strong>Venue</strong> : ${escapeAttr(m.venue || '-')}</div>
-              <div><strong>Date</strong> : ${escapeAttr(m.date || '-')}</div>
-            </div>
-          </div>
-          <table style="width:100%; border-collapse:collapse;">
+        <div style="font-family:Calibri, Arial, sans-serif; color:#000; background:#fff; width:100%;">
+          <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+            <colgroup>
+              <col style="width:3.5%;" />
+              <col style="width:3.5%;" />
+              <col style="width:20%;" />
+              <col style="width:25%;" />
+              <col style="width:4%;" />
+              <col style="width:5.5%;" />
+              <col style="width:4%;" />
+              <col style="width:5.5%;" />
+              <col style="width:9.5%;" />
+              <col style="width:9.5%;" />
+              <col style="width:10%;" />
+            </colgroup>
+            <tbody>
+              <!-- Logo Row (A1:D4 style) -->
+              <tr style="height:62px;">
+                <td colspan="4" style="vertical-align:middle; padding:2px 0;">
+                  ${logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo" style="max-height:58px; max-width:185px; object-fit:contain; display:block;" />` : ''}
+                </td>
+                <td colspan="7"></td>
+              </tr>
+              <!-- Spacer Row 5 -->
+              <tr style="height:10px;"><td colspan="11"></td></tr>
+              <!-- Title Row 6 (C6:K6) -->
+              <tr>
+                <td colspan="2"></td>
+                <td colspan="9" style="font-size:15px; font-weight:700; color:${c.titleText}; padding:2px 0 4px 0; text-align:left;">${escapeAttr(m.title || '')}</td>
+              </tr>
+              <!-- Venue Row 7 -->
+              <tr style="font-size:11px;">
+                <td colspan="2"></td>
+                <td style="padding:1px 0; font-weight:600;">Venue</td>
+                <td colspan="8" style="padding:1px 0;">: ${escapeAttr(m.venue || '-')}</td>
+              </tr>
+              <!-- Date Row 8 -->
+              <tr style="font-size:11px;">
+                <td colspan="2"></td>
+                <td style="padding:1px 0 8px 0; font-weight:600;">Date</td>
+                <td colspan="8" style="padding:1px 0 8px 0;">: ${escapeAttr(m.date || '-')}</td>
+              </tr>
+            </tbody>
             <thead>
               <tr style="background:${c.headerBg}; color:${c.headerText}; font-size:11px; font-weight:700; text-align:center;">
-                <th style="border:1px solid #000; padding:6px; width:36px;">No</th>
-                <th colspan="2" style="border:1px solid #000; padding:6px;">Subject</th>
-                <th style="border:1px solid #000; padding:6px;">Notes</th>
-                <th colspan="2" style="border:1px solid #000; padding:6px; width:82px;">Qty</th>
-                <th colspan="2" style="border:1px solid #000; padding:6px; width:82px;">Freq</th>
-                <th style="border:1px solid #000; padding:6px; width:105px;">Unit</th>
-                <th style="border:1px solid #000; padding:6px; width:115px;">Sub Total</th>
-                <th style="border:1px solid #000; padding:6px; width:125px;">Total</th>
+                <th style="border:1px solid #000; padding:7px 2px;">No</th>
+                <th colspan="2" style="border:1px solid #000; padding:7px 4px;">Subject</th>
+                <th style="border:1px solid #000; padding:7px 4px;">Notes</th>
+                <th colspan="2" style="border:1px solid #000; padding:7px 2px;">Qty</th>
+                <th colspan="2" style="border:1px solid #000; padding:7px 2px;">Freq</th>
+                <th style="border:1px solid #000; padding:7px 4px;">Unit</th>
+                <th style="border:1px solid #000; padding:7px 4px;">Sub Total</th>
+                <th style="border:1px solid #000; padding:7px 4px;">Total</th>
               </tr>
             </thead>
             <tbody>
@@ -2295,19 +2510,19 @@
               <tr style="background:${c.subTotalBg}; color:${c.subTotalText}; font-weight:700; font-size:12px;">
                 <td colspan="8" style="border:none; background:#fff;"></td>
                 <td colspan="2" style="border:1px solid #000; padding:6px; text-align:center;">SUB TOTAL</td>
-                <td style="border:1px solid #000; padding:6px; text-align:right;">${formatRp(grandSub)}</td>
+                <td style="border:1px solid #000; padding:6px 5px; text-align:right; white-space:nowrap;">${formatRp(grandSub)}</td>
               </tr>
               ${usePpn ? `
                 <tr style="background:${c.subTotalBg}; color:${c.subTotalText}; font-weight:700; font-size:12px;">
                   <td colspan="8" style="border:none; background:#fff;"></td>
                   <td colspan="2" style="border:1px solid #000; padding:6px; text-align:center;">PPN (${ppnPct}%)</td>
-                  <td style="border:1px solid #000; padding:6px; text-align:right;">${formatRp(ppnVal)}</td>
+                  <td style="border:1px solid #000; padding:6px 5px; text-align:right; white-space:nowrap;">${formatRp(ppnVal)}</td>
                 </tr>
               ` : ''}
-              <tr style="background:${c.grandTotalBg}; color:${c.grandTotalText}; font-weight:700; font-size:13px;">
+              <tr style="background:${c.grandTotalBg}; color:${c.grandTotalText}; font-weight:700; font-size:12.5px;">
                 <td colspan="8" style="border:none; background:#fff;"></td>
                 <td colspan="2" style="border:1px solid #000; padding:7px; text-align:center;">TOTAL</td>
-                <td style="border:1px solid #000; padding:7px; text-align:right;">${formatRp(grandTotal)}</td>
+                <td style="border:1px solid #000; padding:7px 5px; text-align:right; white-space:nowrap;">${formatRp(grandTotal)}</td>
               </tr>
             </tbody>
           </table>
@@ -3013,11 +3228,33 @@
       return Number.isFinite(n) ? n : 0;
     }
 
+    function showAiLoading(title = 'Memproses Import AI...', desc = 'Gemini sedang membaca struktur Excel dan memetakan kategori, item, serta spesifikasi otomatis.') {
+      const ov = document.getElementById('aiLoadingOverlay');
+      const t = document.getElementById('aiLoadingTitle');
+      const d = document.getElementById('aiLoadingDesc');
+      if (t) t.textContent = title;
+      if (d) d.textContent = desc;
+      ov?.classList.remove('hidden');
+    }
+    function hideAiLoading() {
+      document.getElementById('aiLoadingOverlay')?.classList.add('hidden');
+    }
+    function showImportErrorModal(title, message) {
+      const t = document.getElementById('importErrorTitle');
+      const m = document.getElementById('importErrorMessage');
+      if (t) t.textContent = title || 'Gagal Import File';
+      if (m) m.textContent = message || 'Terjadi kesalahan saat membaca file Excel.';
+      document.getElementById('importErrorModal')?.classList.remove('hidden');
+    }
+    function closeImportErrorModal() {
+      document.getElementById('importErrorModal')?.classList.add('hidden');
+    }
+
     async function handleImportXlsx(e) {
       const file = e.target.files?.[0]; if (!file) return;
       try {
         const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
-        if (!wb.worksheets.length) throw new Error('Sheet tidak ditemukan.');
+        if (!wb.worksheets.length) throw new Error('Sheet tidak ditemukan di dalam file.');
         const importedSheets = [];
 
         wb.worksheets.forEach(ws => {
@@ -3056,18 +3293,28 @@
           state = normalizeState({ dbId: uid(), fileName: importedFileName, activeSheetIndex: 0, sheets: importedSheets });
           saveState(); renderSheetTabs(); renderMeta(); renderCategories(); switchPage('editor');
           showToast(`RAB sebelumnya tersimpan. Berhasil import "${importedFileName}" sebagai file baru!`);
-        } else showToast('Format berbeda. Coba tombol Import AI.');
-      } catch (err) { showToast('Gagal import: ' + err.message); }
-      finally { e.target.value = ''; }
+        } else {
+          showImportErrorModal('Format File Tidak Cocok', 'Struktur kolom atau baris pada file Excel tidak sesuai dengan template standar RAB Studio.\nSilakan coba gunakan tombol Import AI (Gemini).');
+        }
+      } catch (err) {
+        showImportErrorModal('Gagal Import XLSX', err?.message || 'File rusak atau tidak dapat dibaca.');
+      } finally {
+        e.target.value = '';
+      }
     }
 
     async function handleImportXlsxWithAI(e) {
       const file = e.target.files?.[0]; if (!file) return;
       try {
         const apiKey = getGeminiApiKey();
-        if (!apiKey) { openSettingsModal('ai'); throw new Error('Masukkan Gemini API Key terlebih dahulu.'); }
-        showToast('AI sedang memetakan Excel...');
+        if (!apiKey) {
+          openSettingsModal('ai');
+          showImportErrorModal('API Key Gemini Belum Diatur', 'Masukkan Gemini API Key terlebih dahulu di menu Pengaturan → AI Import sebelum menggunakan fitur Import AI.');
+          return;
+        }
+        showAiLoading('Membaca File Excel...', `Sedang menganalisis "${file.name}" dengan Gemini AI...`);
         const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
+        if (!wb.worksheets.length) throw new Error('Sheet tidak ditemukan di dalam file.');
         const ws = wb.worksheets[0];
         const rows = [];
         for (let r = 1; r <= Math.min(ws.rowCount, 180); r++) {
@@ -3075,6 +3322,9 @@
           for (let c = 1; c <= Math.min(ws.columnCount, 14); c++) vals.push(getCellText(ws.getCell(r, c)));
           if (vals.some(Boolean)) rows.push(`R${r}: ` + vals.join(' | '));
         }
+        if (!rows.length) throw new Error('Tidak ada data yang terbaca di dalam sheet pertama.');
+
+        showAiLoading('Memetakan Data RAB...', 'Gemini AI sedang menyusun kategori, item, qty, harga, dan spesifikasi secara otomatis...');
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -3082,9 +3332,10 @@
             generationConfig: { responseMimeType: 'application/json' }
           })
         });
-        if (!res.ok) throw new Error(`API error (${res.status})`);
+        if (!res.ok) throw new Error(`Gagal menghubungi Gemini API (Kode status: ${res.status}). Periksa kembali API Key atau kuota Anda.`);
         const data = await res.json();
         const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (!raw) throw new Error('AI tidak mengembalikan data JSON yang valid.');
         const parsed = JSON.parse(raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
         if (typeof saveCurrentToDatabase === 'function') await saveCurrentToDatabase();
         const newMeta = {
@@ -3108,8 +3359,12 @@
         state = normalizeState({ dbId: uid(), fileName: importedFileName, activeSheetIndex: 0, sheets: [{ id: uid(), meta: newMeta, categories: newCategories }] });
         saveState(); renderSheetTabs(); renderMeta(); renderCategories(); switchPage('editor');
         showToast(`RAB sebelumnya tersimpan. Import AI "${importedFileName}" berhasil sebagai file baru!`);
-      } catch (err) { showToast('Import AI gagal: ' + err.message); }
-      finally { e.target.value = ''; }
+      } catch (err) {
+        showImportErrorModal('Gagal Import AI (Gemini)', err?.message || 'Terjadi kesalahan saat memproses file dengan AI.');
+      } finally {
+        hideAiLoading();
+        e.target.value = '';
+      }
     }
 
     // INIT
