@@ -66,6 +66,13 @@
       background: #18181b;
       color: #ffffff;
     }
+
+    /* Drag & Drop styles */
+    .drag-handle { cursor: grab; user-select: none; }
+    .drag-handle:active { cursor: grabbing; }
+    .drag-over-top { box-shadow: inset 0 2px 0 0 #f97316 !important; }
+    .drag-over-card { border-color: #f97316 !important; box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.25) !important; }
+    .dragging { opacity: 0.45; }
   </style>
 </head>
 <body class="min-h-screen flex bg-zinc-100 text-zinc-900 dark:bg-[#09090b] dark:text-zinc-100 transition-colors duration-200">
@@ -1343,9 +1350,14 @@
       container.innerHTML = state.categories.map((cat, catIdx) => {
         const catTotal = calcCategoryTotal(cat);
         return `
-          <section class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-sm">
+          <section class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-sm transition"
+            data-cat-id="${cat.id}"
+            ondragover="onCatDragOver(event)"
+            ondragleave="onCatDragLeave(event)"
+            ondrop="onCatDrop(event, '${cat.id}')">
             <div class="px-4 py-3 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 flex-1 min-w-[200px]">
+                <span draggable="true" ondragstart="onCatDragStart(event, '${cat.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan kategori" class="drag-handle text-zinc-400 hover:text-orange-500 px-1 text-sm leading-none">⋮⋮</span>
                 <span class="w-6 h-6 rounded-lg bg-orange-500/15 border border-orange-500/30 text-orange-500 text-xs font-bold flex items-center justify-center shrink-0">${catIdx + 1}</span>
                 <input type="text" value="${escapeAttr(cat.name)}"
                   onfocus="showCategorySuggestions(this, '${cat.id}')"
@@ -1364,7 +1376,7 @@
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 bg-zinc-100/70 dark:bg-zinc-900/50 border-b border-zinc-200 dark:border-zinc-800">
-                    <th class="px-2 py-2.5 text-center w-10">No</th>
+                    <th class="px-2 py-2.5 text-center w-14">No</th>
                     <th class="px-2 py-2.5 min-w-[180px]">Subject</th>
                     <th class="px-2 py-2.5 min-w-[200px]">Notes / Spesifikasi</th>
                     <th class="px-1 py-2.5 text-center w-16">Qty</th>
@@ -1382,8 +1394,13 @@
                     const childrenHtml = (item.children || []).map(ch => {
                       const chSub = ch.isSpecOnly ? 0 : calcItemSubTotal(ch);
                       return `
-                        <tr class="border-b border-zinc-100 dark:border-zinc-800/50 bg-zinc-50/70 dark:bg-zinc-900/20">
-                          <td class="px-2 py-1 text-center text-[10px] text-zinc-400">↳</td>
+                        <tr class="border-b border-zinc-100 dark:border-zinc-800/50 bg-zinc-50/70 dark:bg-zinc-900/20"
+                          ondragover="onChildDragOver(event)"
+                          ondragleave="onRowDragLeave(event)"
+                          ondrop="onChildDrop(event, '${cat.id}', '${item.id}', '${ch.id}')">
+                          <td class="px-2 py-1 text-center text-[10px] text-zinc-400 whitespace-nowrap">
+                            <span draggable="true" ondragstart="onChildDragStart(event, '${cat.id}', '${item.id}', '${ch.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan spec" class="drag-handle inline-block mr-0.5 text-zinc-400 hover:text-orange-500">⋮⋮</span>↳
+                          </td>
                           <td class="px-2 py-1">
                             <button onclick="toggleChildSpec('${cat.id}','${item.id}','${ch.id}')" class="px-2 py-0.5 rounded text-[10px] font-semibold border transition ${ch.isSpecOnly ? 'bg-zinc-200 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300' : 'bg-orange-500/15 border-orange-500/30 text-orange-500'}">
                               ${ch.isSpecOnly ? 'Spec' : 'Harga'}
@@ -1402,22 +1419,25 @@
                     }).join('');
 
                     return `
-                      <tr class="border-b border-zinc-200 dark:border-zinc-800/80 hover:bg-zinc-50 dark:hover:bg-zinc-900/30 transition">
-                        <td class="px-2 py-2 text-center text-xs font-semibold text-zinc-400">${idx + 1}</td>
+                      <tr class="border-b border-zinc-200 dark:border-zinc-800/80 hover:bg-zinc-50 dark:hover:bg-zinc-900/30 transition"
+                        ondragover="onItemDragOver(event)"
+                        ondragleave="onRowDragLeave(event)"
+                        ondrop="onItemDrop(event, '${cat.id}', '${item.id}')">
+                        <td class="px-2 py-2 text-center text-xs font-semibold text-zinc-400 whitespace-nowrap">
+                          <span draggable="true" ondragstart="onItemDragStart(event, '${cat.id}', '${item.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan item" class="drag-handle inline-block mr-1 text-zinc-400 hover:text-orange-500">⋮⋮</span>${idx + 1}
+                        </td>
                         <td class="px-2 py-1.5 min-w-[180px]"><input type="text" value="${escapeAttr(item.subject)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" oninput="updateItemField('${cat.id}','${item.id}','subject',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" onchange="autoLearnSuggestion('subjectSuggestions',this.value)" placeholder="Nama item / paket..." class="cell-input text-xs sm:text-sm font-medium text-zinc-900 dark:text-white" /></td>
-                        <td class="px-2 py-1.5 min-w-[200px]"><input type="text" value="${escapeAttr(item.notes)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" oninput="updateItemField('${cat.id}','${item.id}','notes',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" onchange="autoLearnSuggestion('noteSuggestions',this.value)" placeholder="Keterangan / varian..." class="cell-input text-xs text-zinc-700 dark:text-zinc-300" /></td>
-                        <td class="px-1 py-1.5"><input type="number" value="${escapeAttr(item.qty)}" oninput="updateItemField('${cat.id}','${item.id}','qty',Number(this.value))" class="cell-input text-xs text-center text-zinc-900 dark:text-white" /></td>
-                        <td class="px-1 py-1.5"><input type="text" value="${escapeAttr(item.unitQty)}" oninput="updateItemField('${cat.id}','${item.id}','unitQty',this.value)" onchange="autoLearnSuggestion('unitSuggestions',this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
-                        <td class="px-1 py-1.5"><input type="number" value="${escapeAttr(item.freq)}" oninput="updateItemField('${cat.id}','${item.id}','freq',Number(this.value))" class="cell-input text-xs text-center text-zinc-900 dark:text-white" /></td>
-                        <td class="px-1 py-1.5"><input type="text" value="${escapeAttr(item.unitFreq)}" oninput="updateItemField('${cat.id}','${item.id}','unitFreq',this.value)" onchange="autoLearnSuggestion('unitSuggestions',this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
-                        <td class="px-2 py-1.5"><input type="number" value="${escapeAttr(item.unitPrice)}" oninput="updateItemField('${cat.id}','${item.id}','unitPrice',Number(this.value))" class="cell-input text-xs text-right text-zinc-900 dark:text-white" /></td>
-                        <td class="px-3 py-2 text-right text-xs font-bold text-zinc-900 dark:text-white" id="itemSub_${item.id}">${formatRp(itemSub)}</td>
-                        <td class="px-2 py-1.5 text-center whitespace-nowrap">
-                          <div class="inline-flex items-center gap-1">
-                            <button onclick="addChild('${cat.id}','${item.id}',true)" title="Tambah baris spesifikasi (tanpa harga)" class="px-1.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-[10px] font-semibold text-zinc-700 dark:text-zinc-300 transition">+Spec</button>
-                            <button onclick="addChild('${cat.id}','${item.id}',false)" title="Tambah sub-item berharga" class="px-1.5 py-1 rounded-lg bg-orange-500/10 hover:bg-orange-500/20 text-[10px] font-semibold text-orange-500 transition">+Sub</button>
-                            <button onclick="deleteItem('${cat.id}','${item.id}')" title="Hapus Item" class="p-1 rounded-lg text-zinc-400 hover:text-red-500 hover:bg-red-500/10 transition">✕</button>
-                          </div>
+                        <td class="px-2 py-1.5 min-w-[200px]"><input type="text" value="${escapeAttr(item.notes)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" oninput="updateItemField('${cat.id}','${item.id}','notes',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" onchange="autoLearnSuggestion('noteSuggestions',this.value)" placeholder="Notes / varian..." class="cell-input text-xs text-zinc-700 dark:text-zinc-300" /></td>
+                        <td class="px-1 py-1.5 w-16"><input type="number" value="${escapeAttr(item.qty)}" oninput="updateItemField('${cat.id}','${item.id}','qty',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
+                        <td class="px-1 py-1.5 w-20"><input type="text" value="${escapeAttr(item.unitQty)}" oninput="updateItemField('${cat.id}','${item.id}','unitQty',this.value)" onchange="autoLearnSuggestion('unitSuggestions',this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
+                        <td class="px-1 py-1.5 w-16"><input type="number" value="${escapeAttr(item.freq)}" oninput="updateItemField('${cat.id}','${item.id}','freq',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
+                        <td class="px-1 py-1.5 w-20"><input type="text" value="${escapeAttr(item.unitFreq)}" oninput="updateItemField('${cat.id}','${item.id}','unitFreq',this.value)" onchange="autoLearnSuggestion('unitSuggestions',this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
+                        <td class="px-2 py-1.5 w-32"><input type="number" value="${escapeAttr(item.unitPrice)}" oninput="updateItemField('${cat.id}','${item.id}','unitPrice',Number(this.value))" class="cell-input text-xs text-right text-zinc-800 dark:text-zinc-200" /></td>
+                        <td class="px-3 py-1.5 w-32 text-right text-xs font-semibold text-zinc-900 dark:text-white" id="itemSub_${item.id}">${formatRp(itemSub)}</td>
+                        <td class="px-2 py-1.5 w-32 text-center whitespace-nowrap">
+                          <button onclick="addChild('${cat.id}','${item.id}',true)" title="Tambah Spec (tanpa harga)" class="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-[10px] font-semibold text-zinc-700 dark:text-zinc-200 mr-1">+Spec</button>
+                          <button onclick="addChild('${cat.id}','${item.id}',false)" title="Tambah Sub-item berharga" class="px-1.5 py-0.5 rounded bg-orange-500/15 hover:bg-orange-500/25 text-[10px] font-semibold text-orange-500 mr-1">+Sub</button>
+                          <button onclick="deleteItem('${cat.id}','${item.id}')" title="Hapus Item" class="p-1 text-zinc-400 hover:text-red-500">✕</button>
                         </td>
                       </tr>
                       ${childrenHtml}
@@ -1429,75 +1449,175 @@
           </section>
         `;
       }).join('');
-      renderSummary();
     }
 
     function addCategory() {
       const prev = snapshotState();
-      state.categories.push({ id: uid(), name: 'KATEGORI BARU', items: [] });
+      state.categories.push({ id: uid(), name: 'KATEGORI BARU', items: [{ id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, children: [] }] });
       saveState(); pushHistory(prev); renderCategories();
+    }
+    function updateCatName(catId, val) {
+      const cat = state.categories.find(c => c.id === catId); if (!cat) return;
+      const prev = snapshotState();
+      cat.name = val; saveState(); pushHistory(prev);
     }
     function deleteCategory(catId) {
       const prev = snapshotState();
       state.categories = state.categories.filter(c => c.id !== catId);
-      saveState(); pushHistory(prev); renderCategories();
-    }
-    function updateCatName(catId, val) {
-      const c = state.categories.find(x => x.id === catId);
-      if (c) { const prev = snapshotState(); c.name = val; saveState(); pushHistory(prev); }
+      saveState(); pushHistory(prev); renderCategories(); renderSummary();
     }
     function addItem(catId) {
-      const c = state.categories.find(x => x.id === catId);
-      if (c) { const prev = snapshotState(); c.items.push({ id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, children: [] }); saveState(); pushHistory(prev); renderCategories(); }
+      const cat = state.categories.find(c => c.id === catId); if (!cat) return;
+      const prev = snapshotState();
+      cat.items.push({ id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, children: [] });
+      saveState(); pushHistory(prev); renderCategories();
     }
     function deleteItem(catId, itemId) {
-      const c = state.categories.find(x => x.id === catId);
-      if (c) { const prev = snapshotState(); c.items = c.items.filter(i => i.id !== itemId); saveState(); pushHistory(prev); renderCategories(); }
+      const cat = state.categories.find(c => c.id === catId); if (!cat) return;
+      const prev = snapshotState();
+      cat.items = cat.items.filter(i => i.id !== itemId);
+      saveState(); pushHistory(prev); renderCategories(); renderSummary();
     }
     function updateItemField(catId, itemId, field, val) {
       const cat = state.categories.find(c => c.id === catId);
-      const item = cat?.items.find(i => i.id === itemId);
-      if (!item) return;
+      const item = cat?.items.find(i => i.id === itemId); if (!item) return;
       const prev = snapshotState();
-      item[field] = val; saveState(); pushHistory(prev);
+      item[field] = val;
+      saveState(); pushHistory(prev);
       if (['qty','freq','unitPrice'].includes(field)) {
         const subEl = document.getElementById(`itemSub_${item.id}`); if (subEl) subEl.textContent = formatRp(calcItemSubTotal(item));
         const catEl = document.getElementById(`catTotal_${cat.id}`); if (catEl) catEl.textContent = formatRp(calcCategoryTotal(cat));
         renderSummary();
       }
     }
-    function addChild(catId, itemId, isSpecOnly) {
-      const item = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId);
-      if (!item) return;
+    function addChild(catId, itemId, isSpecOnly = true) {
+      const item = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId); if (!item) return;
       const prev = snapshotState();
-      item.children.push({ id: uid(), isSpecOnly: !!isSpecOnly, notes: '', qty: 1, unitQty: 'unit', freq: isSpecOnly ? '' : 1, unitFreq: isSpecOnly ? '' : 'hari', unitPrice: isSpecOnly ? '' : 0 });
+      if (!Array.isArray(item.children)) item.children = [];
+      item.children.push({ id: uid(), isSpecOnly, notes: '', qty: 1, unitQty: 'unit', freq: isSpecOnly ? '' : 1, unitFreq: isSpecOnly ? '' : 'hari', unitPrice: isSpecOnly ? '' : 0 });
       saveState(); pushHistory(prev); renderCategories();
     }
-    function deleteChild(catId, itemId, chId) {
-      const item = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId);
-      if (!item) return;
-      const prev = snapshotState();
-      item.children = item.children.filter(c => c.id !== chId); saveState(); pushHistory(prev); renderCategories();
-    }
-    function toggleChildSpec(catId, itemId, chId) {
-      const ch = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId)?.children.find(c => c.id === chId);
-      if (!ch) return;
+    function toggleChildSpec(catId, itemId, childId) {
+      const ch = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId)?.children.find(x => x.id === childId); if (!ch) return;
       const prev = snapshotState();
       ch.isSpecOnly = !ch.isSpecOnly;
-      if (ch.isSpecOnly) { ch.freq = ''; ch.unitFreq = ''; ch.unitPrice = ''; } else { ch.freq = 1; ch.unitFreq = 'hari'; ch.unitPrice = 0; }
-      saveState(); pushHistory(prev); renderCategories();
+      if (ch.isSpecOnly) { ch.freq = ''; ch.unitFreq = ''; ch.unitPrice = ''; }
+      else { ch.freq = ch.freq || 1; ch.unitFreq = ch.unitFreq || 'hari'; ch.unitPrice = ch.unitPrice || 0; }
+      saveState(); pushHistory(prev); renderCategories(); renderSummary();
     }
-    function updateChildField(catId, itemId, chId, field, val) {
-      const cat = state.categories.find(c => c.id === catId);
-      const ch = cat?.items.find(i => i.id === itemId)?.children.find(c => c.id === chId);
-      if (!ch) return;
+    function deleteChild(catId, itemId, childId) {
+      const item = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId); if (!item) return;
       const prev = snapshotState();
-      ch[field] = val; saveState(); pushHistory(prev);
+      item.children = (item.children || []).filter(x => x.id !== childId);
+      saveState(); pushHistory(prev); renderCategories(); renderSummary();
+    }
+    function updateChildField(catId, itemId, childId, field, val) {
+      const cat = state.categories.find(c => c.id === catId);
+      const item = cat?.items.find(i => i.id === itemId);
+      const ch = item?.children.find(x => x.id === childId); if (!ch) return;
+      const prev = snapshotState();
+      ch[field] = val;
+      saveState(); pushHistory(prev);
       if (['qty','freq','unitPrice'].includes(field) && !ch.isSpecOnly) {
         const subEl = document.getElementById(`chSub_${ch.id}`); if (subEl) subEl.textContent = formatRp(calcItemSubTotal(ch));
         const catEl = document.getElementById(`catTotal_${cat.id}`); if (catEl) catEl.textContent = formatRp(calcCategoryTotal(cat));
         renderSummary();
       }
+    }
+
+    // DRAG & DROP REORDERING (CATEGORIES, ITEMS, SPECS)
+    let dragPayload = null;
+    function clearDragStyles() {
+      dragPayload = null;
+      document.querySelectorAll('.drag-over-top, .drag-over-card, .dragging').forEach(el => {
+        el.classList.remove('drag-over-top', 'drag-over-card', 'dragging');
+      });
+    }
+    function onRowDragLeave(e) { e.currentTarget.classList.remove('drag-over-top'); }
+    function onCatDragLeave(e) { e.currentTarget.classList.remove('drag-over-card'); }
+
+    function onCatDragStart(e, catId) {
+      e.stopPropagation();
+      dragPayload = { type: 'category', catId };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', catId);
+      e.currentTarget.closest('section')?.classList.add('dragging');
+    }
+    function onCatDragOver(e) {
+      if (!dragPayload || dragPayload.type !== 'category') return;
+      e.preventDefault();
+      e.currentTarget.classList.add('drag-over-card');
+    }
+    function onCatDrop(e, targetCatId) {
+      if (!dragPayload || dragPayload.type !== 'category') return;
+      e.preventDefault();
+      e.stopPropagation();
+      const fromIdx = state.categories.findIndex(c => c.id === dragPayload.catId);
+      const toIdx = state.categories.findIndex(c => c.id === targetCatId);
+      clearDragStyles();
+      if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return;
+      const prev = snapshotState();
+      const [moved] = state.categories.splice(fromIdx, 1);
+      state.categories.splice(toIdx, 0, moved);
+      saveState(); pushHistory(prev); renderCategories();
+    }
+
+    function onItemDragStart(e, catId, itemId) {
+      e.stopPropagation();
+      dragPayload = { type: 'item', catId, itemId };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', itemId);
+      e.currentTarget.closest('tr')?.classList.add('dragging');
+    }
+    function onItemDragOver(e) {
+      if (!dragPayload || dragPayload.type !== 'item') return;
+      e.preventDefault();
+      e.currentTarget.classList.add('drag-over-top');
+    }
+    function onItemDrop(e, targetCatId, targetItemId) {
+      if (!dragPayload || dragPayload.type !== 'item') return;
+      e.preventDefault();
+      e.stopPropagation();
+      const fromCat = state.categories.find(c => c.id === dragPayload.catId);
+      const toCat = state.categories.find(c => c.id === targetCatId);
+      if (!fromCat || !toCat) return clearDragStyles();
+      const fromIdx = fromCat.items.findIndex(i => i.id === dragPayload.itemId);
+      const toIdx = toCat.items.findIndex(i => i.id === targetItemId);
+      clearDragStyles();
+      if (fromIdx < 0 || toIdx < 0 || (fromCat === toCat && fromIdx === toIdx)) return;
+      const prev = snapshotState();
+      const [moved] = fromCat.items.splice(fromIdx, 1);
+      toCat.items.splice(toIdx, 0, moved);
+      saveState(); pushHistory(prev); renderCategories();
+    }
+
+    function onChildDragStart(e, catId, itemId, childId) {
+      e.stopPropagation();
+      dragPayload = { type: 'child', catId, itemId, childId };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', childId);
+      e.currentTarget.closest('tr')?.classList.add('dragging');
+    }
+    function onChildDragOver(e) {
+      if (!dragPayload || dragPayload.type !== 'child') return;
+      e.preventDefault();
+      e.currentTarget.classList.add('drag-over-top');
+    }
+    function onChildDrop(e, targetCatId, targetItemId, targetChildId) {
+      if (!dragPayload || dragPayload.type !== 'child') return;
+      e.preventDefault();
+      e.stopPropagation();
+      const fromItem = state.categories.find(c => c.id === dragPayload.catId)?.items.find(i => i.id === dragPayload.itemId);
+      const toItem = state.categories.find(c => c.id === targetCatId)?.items.find(i => i.id === targetItemId);
+      if (!fromItem || !toItem) return clearDragStyles();
+      const fromIdx = (fromItem.children || []).findIndex(ch => ch.id === dragPayload.childId);
+      const toIdx = (toItem.children || []).findIndex(ch => ch.id === targetChildId);
+      clearDragStyles();
+      if (fromIdx < 0 || toIdx < 0 || (fromItem === toItem && fromIdx === toIdx)) return;
+      const prev = snapshotState();
+      const [moved] = fromItem.children.splice(fromIdx, 1);
+      toItem.children.splice(toIdx, 0, moved);
+      saveState(); pushHistory(prev); renderCategories();
     }
 
     // SUGGESTION DROPDOWN
