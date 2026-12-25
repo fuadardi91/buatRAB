@@ -266,6 +266,7 @@
           <div class="sb-profile-text min-w-0 flex-1">
             <p id="sidebarUserName" class="text-xs font-semibold text-zinc-800 dark:text-white truncate">Belum Login</p>
             <p id="sidebarUserEmail" class="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">Masuk dengan Google</p>
+            <span id="sidebarUserRoleBadge" class="hidden inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">CREW</span>
           </div>
         </div>
         <div class="sb-profile-text flex gap-1.5">
@@ -579,6 +580,7 @@
           <button id="tabBtnColors" onclick="switchSettingsTab('colors')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Warna Excel</button>
           <button id="tabBtnAi" onclick="switchSettingsTab('ai')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">AI Import</button>
           <button id="tabBtnCloud" onclick="switchSettingsTab('cloud')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Cloud Sync</button>
+          <button id="tabBtnCrew" onclick="switchSettingsTab('crew')" class="hidden px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Manajemen Crew</button>
         </div>
 
         <div class="p-5 sm:p-6 space-y-4">
@@ -662,6 +664,17 @@
               <button onclick="disconnectFirebase()" class="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-medium text-red-500 transition">Putuskan Koneksi</button>
             </div>
           </div>
+
+          <div id="settingsTabCrew" class="hidden space-y-4">
+            <div class="bg-blue-500/10 border border-blue-500/30 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-sm font-semibold text-blue-600 dark:text-blue-300">Manajemen Crew & Hak Akses</p>
+                <p class="text-xs text-zinc-600 dark:text-zinc-300">Ubah peran user menjadi <strong>Admin</strong>, <strong>Crew</strong>, atau <strong>Block</strong>. User yang diblokir tidak dapat mengakses workspace.</p>
+              </div>
+              <button onclick="refreshCrewList()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">Refresh Daftar</button>
+            </div>
+            <div id="crewManagementList" class="space-y-2.5"></div>
+          </div>
         </div>
       </section>
     </main>
@@ -712,6 +725,70 @@
       </div>
       <div class="px-5 py-3.5 bg-zinc-50 dark:bg-[#18181b] border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-end gap-2">
         <button onclick="closeImportErrorModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-red-600 hover:bg-red-700 text-white transition">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- BLOCKED USER OVERLAY -->
+  <div id="blockedUserOverlay" class="hidden fixed inset-0 z-[100] bg-zinc-100 dark:bg-[#09090b] flex items-center justify-center p-6">
+    <div class="max-w-md w-full bg-white dark:bg-[#111113] border border-red-500/30 rounded-2xl p-7 text-center shadow-2xl space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-red-500/15 text-red-500 flex items-center justify-center mx-auto">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+      </div>
+      <div class="space-y-1.5">
+        <h2 class="text-lg font-bold text-red-600 dark:text-red-400">Akun Diblokir</h2>
+        <p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+          Akses akun Google kamu telah diblokir oleh Admin. Hubungi Admin jika ini adalah kesalahan.
+        </p>
+      </div>
+      <button type="button" onclick="logoutGoogle()" class="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition">Keluar Akun</button>
+    </div>
+  </div>
+
+  <!-- SHARE TO USER MODAL (PEOPLE ICON) -->
+  <div id="sharePeopleModal" onclick="if (event.target === this) closeSharePeopleModal();" class="fixed inset-0 z-[85] hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-zinc-900 dark:text-white">Share RAB ke User Lain</h3>
+          <p id="sharePeopleRabTitle" class="text-xs text-zinc-500 dark:text-zinc-400 truncate">-</p>
+        </div>
+        <button onclick="closeSharePeopleModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
+      </div>
+      <div class="p-5 space-y-3 max-h-[60vh] overflow-y-auto">
+        <p class="text-xs text-zinc-500 dark:text-zinc-400">Pilih user yang boleh melihat file RAB ini di dashboard mereka:</p>
+        <div id="sharePeopleUserList" class="space-y-2"></div>
+      </div>
+      <div class="px-5 py-3.5 bg-zinc-50 dark:bg-[#18181b] border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-end gap-2">
+        <button onclick="closeSharePeopleModal()" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 transition">Tutup</button>
+        <button onclick="saveSharePeople()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">Simpan Akses Share</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHARE EXPORT MODAL (EXCEL / PDF / EXCEL BY WA) -->
+  <div id="shareExportModal" onclick="if (event.target === this) closeShareExportModal();" class="fixed inset-0 z-[85] hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-zinc-900 dark:text-white">Share / Export RAB</h3>
+          <p id="shareExportRabTitle" class="text-xs text-zinc-500 dark:text-zinc-400 truncate">-</p>
+        </div>
+        <button onclick="closeShareExportModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
+      </div>
+      <div class="p-5 space-y-2.5">
+        <button onclick="doShareExport('excel')" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
+          <span>📊</span> Export Excel (.xlsx)
+        </button>
+        <button onclick="doShareExport('pdf')" class="w-full py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
+          <span>📄</span> Export PDF (.pdf)
+        </button>
+        <button onclick="doShareExport('wa_excel')" class="w-full py-2.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1fb858] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0012.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.16 1.6 5.97L0 24l6.28-1.64a11.9 11.9 0 005.76 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.47-8.41zM12.04 21.8h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.73.98 1-3.64-.23-.37a9.86 9.86 0 01-1.51-5.24c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 012.89 6.99c0 5.45-4.44 9.85-9.9 9.85zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>
+          Share Excel by WA
+        </button>
+        <p class="text-[11px] text-zinc-400 text-center pt-1">Pada HP/browser yang mendukung Web Share API, file .xlsx langsung terlampir ke WA. Di desktop, file .xlsx otomatis diunduh & WhatsApp dibuka.</p>
       </div>
     </div>
   </div>
@@ -964,20 +1041,27 @@
       try { const s = localStorage.getItem(COLORS_STORAGE_KEY); if (s) return { ...getDefaultExcelColors(), ...JSON.parse(s) }; } catch (e) {}
       return getDefaultExcelColors();
     })();
-    function saveExcelColors() { try { localStorage.setItem(COLORS_STORAGE_KEY, JSON.stringify(excelColors)); } catch (e) {} }
+    function saveExcelColors() {
+      if (typeof window.saveSettingsToCloud === 'function') window.saveSettingsToCloud();
+    }
     function hexToArgb(hex, fallback = 'FFFFFFFF') {
       const clean = String(hex || '').replace('#', '').trim();
       return /^[0-9a-fA-F]{6}$/.test(clean) ? 'FF' + clean.toUpperCase() : fallback;
     }
 
     // GEMINI KEY
-    function getGeminiApiKey() { return localStorage.getItem(GEMINI_KEY_STORAGE) || ''; }
-    function saveGeminiApiKey(val) { localStorage.setItem(GEMINI_KEY_STORAGE, (val || '').trim()); }
+    window._cloudGeminiKey = '';
+    function getGeminiApiKey() { return window._cloudGeminiKey || ''; }
+    function saveGeminiApiKey(val) {
+      window._cloudGeminiKey = (val || '').trim();
+      if (typeof window.saveSettingsToCloud === 'function') window.saveSettingsToCloud();
+    }
     function clearGeminiApiKey() {
-      localStorage.removeItem(GEMINI_KEY_STORAGE);
+      window._cloudGeminiKey = '';
       const el = document.getElementById('geminiApiKeyInput');
       if (el) el.value = '';
-      showToast('Gemini API Key dihapus.');
+      if (typeof window.saveSettingsToCloud === 'function') window.saveSettingsToCloud();
+      showToast('Gemini API Key dihapus dari cloud.');
     }
 
     // MASTER DATA
@@ -1178,7 +1262,9 @@
       } catch (e) {}
       return getDefaultMasterData();
     }
-    function saveMasterData() { try { localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(masterData)); } catch (e) {} }
+    function saveMasterData() {
+      if (typeof window.saveSettingsToCloud === 'function') window.saveSettingsToCloud();
+    }
 
     function autoLearnSuggestion(key, value) {
       const val = String(value || '').trim();
@@ -2192,13 +2278,23 @@
                         const badge = r.docType === 'rap'
                           ? '<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-500 align-middle">RAP</span>'
                           : (r.docType === 'markup' ? '<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-500 align-middle">MARK UP</span>' : '');
+                        const crewLabel = r.ownerName || r.ownerEmail || '';
+                        const ownerBadge = crewLabel ? `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400 align-middle">👤 ${escapeAttr(crewLabel)}</span>` : '';
+                        const isSharedToMe = fbUser && r.ownerId && r.ownerId !== fbUser.uid && Array.isArray(r.sharedWith) && r.sharedWith.includes(fbUser.uid);
+                        const sharedBadge = isSharedToMe ? `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/15 text-violet-500 align-middle">Shared</span>` : '';
                         return `
                         <div class="px-4 py-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200/70 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 hover:border-orange-500/40 transition">
                           <div class="min-w-0 cursor-pointer group" onclick="openRabFromDatabase('${r.id}')" title="Klik untuk membuka file RAB">
-                            <p class="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-orange-500 truncate transition">${escapeAttr(r.fileName || r.title)}${badge}</p>
+                            <p class="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-orange-500 truncate transition">${escapeAttr(r.fileName || r.title)}${badge}${ownerBadge}${sharedBadge}</p>
                             <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate"><span class="text-orange-500/90 font-medium">${escapeAttr(r.title || '-')}</span> • ${escapeAttr(r.venue || '-')} • ${(r.sheetCount || 1)} Sheet • Diperbarui ${new Date(r.updatedAt).toLocaleDateString('id-ID')}</p>
                           </div>
-                          <div class="flex items-center gap-2">
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            <button onclick="openSharePeopleModal('${r.id}')" title="Share ke user lain" class="p-1.5 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 transition">
+                              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            </button>
+                            <button onclick="openShareExportModal('${r.id}')" title="Share / Export (Excel, PDF, WA)" class="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 transition">
+                              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                            </button>
                             <button onclick="openRabFromDatabase('${r.id}')" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold transition">Buka</button>
                             <button onclick="duplicateRabInDatabase('${r.id}')" class="px-3 py-1.5 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs font-medium transition">Duplikat</button>
                             <button onclick="deleteRabFromDatabase('${r.id}')" class="px-2.5 py-1.5 rounded-lg text-red-500 hover:bg-red-500/10 text-xs font-medium transition">Hapus</button>
@@ -2985,7 +3081,7 @@
 
     // SETTINGS TABS & MANAGERS
     function switchSettingsTab(tab) {
-      ['categories','templates','subjects','notes','units','colors','ai','cloud'].forEach(k => {
+      ['categories','templates','subjects','notes','units','colors','ai','cloud','crew'].forEach(k => {
         const cap = k.charAt(0).toUpperCase() + k.slice(1);
         document.getElementById('settingsTab' + cap)?.classList.toggle('hidden', k !== tab);
         const btn = document.getElementById('tabBtn' + cap);
@@ -3443,19 +3539,22 @@
     renderCategories();
     switchPage('editor');
   </script>
-  <!-- FIREBASE GOOGLE AUTH + FIRESTORE SYNC -->
+  <!-- FIREBASE GOOGLE AUTH + ROLE ADMIN/CREW/BLOCK + CLOUD SETTINGS + SHARE -->
   <script type="module">
     import { initializeApp, getApps, deleteApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-    import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, onSnapshot, collectionGroup, query } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+    import { getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, collectionGroup, query, where } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-    const ADMIN_EMAIL = ''; // Isi dengan email admin jika ingin mode admin (lihat semua RAB)
     let fbUnsubAuth = null;
     let unsubSnapshot = null;
     let isAuthBusy = false;
+    let currentUserRole = 'crew'; // 'admin' | 'crew' | 'blocked'
+    let allUsersCache = [];
+    let activeSharePeopleRabId = '';
+    let activeShareExportRabId = '';
 
     function isCurrentUserAdmin() {
-      return Boolean(ADMIN_EMAIL && fbUser && fbUser.email && fbUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+      return currentUserRole === 'admin';
     }
 
     function setAuthError(msg = '') {
@@ -3503,14 +3602,27 @@
 
     window.applyAuthGateUI = function () {
       const overlay = document.getElementById('authGateOverlay');
+      const blockedOverlay = document.getElementById('blockedUserOverlay');
       const sbLogin = document.getElementById('sidebarLoginBtn');
       const sbLogout = document.getElementById('sidebarLogoutBtn');
       const sbName = document.getElementById('sidebarUserName');
       const sbEmail = document.getElementById('sidebarUserEmail');
       const sbAvatar = document.getElementById('sidebarUserAvatar');
+      const sbRole = document.getElementById('sidebarUserRoleBadge');
       const mobBtn = document.getElementById('mobileAuthBtn');
+      const tabCrew = document.getElementById('tabBtnCrew');
 
       const pages = ['page-dashboard', 'page-editor', 'page-adj', 'page-settings'];
+      if (fbUser && currentUserRole === 'blocked') {
+        if (overlay) overlay.classList.add('hidden');
+        if (blockedOverlay) blockedOverlay.classList.remove('hidden');
+        pages.forEach(id => document.getElementById(id)?.classList.add('hidden'));
+        return;
+      }
+      if (blockedOverlay) blockedOverlay.classList.add('hidden');
+
+      if (tabCrew) tabCrew.classList.toggle('hidden', !isCurrentUserAdmin());
+
       if (fbUser) {
         if (overlay) overlay.classList.add('hidden');
         pages.forEach(id => {
@@ -3526,6 +3638,13 @@
         if (sbLogout) sbLogout.classList.remove('hidden');
         if (sbName) sbName.textContent = fbUser.displayName || 'Akun Google';
         if (sbEmail) sbEmail.textContent = fbUser.email || '';
+        if (sbRole) {
+          sbRole.classList.remove('hidden');
+          sbRole.textContent = isCurrentUserAdmin() ? 'ADMIN' : 'CREW';
+          sbRole.className = isCurrentUserAdmin()
+            ? 'inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-500'
+            : 'inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-blue-500/15 text-blue-500';
+        }
         if (sbAvatar) {
           if (fbUser.photoURL) {
             sbAvatar.innerHTML = `<img src="${fbUser.photoURL}" alt="avatar" class="w-full h-full object-cover" />`;
@@ -3539,7 +3658,6 @@
         }
       } else {
         if (overlay) overlay.classList.remove('hidden');
-        // Tetap izinkan user membuka Settings > Cloud Sync dari gate
         pages.forEach(id => {
           const el = document.getElementById(id);
           if (!el) return;
@@ -3548,6 +3666,7 @@
         if (currentPage === 'settings' && overlay) overlay.classList.add('hidden');
         if (sbLogin) sbLogin.classList.remove('hidden');
         if (sbLogout) sbLogout.classList.add('hidden');
+        if (sbRole) sbRole.classList.add('hidden');
         if (sbName) sbName.textContent = 'Belum Login';
         if (sbEmail) sbEmail.textContent = 'Masuk dengan Google';
         if (sbAvatar) sbAvatar.textContent = 'RS';
@@ -3558,14 +3677,272 @@
       }
     };
 
+    // --- CLOUD SETTINGS (semua tab pengaturan disimpan ke Firestore, bukan localStorage) ---
+    window.saveSettingsToCloud = async function () {
+      if (!fbDb || !fbUser) return;
+      try {
+        const payload = {
+          masterData,
+          excelColors,
+          geminiApiKey: window._cloudGeminiKey || '',
+          updatedAt: new Date().toISOString(),
+          updatedBy: fbUser.email || fbUser.uid
+        };
+        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'settings', 'app'), payload, { merge: true });
+      } catch (err) {
+        console.error('saveSettingsToCloud error:', err);
+      }
+    };
+
+    async function loadSettingsFromCloud(uid) {
+      if (!fbDb || !uid) return;
+      try {
+        const snap = await getDoc(doc(fbDb, 'artifacts', APP_ID, 'users', uid, 'settings', 'app'));
+        if (snap.exists()) {
+          const d = snap.data() || {};
+          if (d.masterData) masterData = { ...getDefaultMasterData(), ...d.masterData };
+          if (d.excelColors) excelColors = { ...getDefaultExcelColors(), ...d.excelColors };
+          if (typeof d.geminiApiKey === 'string') window._cloudGeminiKey = d.geminiApiKey;
+          if (currentPage === 'settings') {
+            renderCategorySuggestionsManager();
+            renderTemplatesManager();
+            renderSimpleSuggestionsManager('subjectSuggestions', 'subjectSuggestionsList');
+            renderSimpleSuggestionsManager('noteSuggestions', 'noteSuggestionsList');
+            renderSimpleSuggestionsManager('unitSuggestions', 'unitSuggestionsList');
+            renderExcelColorsManager();
+            const k = document.getElementById('geminiApiKeyInput');
+            if (k) k.value = window._cloudGeminiKey || '';
+          }
+        }
+      } catch (err) {
+        console.error('loadSettingsFromCloud error:', err);
+      }
+    }
+
+    // --- REGISTER USER & FIRST-USER-IS-ADMIN LOGIC ---
+    async function ensureUserProfile(user) {
+      const userRef = doc(fbDb, 'artifacts', APP_ID, 'users_directory', user.uid);
+      const snap = await getDoc(userRef);
+      if (snap.exists()) {
+        const data = snap.data();
+        currentUserRole = data.role || 'crew';
+        await setDoc(userRef, {
+          displayName: user.displayName || data.displayName || 'User',
+          email: user.email || data.email || '',
+          photoURL: user.photoURL || data.photoURL || '',
+          lastLoginAt: new Date().toISOString()
+        }, { merge: true });
+        return currentUserRole;
+      }
+
+      // User baru: cek apakah sudah ada user lain / admin. User pertama otomatis admin, berikutnya crew.
+      let assignedRole = 'crew';
+      try {
+        const dirSnap = await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users_directory'));
+        if (dirSnap.empty) assignedRole = 'admin';
+      } catch (_) {}
+
+      await setDoc(userRef, {
+        uid: user.uid,
+        displayName: user.displayName || 'User',
+        email: user.email || '',
+        photoURL: user.photoURL || '',
+        role: assignedRole,
+        createdAt: new Date().toISOString(),
+        lastLoginAt: new Date().toISOString()
+      });
+      currentUserRole = assignedRole;
+      return assignedRole;
+    }
+
+    // --- CREW MANAGEMENT (ADMIN ONLY) ---
+    window.refreshCrewList = async function () {
+      const el = document.getElementById('crewManagementList');
+      if (!el || !fbDb) return;
+      try {
+        const snap = await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users_directory'));
+        allUsersCache = [];
+        snap.forEach(d => allUsersCache.push({ uid: d.id, ...d.data() }));
+        allUsersCache.sort((a, b) => (a.role === 'admin' ? -1 : 1));
+        if (!allUsersCache.length) {
+          el.innerHTML = `<div class="text-xs text-zinc-500 text-center py-4">Belum ada user terdaftar.</div>`;
+          return;
+        }
+        el.innerHTML = allUsersCache.map(u => {
+          const isMe = fbUser && u.uid === fbUser.uid;
+          const roleColor = u.role === 'admin' ? 'text-amber-500 bg-amber-500/15' : (u.role === 'blocked' ? 'text-red-500 bg-red-500/15' : 'text-blue-500 bg-blue-500/15');
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden flex items-center justify-center text-xs font-bold text-zinc-600 dark:text-zinc-300 shrink-0">
+                  ${u.photoURL ? `<img src="${u.photoURL}" class="w-full h-full object-cover" />` : escapeAttr((u.displayName || u.email || 'U').slice(0,2).toUpperCase())}
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white truncate">${escapeAttr(u.displayName || 'User')} ${isMe ? '<span class="text-[10px] text-orange-500">(Anda)</span>' : ''}</p>
+                  <p class="text-[11px] text-zinc-500 truncate">${escapeAttr(u.email || u.uid)}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${roleColor}">${escapeAttr(u.role || 'crew')}</span>
+                <select ${isMe ? 'disabled' : ''} onchange="setUserRole('${u.uid}', this.value)" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 disabled:opacity-50">
+                  <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+                  <option value="crew" ${!u.role || u.role === 'crew' ? 'selected' : ''}>Crew</option>
+                  <option value="blocked" ${u.role === 'blocked' ? 'selected' : ''}>Block</option>
+                </select>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error(err);
+        el.innerHTML = `<div class="text-xs text-red-500 py-2">Gagal memuat daftar crew: ${escapeAttr(err.message)}</div>`;
+      }
+    };
+
+    window.setUserRole = async function (targetUid, newRole) {
+      if (!isCurrentUserAdmin() || !fbDb) return;
+      try {
+        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users_directory', targetUid), { role: newRole }, { merge: true });
+        showToast(`Peran user berhasil diubah ke ${newRole.toUpperCase()}.`);
+        refreshCrewList();
+      } catch (err) {
+        showToast('Gagal mengubah peran: ' + err.message);
+      }
+    };
+
+    // --- SHARE TO USER (PEOPLE ICON) ---
+    window.openSharePeopleModal = async function (rabId) {
+      const target = rabDatabase.find(r => r.id === rabId);
+      if (!target || !fbDb || !fbUser) return showToast('Login Google terlebih dahulu.');
+      activeSharePeopleRabId = rabId;
+      document.getElementById('sharePeopleRabTitle').textContent = target.fileName || target.title || 'RAB';
+      const listEl = document.getElementById('sharePeopleUserList');
+      listEl.innerHTML = `<div class="text-xs text-zinc-400">Memuat daftar user...</div>`;
+      document.getElementById('sharePeopleModal')?.classList.remove('hidden');
+
+      try {
+        const snap = await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users_directory'));
+        const sharedSet = new Set(Array.isArray(target.sharedWith) ? target.sharedWith : []);
+        const rows = [];
+        snap.forEach(d => {
+          const u = { uid: d.id, ...d.data() };
+          if (u.uid === fbUser.uid || u.uid === target.ownerId) return;
+          rows.push(`
+            <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 cursor-pointer hover:border-blue-500/40 transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <input type="checkbox" class="share-user-checkbox w-4 h-4 accent-blue-600" value="${u.uid}" ${sharedSet.has(u.uid) ? 'checked' : ''} />
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold text-zinc-900 dark:text-white truncate">${escapeAttr(u.displayName || 'User')}</p>
+                  <p class="text-[11px] text-zinc-500 truncate">${escapeAttr(u.email || u.uid)}</p>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold uppercase text-zinc-400">${escapeAttr(u.role || 'crew')}</span>
+            </label>
+          `);
+        });
+        listEl.innerHTML = rows.length ? rows.join('') : `<div class="text-xs text-zinc-500 text-center py-3">Belum ada user lain terdaftar.</div>`;
+      } catch (err) {
+        listEl.innerHTML = `<div class="text-xs text-red-500">${escapeAttr(err.message)}</div>`;
+      }
+    };
+    window.closeSharePeopleModal = function () {
+      document.getElementById('sharePeopleModal')?.classList.add('hidden');
+      activeSharePeopleRabId = '';
+    };
+    window.saveSharePeople = async function () {
+      const target = rabDatabase.find(r => r.id === activeSharePeopleRabId);
+      if (!target || !fbDb) return;
+      const checked = Array.from(document.querySelectorAll('.share-user-checkbox:checked')).map(el => el.value);
+      const ownerUid = target.ownerId || fbUser.uid;
+      try {
+        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', ownerUid, 'rab_docs', target.id), { sharedWith: checked }, { merge: true });
+        target.sharedWith = checked;
+        showToast(`RAB dibagikan ke ${checked.length} user.`);
+        closeSharePeopleModal();
+        if (currentPage === 'dashboard') renderDashboard();
+      } catch (err) {
+        showToast('Gagal menyimpan share: ' + err.message);
+      }
+    };
+
+    // --- SHARE / EXPORT MODAL (EXCEL / PDF / EXCEL BY WA) ---
+    window.openShareExportModal = function (rabId) {
+      const target = rabDatabase.find(r => r.id === rabId);
+      if (!target) return;
+      activeShareExportRabId = rabId;
+      document.getElementById('shareExportRabTitle').textContent = target.fileName || target.title || 'RAB';
+      document.getElementById('shareExportModal')?.classList.remove('hidden');
+    };
+    window.closeShareExportModal = function () {
+      document.getElementById('shareExportModal')?.classList.add('hidden');
+      activeShareExportRabId = '';
+    };
+
+    window.doShareExport = async function (mode) {
+      const target = rabDatabase.find(r => r.id === activeShareExportRabId);
+      if (!target) return;
+      // Muat sementara ke state agar export/preview menggunakan data RAB yang dipilih
+      state = normalizeState(JSON.parse(JSON.stringify(target.data)));
+      state.dbId = target.id;
+      if (target.fileName) state.fileName = target.fileName;
+      renderSheetTabs(); renderMeta(); renderCategories();
+      closeShareExportModal();
+
+      if (mode === 'pdf') {
+        exportPdf();
+        return;
+      }
+      if (mode === 'excel') {
+        await exportXlsx();
+        return;
+      }
+      if (mode === 'wa_excel') {
+        // Export Excel ke Blob lalu share via Web Share API (atau download + buka WhatsApp)
+        try {
+          const wb = new ExcelJS.Workbook();
+          const rpFmt = '_("Rp"* #,##0_);_("Rp"* \(#,##0\);_("Rp"* "-"_);_(@_)';
+          state.sheets.forEach((sh, shIdx) => {
+            const ws = wb.addWorksheet((sh.meta?.sheetName || `RAB_${shIdx + 1}`).replace(/[:\\/\?\*\[\]]/g, '').slice(0, 31));
+            ws.addRow([sh.meta?.title || state.fileName || 'RAB']);
+            ws.addRow(['No', 'Subject', 'Notes', 'Qty', 'Satuan', 'Freq', 'Satuan', 'Unit Price', 'Sub Total']);
+            (sh.categories || []).forEach((cat, ci) => {
+              ws.addRow([ci + 1, cat.name]);
+              (cat.items || []).forEach((it, ii) => {
+                const r = ws.addRow(['', ii + 1, it.subject || '', it.notes || '', Number(it.qty)||0, it.unitQty||'', Number(it.freq)||0, it.unitFreq||'', Number(it.unitPrice)||0, (Number(it.qty)||0)*(Number(it.freq)||0)*(Number(it.unitPrice)||0)]);
+                r.getCell(9).numFmt = rpFmt; r.getCell(10).numFmt = rpFmt;
+              });
+            });
+          });
+          const buf = await wb.xlsx.writeBuffer();
+          const fileName = ((state.fileName || 'RAB').trim().replace(/[\/:*?"<>|]/g, '_').replace(/\s+/g, '_')) + '.xlsx';
+          const file = new File([buf], fileName, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: state.fileName || 'File RAB',
+              text: `Berikut file RAB: ${state.fileName || 'RAB'}`,
+              files: [file]
+            });
+          } else {
+            // Fallback desktop: download file & buka WhatsApp
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(file);
+            a.download = fileName;
+            a.click();
+            const waText = encodeURIComponent(`Halo, berikut file RAB *${state.fileName || 'RAB'}* (file Excel ${fileName} sudah diunduh, silakan lampirkan).`);
+            window.open(`https://wa.me/?text=${waText}`, '_blank');
+            showToast('Excel diunduh & WhatsApp dibuka. Silakan lampirkan file.');
+          }
+        } catch (err) {
+          showToast('Gagal share Excel ke WA: ' + err.message);
+        }
+      }
+    };
+
     function resetMemoryForUserSwitch() {
-      state = loadState();
-      rabDatabase = loadDatabase();
-      adjState = loadAdjState();
       undoStack = [];
       redoStack = [];
       updateHistoryButtons();
-      saveDatabase();
       renderSheetTabs();
       renderMeta();
       renderCategories();
@@ -3573,73 +3950,88 @@
       if (currentPage === 'dashboard') renderDashboard();
     }
 
+    // --- LOAD RAB DOCS (ADMIN: SEMUA, CREW: MILIK SENDIRI + SHARED) ---
+    function subscribeRabDocs() {
+      stopCloudListener();
+      if (!fbDb || !fbUser) return;
+      if (isCurrentUserAdmin()) {
+        const qRef = query(collectionGroup(fbDb, 'rab_docs'));
+        unsubSnapshot = onSnapshot(qRef, (snap) => {
+          const cloudDocs = [];
+          snap.forEach(d => cloudDocs.push({ id: d.id, ...d.data() }));
+          cloudDocs.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+          rabDatabase = cloudDocs;
+          const badge = document.getElementById('navRabCountBadge');
+          if (badge) badge.textContent = rabDatabase.length;
+          if (currentPage === 'dashboard') renderDashboard();
+        }, (err) => console.error('Admin snapshot error:', err));
+      } else {
+        // Crew: gabungkan RAB milik sendiri + RAB yang di-share ke uid-nya
+        const ownRef = collection(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs');
+        const sharedRef = query(collectionGroup(fbDb, 'rab_docs'), where('sharedWith', 'array-contains', fbUser.uid));
+        let ownDocs = [];
+        let sharedDocs = [];
+        const mergeAndRender = () => {
+          const map = new Map();
+          ownDocs.forEach(d => map.set(d.id, d));
+          sharedDocs.forEach(d => map.set(d.id, d));
+          rabDatabase = Array.from(map.values()).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+          const badge = document.getElementById('navRabCountBadge');
+          if (badge) badge.textContent = rabDatabase.length;
+          if (currentPage === 'dashboard') renderDashboard();
+        };
+        const u1 = onSnapshot(ownRef, (snap) => {
+          ownDocs = []; snap.forEach(d => ownDocs.push({ id: d.id, ...d.data() })); mergeAndRender();
+        });
+        const u2 = onSnapshot(sharedRef, (snap) => {
+          sharedDocs = []; snap.forEach(d => sharedDocs.push({ id: d.id, ...d.data() })); mergeAndRender();
+        }, () => {});
+        unsubSnapshot = () => { u1(); u2(); };
+      }
+    }
+
     async function initFirebase(cfgInput) {
       stopCloudListener();
-      if (!cfgInput) {
-        fbDb = null;
-        fbAuth = null;
-        updateCloudStatusUI();
-        return;
-      }
+      if (!cfgInput) { fbDb = null; fbAuth = null; updateCloudStatusUI(); return; }
       try {
         const cfg = typeof cfgInput === 'string' ? JSON.parse(cfgInput) : cfgInput;
         if (!cfg || !cfg.projectId || !cfg.apiKey) throw new Error('Config Firebase tidak lengkap.');
-
-        const existingApps = getApps();
-        for (const app of existingApps) {
-          await deleteApp(app);
-        }
+        for (const app of getApps()) await deleteApp(app);
 
         const app = initializeApp(cfg);
         fbAuth = getAuth(app);
         fbDb = getFirestore(app);
-        window._fbModules = { collection, doc, setDoc, getDocs, deleteDoc, onSnapshot, collectionGroup, query };
+        window._fbModules = { collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, collectionGroup, query, where };
 
-        if (typeof fbUnsubAuth === 'function') {
-          fbUnsubAuth();
-          fbUnsubAuth = null;
-        }
-
-        fbUnsubAuth = onAuthStateChanged(fbAuth, (user) => {
+        if (typeof fbUnsubAuth === 'function') fbUnsubAuth();
+        fbUnsubAuth = onAuthStateChanged(fbAuth, async (user) => {
           stopCloudListener();
           fbUser = user || null;
           setAuthError('');
-          applyAuthGateUI();
 
           if (!fbUser) {
+            currentUserRole = 'crew';
             rabDatabase = [];
             const badge = document.getElementById('navRabCountBadge');
             if (badge) badge.textContent = '0';
+            applyAuthGateUI();
             updateCloudStatusUI('Belum Login', 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-500');
             return;
           }
 
+          await ensureUserProfile(fbUser);
+          applyAuthGateUI();
+          if (currentUserRole === 'blocked') return;
+
+          await loadSettingsFromCloud(fbUser.uid);
           resetMemoryForUserSwitch();
-          updateCloudStatusUI(`Terhubung (${fbUser.email || fbUser.uid.slice(0, 6)})`, 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500');
-
-          try {
-            const qRef = isCurrentUserAdmin()
-              ? query(collectionGroup(fbDb, 'rab_docs'))
-              : collection(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs');
-
-            unsubSnapshot = onSnapshot(qRef, (snap) => {
-              const cloudDocs = [];
-              snap.forEach(d => cloudDocs.push({ id: d.id, ...d.data() }));
-              cloudDocs.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-              rabDatabase = cloudDocs;
-              saveDatabase();
-              if (currentPage === 'dashboard') renderDashboard();
-            }, (err) => {
-              console.error('Firestore snapshot error:', err);
-            });
-          } catch (err) {
-            console.error(err);
-          }
+          updateCloudStatusUI(`Terhubung (${fbUser.email}) • ${currentUserRole.toUpperCase()}`, 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500');
+          subscribeRabDocs();
+          if (isCurrentUserAdmin()) refreshCrewList();
         });
       } catch (err) {
         console.error(err);
-        fbDb = null;
-        fbAuth = null;
+        fbDb = null; fbAuth = null;
         setAuthError('Konfigurasi Firebase error: ' + (err?.message || err));
         updateCloudStatusUI('Config Error', 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-500/15 text-red-500');
       }
@@ -3655,7 +4047,6 @@
           await initFirebase(saved ? JSON.parse(saved) : DEFAULT_FIREBASE_CONFIG);
         }
         if (!fbAuth) throw new Error('Konfigurasi Firebase belum siap.');
-
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
         const cred = await signInWithPopup(fbAuth, provider);
@@ -3678,12 +4069,10 @@
       if (isAuthBusy) return;
       setAuthButtonsBusy(true);
       stopCloudListener();
-      try {
-        if (fbAuth) await signOut(fbAuth);
-      } catch (err) {
-        console.error(err);
-      } finally {
+      try { if (fbAuth) await signOut(fbAuth); } catch (err) {}
+      finally {
         fbUser = null;
+        currentUserRole = 'crew';
         rabDatabase = [];
         setAuthError('');
         applyAuthGateUI();
@@ -3699,8 +4088,7 @@
         const parsed = JSON.parse(raw);
         localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(parsed, null, 2));
         await initFirebase(parsed);
-        setAuthError('');
-        showToast('Konfigurasi Firebase tersimpan. Silakan login Google.');
+        showToast('Konfigurasi Firebase tersimpan.');
       } catch (err) {
         showToast('JSON firebaseConfig tidak valid: ' + err.message);
       }
@@ -3718,21 +4106,8 @@
 
     window.syncDatabaseFromCloud = async function () {
       if (!fbDb || !fbUser) return showToast('Login Google terlebih dahulu.');
-      try {
-        const qRef = isCurrentUserAdmin()
-          ? query(collectionGroup(fbDb, 'rab_docs'))
-          : collection(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs');
-        const snap = await getDocs(qRef);
-        const cloudDocs = [];
-        snap.forEach(d => cloudDocs.push({ id: d.id, ...d.data() }));
-        cloudDocs.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-        rabDatabase = cloudDocs;
-        saveDatabase();
-        if (currentPage === 'dashboard') renderDashboard();
-        showToast(`Sinkronisasi selesai (${cloudDocs.length} RAB).`);
-      } catch (err) {
-        showToast('Gagal tarik data cloud: ' + err.message);
-      }
+      subscribeRabDocs();
+      showToast('Sinkronisasi cloud aktif.');
     };
 
     const _origSwitchPage = window.switchPage;
@@ -3740,20 +4115,22 @@
       window.switchPage = function (page) {
         _origSwitchPage(page);
         if (typeof window.applyAuthGateUI === 'function') window.applyAuthGateUI();
+        if (page === 'settings' && isCurrentUserAdmin()) refreshCrewList();
       };
     }
 
     const origSaveDb = window.saveCurrentToDatabase;
     window.saveCurrentToDatabase = async function () {
-      if (!fbUser) return showToast('Login Google terlebih dahulu untuk menyimpan.');
+      if (!fbUser || currentUserRole === 'blocked') return showToast('Login Google terlebih dahulu untuk menyimpan.');
       await origSaveDb();
       if (fbDb && fbUser) {
         const entry = rabDatabase.find(r => r.id === state.dbId);
         if (entry) {
-          entry.ownerId = fbUser.uid;
-          entry.ownerEmail = fbUser.email || '';
+          entry.ownerId = entry.ownerId || fbUser.uid;
+          entry.ownerEmail = entry.ownerEmail || fbUser.email || '';
+          entry.ownerName = entry.ownerName || fbUser.displayName || fbUser.email || 'Crew';
           try {
-            await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs', entry.id), entry);
+            await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', entry.ownerId, 'rab_docs', entry.id), entry, { merge: true });
           } catch (err) { console.error(err); }
         }
       }
