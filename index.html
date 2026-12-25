@@ -184,19 +184,14 @@
           </div>
         </div>
 
-        <button onclick="switchPage('master')" id="nav-master" data-tooltip="Template & Master" class="sb-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left transition">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
-          <span class="sb-label truncate">Template & Master</span>
+        <button onclick="switchPage('markup')" id="nav-markup" data-tooltip="MARK UP RAB" class="sb-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+          <span class="sb-label truncate">MARK UP RAB</span>
         </button>
-      </div>
 
-      <div class="px-3 py-2 mt-auto">
-        <button onclick="openSettingsModal()" data-tooltip="Pengaturan" class="sb-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          <span class="sb-label truncate">Pengaturan</span>
+        <button onclick="switchPage('rap')" id="nav-rap" data-tooltip="Buat RAP" class="sb-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+          <span class="sb-label truncate">Buat RAP</span>
         </button>
       </div>
     </div>
@@ -227,6 +222,14 @@
           <p class="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">Siap simpan ke browser</p>
         </div>
       </div>
+
+      <button onclick="openSettingsModal('templates')" data-tooltip="Pengaturan & Master" class="sb-item w-full flex items-center justify-start gap-3 px-3 py-2 rounded-xl text-xs font-semibold text-left text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800/80 hover:bg-orange-500/15 hover:text-orange-500 transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="sb-label truncate">Pengaturan & Master</span>
+      </button>
     </div>
   </aside>
 
@@ -419,17 +422,93 @@
       </div>
     </main>
 
-    <!-- PAGE: TEMPLATE & MASTER -->
-    <main id="page-master" class="hidden flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
+    <!-- PAGE: MARK UP RAB & BUAT RAP -->
+    <main id="page-pricing-adj" class="hidden flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-xl font-bold text-zinc-900 dark:text-white">Template & Master Data</h2>
-          <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">Kelola suggestion otomatis dan paket Auto-Spec (Sound System, Lighting, Show Management).</p>
+          <h2 id="adjPageTitle" class="text-xl font-bold text-zinc-900 dark:text-white">MARK UP RAB</h2>
+          <p id="adjPageSubtitle" class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">Import RAB dari folder database, atur harga baru, lihat perbandingan margin, lalu export dengan harga baru.</p>
         </div>
-        <button onclick="openSettingsModal('templates')" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold transition">Kelola Semua di Pengaturan</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openAdjImportModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">📂 Pilih / Import RAB</button>
+          <button id="adjPreviewBtn" onclick="openAdjPreviewModal()" disabled class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-600 dark:text-blue-400 disabled:opacity-40 transition">👁 Preview</button>
+          <button id="adjExportXlsxBtn" onclick="exportAdjXlsx()" disabled class="px-4 py-2 rounded-xl text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white shadow-lg shadow-orange-500/20 disabled:opacity-40 transition">📊 Export XLSX</button>
+          <button id="adjSaveDbBtn" onclick="saveAdjToDatabase()" disabled class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-40 transition">💾 Simpan ke DB</button>
+        </div>
       </div>
 
-      <div id="masterOverviewContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+      <!-- Empty state -->
+      <div id="adjEmptyState" class="bg-white dark:bg-[#111113] border border-dashed border-zinc-300 dark:border-zinc-700 rounded-2xl p-10 text-center space-y-3">
+        <div class="text-4xl">📁</div>
+        <p class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Belum ada RAB yang di-import</p>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">Klik tombol di bawah untuk memilih file RAB dari folder Tahun/Bulan. File RAB asli tidak akan berubah.</p>
+        <button onclick="openAdjImportModal()" class="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold transition">+ Pilih RAB dari Folder</button>
+      </div>
+
+      <!-- Active Adjustment Workspace -->
+      <div id="adjWorkspace" class="hidden space-y-5">
+        <!-- Sheet tabs for adj -->
+        <div id="adjSheetTabsBar" class="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-zinc-200 dark:border-zinc-800"></div>
+
+        <!-- Summary Comparison & Global % -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+          <!-- Info + Global % -->
+          <div class="xl:col-span-5 bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-4 shadow-sm">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Sumber RAB</p>
+              <p id="adjSourceFileName" class="text-sm font-bold text-orange-500 truncate">-</p>
+              <p id="adjSourceMeta" class="text-xs text-zinc-500 dark:text-zinc-400 truncate">-</p>
+            </div>
+            <div class="pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
+              <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">Terapkan Persentase Global (%)</label>
+              <div class="flex items-center gap-2">
+                <input id="adjGlobalPercent" type="number" step="0.5" placeholder="Contoh: 10 atau -15" class="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
+                <button onclick="applyAdjGlobalPercent()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Terapkan</button>
+                <button onclick="resetAdjPrices()" class="px-3 py-2 rounded-xl bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 text-xs font-medium transition">Reset</button>
+              </div>
+              <p class="text-[11px] text-zinc-400">Gunakan angka positif (mis. <code>15</code>) untuk naik, atau negatif (mis. <code>-10</code>) untuk turun.</p>
+            </div>
+          </div>
+
+          <!-- Comparison Table -->
+          <div class="xl:col-span-7 bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm overflow-x-auto">
+            <p class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">Ringkasan Perbandingan Harga</p>
+            <table class="w-full text-xs sm:text-sm">
+              <thead>
+                <tr class="text-[11px] uppercase text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-800">
+                  <th class="py-2 text-left">Komponen</th>
+                  <th class="py-2 text-right">Harga Asli (RAB)</th>
+                  <th id="adjSummaryColLabel" class="py-2 text-right text-orange-500">Harga Baru</th>
+                  <th class="py-2 text-right">Selisih</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/60">
+                <tr>
+                  <td class="py-2 font-medium text-zinc-600 dark:text-zinc-300">SUB TOTAL</td>
+                  <td id="adjOrigSub" class="py-2 text-right tabular-nums text-zinc-700 dark:text-zinc-300">Rp 0</td>
+                  <td id="adjNewSub" class="py-2 text-right tabular-nums font-semibold text-zinc-900 dark:text-white">Rp 0</td>
+                  <td id="adjDiffSub" class="py-2 text-right tabular-nums font-medium">Rp 0</td>
+                </tr>
+                <tr id="adjPpnRow">
+                  <td id="adjPpnLabel" class="py-2 font-medium text-zinc-600 dark:text-zinc-300">PPN</td>
+                  <td id="adjOrigPpn" class="py-2 text-right tabular-nums text-zinc-700 dark:text-zinc-300">Rp 0</td>
+                  <td id="adjNewPpn" class="py-2 text-right tabular-nums font-semibold text-zinc-900 dark:text-white">Rp 0</td>
+                  <td id="adjDiffPpn" class="py-2 text-right tabular-nums font-medium">Rp 0</td>
+                </tr>
+                <tr class="font-extrabold text-sm sm:text-base">
+                  <td class="py-2.5 text-orange-500">GRAND TOTAL</td>
+                  <td id="adjOrigGrand" class="py-2.5 text-right tabular-nums text-zinc-800 dark:text-zinc-200">Rp 0</td>
+                  <td id="adjNewGrand" class="py-2.5 text-right tabular-nums text-orange-500">Rp 0</td>
+                  <td id="adjDiffGrand" class="py-2.5 text-right tabular-nums">Rp 0 (0%)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Categories & Items Table -->
+        <div id="adjCategoriesContainer" class="space-y-4 pb-8"></div>
+      </div>
     </main>
   </div>
 
@@ -505,115 +584,17 @@
     </div>
   </div>
 
-  <!-- SETTINGS / MASTER MODAL -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="px-5 py-4 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+  <!-- ADJ IMPORT FOLDER MODAL (MARK UP RAB / BUAT RAP) -->
+  <div id="adjImportModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
         <div>
-          <h3 class="text-base font-bold text-zinc-900 dark:text-white">Pengaturan & Master Data</h3>
-          <p class="text-xs text-zinc-500 dark:text-zinc-400">Kelola suggestion, template auto-spec, warna Excel, dan API Key Gemini</p>
+          <h3 id="adjImportModalTitle" class="text-base font-bold text-zinc-900 dark:text-white">Pilih RAB dari Folder</h3>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">Klik tombol <strong>Import</strong> untuk menyalin RAB ke halaman ini (file asli tetap aman).</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="resetMasterData()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 transition">Reset Master</button>
-          <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
-        </div>
+        <button onclick="closeAdjImportModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
       </div>
-
-      <!-- Tabs -->
-      <div class="flex items-center overflow-x-auto bg-zinc-100/70 dark:bg-[#18181b]/60 border-b border-zinc-200 dark:border-zinc-800 px-3">
-        <button id="tabBtnCategories" onclick="switchSettingsTab('categories')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-orange-500 text-orange-500 transition shrink-0">Kategori</button>
-        <button id="tabBtnTemplates" onclick="switchSettingsTab('templates')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Template Auto-Spec</button>
-        <button id="tabBtnSubjects" onclick="switchSettingsTab('subjects')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Subject</button>
-        <button id="tabBtnNotes" onclick="switchSettingsTab('notes')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Notes</button>
-        <button id="tabBtnUnits" onclick="switchSettingsTab('units')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Satuan</button>
-        <button id="tabBtnColors" onclick="switchSettingsTab('colors')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Warna Excel</button>
-        <button id="tabBtnAi" onclick="switchSettingsTab('ai')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">AI Import</button>
-        <button id="tabBtnCloud" onclick="switchSettingsTab('cloud')" class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Cloud Sync</button>
-      </div>
-
-      <!-- Tab Content -->
-      <div class="flex-1 overflow-y-auto p-5 space-y-4">
-        <div id="settingsTabCategories" class="space-y-3">
-          <div class="flex gap-2">
-            <input id="newCatSuggestionInput" type="text" placeholder="Tambah suggestion kategori baru..." class="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
-            <button onclick="addCategorySuggestion()" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs sm:text-sm font-semibold text-white transition">Tambah</button>
-          </div>
-          <div id="catSuggestionsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-        </div>
-
-        <div id="settingsTabTemplates" class="hidden space-y-3">
-          <div class="flex items-center justify-between">
-            <p class="text-xs text-zinc-500 dark:text-zinc-400">Saat dipilih di kolom Subject/Notes, harga & semua baris spesifikasi otomatis terisi.</p>
-            <button onclick="addNewTemplate()" class="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs font-semibold text-white transition">+ Template Baru</button>
-          </div>
-          <div id="templatesList" class="space-y-3"></div>
-        </div>
-
-        <div id="settingsTabSubjects" class="hidden space-y-3">
-          <div class="flex gap-2">
-            <input id="newSubjectSuggestionInput" type="text" placeholder="Tambah suggestion subject..." class="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
-            <button onclick="addSimpleSuggestion('subjectSuggestions','newSubjectSuggestionInput')" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs sm:text-sm font-semibold text-white transition">Tambah</button>
-          </div>
-          <div id="subjectSuggestionsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-        </div>
-
-        <div id="settingsTabNotes" class="hidden space-y-3">
-          <div class="flex gap-2">
-            <input id="newNoteSuggestionInput" type="text" placeholder="Tambah suggestion notes / spesifikasi..." class="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
-            <button onclick="addSimpleSuggestion('noteSuggestions','newNoteSuggestionInput')" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs sm:text-sm font-semibold text-white transition">Tambah</button>
-          </div>
-          <div id="noteSuggestionsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-        </div>
-
-        <div id="settingsTabUnits" class="hidden space-y-3">
-          <div class="flex gap-2">
-            <input id="newUnitSuggestionInput" type="text" placeholder="Tambah suggestion satuan..." class="flex-1 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
-            <button onclick="addSimpleSuggestion('unitSuggestions','newUnitSuggestionInput')" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs sm:text-sm font-semibold text-white transition">Tambah</button>
-          </div>
-          <div id="unitSuggestionsList" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
-        </div>
-
-        <div id="settingsTabColors" class="hidden space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-100 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4">
-            <div>
-              <p class="text-sm font-semibold text-zinc-900 dark:text-white">Kustomisasi Warna Blok Excel (.xlsx)</p>
-              <p class="text-xs text-zinc-500 dark:text-zinc-400">Otomatis diterapkan saat Export XLSX.</p>
-            </div>
-            <button onclick="resetExcelColors()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-200 transition">Reset Warna Default</button>
-          </div>
-          <div id="excelColorsForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-        </div>
-
-        <div id="settingsTabAi" class="hidden space-y-4">
-          <div class="bg-indigo-500/10 border border-indigo-500/30 rounded-2xl p-4 space-y-2">
-            <p class="text-sm font-semibold text-indigo-600 dark:text-indigo-300">Konfigurasi Gemini API Key (Import AI)</p>
-            <p class="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">Masukkan Gemini API Key dari Google AI Studio agar fitur <strong>Import AI</strong> bisa memetakan berbagai format Excel secara otomatis.</p>
-          </div>
-          <div class="flex gap-2">
-            <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy..." oninput="saveGeminiApiKey(this.value)" class="flex-1 px-3 py-2.5 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-indigo-500" />
-            <button onclick="clearGeminiApiKey()" class="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-medium text-red-500 transition">Hapus Key</button>
-          </div>
-        </div>
-
-        <div id="settingsTabCloud" class="hidden space-y-4">
-          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-4 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <p class="text-sm font-semibold text-emerald-600 dark:text-emerald-400">Koneksi Cloud Database (Firestore)</p>
-              <span id="cloudStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">Belum Terhubung</span>
-            </div>
-            <p class="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">Tempel objek JSON <strong>firebaseConfig</strong> dari Project Settings Firebase kamu agar Database RAB otomatis tersinkron ke cloud dan aman saat di-upload ke GitHub Pages.</p>
-          </div>
-          <div class="space-y-2">
-            <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300">Firebase Config (JSON)</label>
-            <textarea id="firebaseConfigInput" rows="7" placeholder='{\n  "apiKey": "...",\n  "authDomain": "...",\n  "projectId": "...",\n  "storageBucket": "...",\n  "messagingSenderId": "...",\n  "appId": "..."\n}' class="w-full px-3 py-2.5 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500"></textarea>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="connectFirebaseFromUI()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Simpan & Hubungkan</button>
-            <button onclick="syncDatabaseFromCloud()" class="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-semibold transition">Tarik Data dari Cloud</button>
-            <button onclick="disconnectFirebase()" class="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-medium text-red-500 transition">Putuskan Koneksi</button>
-          </div>
-        </div>
-      </div>
+      <div id="adjImportFoldersList" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
     </div>
   </div>
 
@@ -679,8 +660,12 @@
     // NAVIGATION
     function switchPage(page) {
       currentPage = page;
-      ['dashboard', 'editor', 'master'].forEach(p => {
+      const isAdj = page === 'markup' || page === 'rap';
+      ['dashboard', 'editor'].forEach(p => {
         document.getElementById(`page-${p}`)?.classList.toggle('hidden', p !== page);
+      });
+      document.getElementById('page-pricing-adj')?.classList.toggle('hidden', !isAdj);
+      ['dashboard', 'editor', 'markup', 'rap'].forEach(p => {
         const nav = document.getElementById(`nav-${p}`);
         if (nav) {
           const justifyClass = p === 'dashboard' ? 'justify-between' : 'justify-start';
@@ -696,7 +681,10 @@
       if (sub) sub.classList.toggle('hidden', page !== 'editor');
       if (chev) chev.style.transform = page === 'editor' ? 'rotate(0deg)' : 'rotate(-90deg)';
       if (page === 'dashboard') renderDashboard();
-      if (page === 'master') renderMasterOverview();
+      if (isAdj) {
+        adjMode = page;
+        renderAdjPage();
+      }
       toggleMobileSidebar(false);
     }
 
@@ -979,18 +967,6 @@
       const def = normalizeState(getDefaultData());
       return [{ id: def.dbId, fileName: def.fileName, title: def.meta.title, venue: def.meta.venue, folderMonth: def.meta.folderMonth, updatedAt: new Date().toISOString(), data: { dbId: def.dbId, fileName: def.fileName, activeSheetIndex: 0, sheets: def.sheets } }];
     }
-
-    function loadDatabase() {
-      try {
-        const s = localStorage.getItem(DB_STORAGE_KEY);
-        if (s) {
-          const parsed = JSON.parse(s);
-          if (Array.isArray(parsed)) return parsed;
-        }
-      } catch (e) {}
-      const def = normalizeState(getDefaultData());
-      return [{ id: def.dbId, title: def.meta.title, venue: def.meta.venue, folderMonth: def.meta.folderMonth, updatedAt: new Date().toISOString(), data: { dbId: def.dbId, activeSheetIndex: 0, sheets: def.sheets } }];
-    }
     function saveDatabase() {
       try { localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(rabDatabase)); } catch (e) {}
       const badge = document.getElementById('navRabCountBadge');
@@ -1172,7 +1148,11 @@
                       ${list.map(r => `
                         <div class="px-4 py-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200/70 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 hover:border-orange-500/40 transition">
                           <div class="min-w-0 cursor-pointer group" onclick="openRabFromDatabase('${r.id}')" title="Klik untuk membuka file RAB">
-                            <p class="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-orange-500 truncate transition">${escapeAttr(r.fileName || r.title)}</p>
+                            <div class="flex items-center gap-2">
+                              <p class="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-orange-500 truncate transition">${escapeAttr(r.fileName || r.title)}</p>
+                              ${r.docType === 'markup' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30 shrink-0">MARK UP</span>` : ''}
+                              ${r.docType === 'rap' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-500 border border-cyan-500/30 shrink-0">RAP</span>` : ''}
+                            </div>
                             <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate"><span class="text-orange-500/90 font-medium">${escapeAttr(r.title || '-')}</span> • ${escapeAttr(r.venue || '-')} • ${(r.sheetCount || 1)} Sheet • Diperbarui ${new Date(r.updatedAt).toLocaleDateString('id-ID')}</p>
                           </div>
                           <div class="flex items-center gap-2">
@@ -2390,6 +2370,444 @@
         saveState(); renderSheetTabs(); renderMeta(); renderCategories(); switchPage('editor'); showToast(`RAB sebelumnya tersimpan. Import AI "${importedFileName}" berhasil sebagai file baru!`);
       } catch (err) { showToast('Import AI gagal: ' + err.message); }
       finally { e.target.value = ''; }
+    }
+
+    // MARK UP RAB & BUAT RAP
+    let adjMode = 'markup'; // 'markup' | 'rap'
+    const adjStates = { markup: null, rap: null };
+
+    function getActiveAdj() { return adjStates[adjMode]; }
+
+    function openAdjImportModal() {
+      const titleEl = document.getElementById('adjImportModalTitle');
+      if (titleEl) titleEl.textContent = adjMode === 'markup' ? 'Pilih RAB untuk MARK UP' : 'Pilih RAB untuk Buat RAP';
+      const listEl = document.getElementById('adjImportFoldersList');
+      if (!listEl) return;
+
+      const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const yearGroups = {};
+      rabDatabase.forEach(item => {
+        const ym = (item.folderMonth && /^\d{4}-\d{2}$/.test(item.folderMonth)) ? item.folderMonth : '0000-00';
+        const [year, month] = ym.split('-');
+        if (!yearGroups[year]) yearGroups[year] = {};
+        if (!yearGroups[year][month]) yearGroups[year][month] = [];
+        yearGroups[year][month].push(item);
+      });
+      const sortedYears = Object.keys(yearGroups).sort((a, b) => b.localeCompare(a));
+
+      if (!sortedYears.length) {
+        listEl.innerHTML = `<div class="text-center text-xs text-zinc-500 py-8">Belum ada file RAB tersimpan di Database.</div>`;
+      } else {
+        listEl.innerHTML = sortedYears.map(year => {
+          const monthsObj = yearGroups[year];
+          const sortedMonths = Object.keys(monthsObj).sort((a, b) => b.localeCompare(a));
+          const yearLabel = year === '0000' ? 'Tanpa Tahun' : year;
+          return `
+            <div class="border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+              <div class="px-4 py-2 bg-zinc-100 dark:bg-[#18181b] text-xs font-extrabold text-zinc-900 dark:text-white flex items-center gap-2">
+                <span>📁</span> ${yearLabel}
+              </div>
+              <div class="p-3 space-y-2">
+                ${sortedMonths.map(m => {
+                  const items = monthsObj[m];
+                  const mLabel = m === '00' ? 'Tanpa Bulan' : (monthNames[Number(m) - 1] || m);
+                  return `
+                    <div class="space-y-1.5">
+                      <p class="text-[11px] font-bold text-orange-500 px-1">${mLabel}</p>
+                      ${items.map(r => `
+                        <div class="px-3 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200/70 dark:border-zinc-800 flex items-center justify-between gap-3">
+                          <div class="min-w-0">
+                            <p class="text-xs font-bold text-zinc-900 dark:text-white truncate">${escapeAttr(r.fileName || r.title)}</p>
+                            <p class="text-[11px] text-zinc-500 truncate">${escapeAttr(r.title || '-')} • ${(r.sheetCount || 1)} Sheet</p>
+                          </div>
+                          <button onclick="importRabIntoAdj('${r.id}')" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold shrink-0 transition">Import</button>
+                        </div>
+                      `).join('')}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('adjImportModal')?.classList.remove('hidden');
+    }
+
+    function closeAdjImportModal() {
+      document.getElementById('adjImportModal')?.classList.add('hidden');
+    }
+
+    function importRabIntoAdj(id) {
+      const entry = rabDatabase.find(r => r.id === id);
+      if (!entry) return;
+      const cloned = JSON.parse(JSON.stringify(entry.data));
+      const sheets = (cloned.sheets || []).map(sh => ({
+        ...sh,
+        categories: (sh.categories || []).map(cat => ({
+          ...cat,
+          items: (cat.items || []).map(it => ({
+            ...it,
+            origUnitPrice: Number(it.unitPrice) || 0,
+            newUnitPrice: Number(it.unitPrice) || 0,
+            children: (it.children || []).map(ch => ({
+              ...ch,
+              origUnitPrice: ch.isSpecOnly ? '' : (Number(ch.unitPrice) || 0),
+              newUnitPrice: ch.isSpecOnly ? '' : (Number(ch.unitPrice) || 0)
+            }))
+          }))
+        }))
+      }));
+      adjStates[adjMode] = {
+        sourceId: entry.id,
+        fileName: entry.fileName || entry.title || 'RAB',
+        activeSheetIndex: 0,
+        sheets
+      };
+      closeAdjImportModal();
+      renderAdjPage();
+      showToast(`"${entry.fileName || entry.title}" berhasil di-import ke ${adjMode === 'markup' ? 'MARK UP RAB' : 'Buat RAP'}!`);
+    }
+
+    function renderAdjPage() {
+      const isMarkup = adjMode === 'markup';
+      const titleEl = document.getElementById('adjPageTitle');
+      const subEl = document.getElementById('adjPageSubtitle');
+      const colLabelEl = document.getElementById('adjSummaryColLabel');
+      if (titleEl) titleEl.textContent = isMarkup ? 'MARK UP RAB' : 'Buat RAP';
+      if (subEl) subEl.textContent = isMarkup
+        ? 'Import RAB dari folder database, naikkan/sesuaikan harga jual, lihat margin, lalu export dengan harga Mark Up.'
+        : 'Import RAB dari folder database, sesuaikan harga modal/pelaksanaan (RAP), lalu export dengan harga RAP.';
+      if (colLabelEl) colLabelEl.textContent = isMarkup ? 'Harga Mark Up' : 'Harga RAP';
+
+      const adj = getActiveAdj();
+      const emptyEl = document.getElementById('adjEmptyState');
+      const wsEl = document.getElementById('adjWorkspace');
+      const prevBtn = document.getElementById('adjPreviewBtn');
+      const expBtn = document.getElementById('adjExportXlsxBtn');
+      const saveBtn = document.getElementById('adjSaveDbBtn');
+
+      if (!adj) {
+        emptyEl?.classList.remove('hidden');
+        wsEl?.classList.add('hidden');
+        if (prevBtn) prevBtn.disabled = true;
+        if (expBtn) expBtn.disabled = true;
+        if (saveBtn) saveBtn.disabled = true;
+        return;
+      }
+      emptyEl?.classList.add('hidden');
+      wsEl?.classList.remove('hidden');
+      if (prevBtn) prevBtn.disabled = false;
+      if (expBtn) expBtn.disabled = false;
+      if (saveBtn) saveBtn.disabled = false;
+
+      const tabsEl = document.getElementById('adjSheetTabsBar');
+      if (tabsEl) {
+        tabsEl.innerHTML = adj.sheets.map((sh, idx) => `
+          <button onclick="getActiveAdj().activeSheetIndex=${idx}; renderAdjPage();" class="px-3 py-1.5 rounded-t-xl border border-b-0 text-xs font-semibold shrink-0 transition ${idx === adj.activeSheetIndex ? 'bg-white dark:bg-[#111113] border-orange-500 text-orange-500' : 'bg-zinc-200/70 dark:bg-zinc-900/60 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'}">${escapeAttr(sh.meta?.sheetName || 'Sheet ' + (idx + 1))}</button>
+        `).join('');
+      }
+
+      const sh = adj.sheets[adj.activeSheetIndex] || adj.sheets[0];
+      const m = sh.meta || {};
+      const srcFile = document.getElementById('adjSourceFileName');
+      const srcMeta = document.getElementById('adjSourceMeta');
+      if (srcFile) srcFile.textContent = adj.fileName || '-';
+      if (srcMeta) srcMeta.textContent = `${m.title || '-'} • ${m.venue || '-'} • ${m.date || '-'}`;
+
+      const container = document.getElementById('adjCategoriesContainer');
+      if (container) {
+        container.innerHTML = (sh.categories || []).map((cat, ci) => {
+          const catOrig = (cat.items || []).reduce((s, it) => s + ((Number(it.qty)||0)*(Number(it.freq)||0)*(Number(it.origUnitPrice)||0)) + (it.children||[]).reduce((cs, ch) => cs + (ch.isSpecOnly ? 0 : (Number(ch.qty)||0)*(Number(ch.freq)||0)*(Number(ch.origUnitPrice)||0)), 0), 0);
+          const catNew = (cat.items || []).reduce((s, it) => s + ((Number(it.qty)||0)*(Number(it.freq)||0)*(Number(it.newUnitPrice)||0)) + (it.children||[]).reduce((cs, ch) => cs + (ch.isSpecOnly ? 0 : (Number(ch.qty)||0)*(Number(ch.freq)||0)*(Number(ch.newUnitPrice)||0)), 0), 0);
+          return `
+            <section class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-sm">
+              <div class="px-4 py-3 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-6 h-6 rounded-lg bg-orange-500/15 text-orange-500 text-xs font-bold flex items-center justify-center">${ci + 1}</span>
+                  <span class="text-sm font-bold text-zinc-900 dark:text-white uppercase">${escapeAttr(cat.name)}</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs">
+                  <span class="text-zinc-500">Asli: <strong class="tabular-nums">${formatRp(catOrig)}</strong></span>
+                  <span class="text-orange-500 font-bold" id="adjCatNew_${cat.id}">Baru: ${formatRp(catNew)}</span>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 bg-zinc-100/70 dark:bg-zinc-900/50 border-b border-zinc-200 dark:border-zinc-800">
+                      <th class="px-2 py-2 text-center w-10">No</th>
+                      <th class="px-2 py-2 min-w-[160px]">Subject</th>
+                      <th class="px-2 py-2 min-w-[160px]">Notes</th>
+                      <th class="px-2 py-2 text-center w-16">Qty</th>
+                      <th class="px-2 py-2 text-center w-16">Freq</th>
+                      <th class="px-2 py-2 text-right w-32">Unit Asli</th>
+                      <th class="px-2 py-2 text-right w-36 text-orange-500">${isMarkup ? 'Unit Mark Up' : 'Unit RAP'}</th>
+                      <th class="px-2 py-2 text-right w-32">Sub Asli</th>
+                      <th class="px-2 py-2 text-right w-32 text-orange-500">Sub Baru</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${(cat.items || []).map((item, ii) => {
+                      const origSub = (Number(item.qty)||0)*(Number(item.freq)||0)*(Number(item.origUnitPrice)||0);
+                      const newSub = (Number(item.qty)||0)*(Number(item.freq)||0)*(Number(item.newUnitPrice)||0);
+                      const childRows = (item.children || []).map(ch => {
+                        if (ch.isSpecOnly) {
+                          return `
+                            <tr class="border-b border-zinc-100 dark:border-zinc-800/40 bg-zinc-50/60 dark:bg-zinc-900/20 text-[11px] text-zinc-500">
+                              <td class="px-2 py-1 text-center">↳</td>
+                              <td class="px-2 py-1">Spec</td>
+                              <td class="px-2 py-1">${escapeAttr(ch.notes || '')}</td>
+                              <td class="px-2 py-1 text-center">${ch.qty || ''} ${escapeAttr(ch.unitQty || '')}</td>
+                              <td class="px-2 py-1 text-center">—</td>
+                              <td class="px-2 py-1 text-right">—</td>
+                              <td class="px-2 py-1 text-right">—</td>
+                              <td class="px-2 py-1 text-right">—</td>
+                              <td class="px-2 py-1 text-right">—</td>
+                            </tr>
+                          `;
+                        }
+                        const chOrigSub = (Number(ch.qty)||0)*(Number(ch.freq)||0)*(Number(ch.origUnitPrice)||0);
+                        const chNewSub = (Number(ch.qty)||0)*(Number(ch.freq)||0)*(Number(ch.newUnitPrice)||0);
+                        return `
+                          <tr class="border-b border-zinc-100 dark:border-zinc-800/40 bg-zinc-50/60 dark:bg-zinc-900/20 text-xs">
+                            <td class="px-2 py-1 text-center text-zinc-400">↳</td>
+                            <td class="px-2 py-1 text-[10px] font-semibold text-orange-500">Harga</td>
+                            <td class="px-2 py-1">${escapeAttr(ch.notes || '')}</td>
+                            <td class="px-2 py-1 text-center">${ch.qty || 0} ${escapeAttr(ch.unitQty || '')}</td>
+                            <td class="px-2 py-1 text-center">${ch.freq || 0} ${escapeAttr(ch.unitFreq || '')}</td>
+                            <td class="px-2 py-1 text-right tabular-nums text-zinc-500">${formatRp(ch.origUnitPrice)}</td>
+                            <td class="px-2 py-1"><input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(ch.newUnitPrice))}" oninput="const num=parseThousands(this.value); this.value=num===0&&this.value===''?'':formatThousands(num); updateAdjChildPrice('${cat.id}','${item.id}','${ch.id}',num);" class="cell-input text-xs text-right tabular-nums font-semibold text-orange-500 bg-orange-500/5 border-orange-500/20" /></td>
+                            <td class="px-2 py-1 text-right tabular-nums text-zinc-500">${formatRp(chOrigSub)}</td>
+                            <td class="px-2 py-1 text-right tabular-nums font-semibold text-zinc-900 dark:text-white" id="adjChNew_${ch.id}">${formatRp(chNewSub)}</td>
+                          </tr>
+                        `;
+                      }).join('');
+                      return `
+                        <tr class="border-b border-zinc-200 dark:border-zinc-800/70 text-xs">
+                          <td class="px-2 py-2 text-center font-semibold text-zinc-400">${ii + 1}</td>
+                          <td class="px-2 py-2 font-medium text-zinc-900 dark:text-white">${escapeAttr(item.subject || '')}</td>
+                          <td class="px-2 py-2 text-zinc-600 dark:text-zinc-300">${escapeAttr(item.notes || '')}</td>
+                          <td class="px-2 py-2 text-center">${item.qty || 0} ${escapeAttr(item.unitQty || '')}</td>
+                          <td class="px-2 py-2 text-center">${item.freq || 0} ${escapeAttr(item.unitFreq || '')}</td>
+                          <td class="px-2 py-2 text-right tabular-nums text-zinc-500">${formatRp(item.origUnitPrice)}</td>
+                          <td class="px-2 py-1.5"><input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(item.newUnitPrice))}" oninput="const num=parseThousands(this.value); this.value=num===0&&this.value===''?'':formatThousands(num); updateAdjItemPrice('${cat.id}','${item.id}',num);" class="cell-input text-xs text-right tabular-nums font-bold text-orange-500 bg-orange-500/5 border-orange-500/20" /></td>
+                          <td class="px-2 py-2 text-right tabular-nums text-zinc-500">${formatRp(origSub)}</td>
+                          <td class="px-2 py-2 text-right tabular-nums font-bold text-zinc-900 dark:text-white" id="adjItemNew_${item.id}">${formatRp(newSub)}</td>
+                        </tr>
+                        ${childRows}
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          `;
+        }).join('');
+      }
+      renderAdjSummary();
+    }
+
+    function updateAdjItemPrice(catId, itemId, num) {
+      const adj = getActiveAdj(); if (!adj) return;
+      const sh = adj.sheets[adj.activeSheetIndex] || adj.sheets[0];
+      const cat = sh.categories.find(c => c.id === catId);
+      const item = cat?.items.find(i => i.id === itemId); if (!item) return;
+      item.newUnitPrice = num;
+      const el = document.getElementById(`adjItemNew_${item.id}`);
+      if (el) el.textContent = formatRp((Number(item.qty)||0)*(Number(item.freq)||0)*num);
+      updateAdjCatHeader(cat);
+      renderAdjSummary();
+    }
+
+    function updateAdjChildPrice(catId, itemId, childId, num) {
+      const adj = getActiveAdj(); if (!adj) return;
+      const sh = adj.sheets[adj.activeSheetIndex] || adj.sheets[0];
+      const cat = sh.categories.find(c => c.id === catId);
+      const ch = cat?.items.find(i => i.id === itemId)?.children.find(x => x.id === childId); if (!ch) return;
+      ch.newUnitPrice = num;
+      const el = document.getElementById(`adjChNew_${ch.id}`);
+      if (el) el.textContent = formatRp((Number(ch.qty)||0)*(Number(ch.freq)||0)*num);
+      updateAdjCatHeader(cat);
+      renderAdjSummary();
+    }
+
+    function updateAdjCatHeader(cat) {
+      if (!cat) return;
+      const catNew = (cat.items || []).reduce((s, it) => s + ((Number(it.qty)||0)*(Number(it.freq)||0)*(Number(it.newUnitPrice)||0)) + (it.children||[]).reduce((cs, ch) => cs + (ch.isSpecOnly ? 0 : (Number(ch.qty)||0)*(Number(ch.freq)||0)*(Number(ch.newUnitPrice)||0)), 0), 0);
+      const el = document.getElementById(`adjCatNew_${cat.id}`);
+      if (el) el.textContent = `Baru: ${formatRp(catNew)}`;
+    }
+
+    function renderAdjSummary() {
+      const adj = getActiveAdj(); if (!adj) return;
+      const sh = adj.sheets[adj.activeSheetIndex] || adj.sheets[0];
+      const m = sh.meta || {};
+      let origSub = 0, newSub = 0;
+      (sh.categories || []).forEach(cat => {
+        (cat.items || []).forEach(it => {
+          origSub += (Number(it.qty)||0)*(Number(it.freq)||0)*(Number(it.origUnitPrice)||0);
+          newSub += (Number(it.qty)||0)*(Number(it.freq)||0)*(Number(it.newUnitPrice)||0);
+          (it.children || []).forEach(ch => {
+            if (!ch.isSpecOnly) {
+              origSub += (Number(ch.qty)||0)*(Number(ch.freq)||0)*(Number(ch.origUnitPrice)||0);
+              newSub += (Number(ch.qty)||0)*(Number(ch.freq)||0)*(Number(ch.newUnitPrice)||0);
+            }
+          });
+        });
+      });
+      const usePpn = m.includePpn !== false;
+      const pct = Number(m.ppnPercent) || 0;
+      const origPpn = usePpn ? Math.round(origSub * (pct / 100)) : 0;
+      const newPpn = usePpn ? Math.round(newSub * (pct / 100)) : 0;
+      const origGrand = origSub + origPpn;
+      const newGrand = newSub + newPpn;
+      const diffSub = newSub - origSub;
+      const diffPpn = newPpn - origPpn;
+      const diffGrand = newGrand - origGrand;
+      const diffPct = origGrand > 0 ? ((diffGrand / origGrand) * 100).toFixed(1) : '0.0';
+
+      const colorClass = (v) => v > 0 ? 'text-emerald-500' : (v < 0 ? 'text-red-500' : 'text-zinc-500');
+      const sign = (v) => v > 0 ? '+' : '';
+
+      document.getElementById('adjOrigSub').textContent = formatRp(origSub);
+      document.getElementById('adjNewSub').textContent = formatRp(newSub);
+      const dSub = document.getElementById('adjDiffSub');
+      dSub.textContent = `${sign(diffSub)}${formatRp(diffSub)}`;
+      dSub.className = `py-2 text-right tabular-nums font-medium ${colorClass(diffSub)}`;
+
+      document.getElementById('adjPpnRow')?.classList.toggle('hidden', !usePpn);
+      document.getElementById('adjPpnLabel').textContent = `PPN (${pct}%)`;
+      document.getElementById('adjOrigPpn').textContent = formatRp(origPpn);
+      document.getElementById('adjNewPpn').textContent = formatRp(newPpn);
+      const dPpn = document.getElementById('adjDiffPpn');
+      dPpn.textContent = `${sign(diffPpn)}${formatRp(diffPpn)}`;
+      dPpn.className = `py-2 text-right tabular-nums font-medium ${colorClass(diffPpn)}`;
+
+      document.getElementById('adjOrigGrand').textContent = formatRp(origGrand);
+      document.getElementById('adjNewGrand').textContent = formatRp(newGrand);
+      const dGrand = document.getElementById('adjDiffGrand');
+      dGrand.textContent = `${sign(diffGrand)}${formatRp(diffGrand)} (${sign(diffGrand)}${diffPct}%)`;
+      dGrand.className = `py-2.5 text-right tabular-nums font-bold ${colorClass(diffGrand)}`;
+    }
+
+    function applyAdjGlobalPercent() {
+      const adj = getActiveAdj(); if (!adj) return;
+      const pct = Number(document.getElementById('adjGlobalPercent')?.value);
+      if (!Number.isFinite(pct)) return showToast('Masukkan angka persentase yang valid.');
+      const factor = 1 + (pct / 100);
+      adj.sheets.forEach(sh => {
+        (sh.categories || []).forEach(cat => {
+          (cat.items || []).forEach(it => {
+            it.newUnitPrice = Math.max(0, Math.round((Number(it.origUnitPrice) || 0) * factor));
+            (it.children || []).forEach(ch => {
+              if (!ch.isSpecOnly) ch.newUnitPrice = Math.max(0, Math.round((Number(ch.origUnitPrice) || 0) * factor));
+            });
+          });
+        });
+      });
+      renderAdjPage();
+      showToast(`Persentase ${pct > 0 ? '+' : ''}${pct}% diterapkan ke semua harga!`);
+    }
+
+    function resetAdjPrices() {
+      const adj = getActiveAdj(); if (!adj) return;
+      adj.sheets.forEach(sh => {
+        (sh.categories || []).forEach(cat => {
+          (cat.items || []).forEach(it => {
+            it.newUnitPrice = Number(it.origUnitPrice) || 0;
+            (it.children || []).forEach(ch => {
+              if (!ch.isSpecOnly) ch.newUnitPrice = Number(ch.origUnitPrice) || 0;
+            });
+          });
+        });
+      });
+      const inp = document.getElementById('adjGlobalPercent'); if (inp) inp.value = '';
+      renderAdjPage();
+      showToast('Semua harga dikembalikan ke harga asli RAB.');
+    }
+
+    function buildAdjAsRabSheets(adj) {
+      return adj.sheets.map(sh => ({
+        ...sh,
+        categories: (sh.categories || []).map(cat => ({
+          ...cat,
+          items: (cat.items || []).map(it => ({
+            ...it,
+            unitPrice: Number(it.newUnitPrice) || 0,
+            children: (it.children || []).map(ch => ({
+              ...ch,
+              unitPrice: ch.isSpecOnly ? '' : (Number(ch.newUnitPrice) || 0)
+            }))
+          }))
+        }))
+      }));
+    }
+
+    async function saveAdjToDatabase() {
+      const adj = getActiveAdj();
+      if (!adj) return;
+      const isMarkup = adjMode === 'markup';
+      const suffix = isMarkup ? 'MARKUP' : 'RAP';
+      const baseName = String(adj.fileName || 'RAB').trim();
+      const fileName = baseName.toUpperCase().endsWith(`_${suffix}`) ? baseName : `${baseName}_${suffix}`;
+      const sheets = buildAdjAsRabSheets(adj);
+      const folderMonth = sheets[0]?.meta?.folderMonth || currentMonthStr();
+      const id = adj.savedDbId || uid();
+      adj.savedDbId = id;
+
+      const plainData = JSON.parse(JSON.stringify({
+        dbId: id,
+        fileName,
+        docType: adjMode,
+        activeSheetIndex: adj.activeSheetIndex || 0,
+        sheets
+      }));
+
+      const entry = {
+        id,
+        fileName,
+        docType: adjMode,
+        title: sheets[0]?.meta?.title || '-',
+        venue: sheets[0]?.meta?.venue || '-',
+        folderMonth,
+        sheetCount: sheets.length,
+        updatedAt: new Date().toISOString(),
+        data: plainData
+      };
+
+      const idx = rabDatabase.findIndex(r => r.id === id);
+      if (idx >= 0) rabDatabase[idx] = entry;
+      else rabDatabase.unshift(entry);
+      saveDatabase();
+
+      if (fbDb && fbUser && window._fbModules) {
+        try {
+          const { doc, setDoc } = window._fbModules;
+          await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs', entry.id), entry);
+        } catch (err) {
+          console.error('Cloud save adj error:', err);
+        }
+      }
+
+      if (currentPage === 'dashboard') renderDashboard();
+      showToast(`"${fileName}" tersimpan ke Dashboard (${isMarkup ? 'MARK UP' : 'RAP'}) di folder ${formatFolderLabel(folderMonth)}!`);
+    }
+
+    function openAdjPreviewModal() {
+      const adj = getActiveAdj(); if (!adj) return;
+      const origState = state;
+      state = normalizeState({ dbId: origState.dbId, fileName: `${adj.fileName}_${adjMode.toUpperCase()}`, activeSheetIndex: adj.activeSheetIndex, sheets: buildAdjAsRabSheets(adj) });
+      openPreviewModal();
+      state = origState;
+    }
+
+    async function exportAdjXlsx() {
+      const adj = getActiveAdj(); if (!adj) return;
+      const origState = state;
+      state = normalizeState({ dbId: origState.dbId, fileName: `${adj.fileName}_${adjMode === 'markup' ? 'MARKUP' : 'RAP'}`, activeSheetIndex: adj.activeSheetIndex, sheets: buildAdjAsRabSheets(adj) });
+      await exportXlsx();
+      state = origState;
     }
 
     // INIT
