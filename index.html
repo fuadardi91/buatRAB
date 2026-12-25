@@ -1753,8 +1753,7 @@
         return `
           <tr style="background:${c.categoryBg}; color:${c.categoryText}; font-weight:700; font-size:10px;">
             <td style="border:1px solid #000; padding:4px 2px; text-align:center;">${ci + 1}</td>
-            <td colspan="2" style="border:1px solid #000; padding:4px 5px;">${escapeAttr(cat.name || '')}</td>
-            <td colspan="9" style="border:1px solid #000; padding:4px;"></td>
+            <td colspan="11" style="border:1px solid #000; padding:4px 5px;">${escapeAttr(cat.name || '')}</td>
             <td style="border:1px solid #000; padding:4px 4px; text-align:right; white-space:nowrap;">${formatRp(t.baseSub)}</td>
             <td style="border:1px solid #000; padding:4px 4px; text-align:right; color:${catColor}; white-space:nowrap;">${formatRp(t.newSub)}</td>
           </tr>
@@ -1953,7 +1952,7 @@
 
           (sh.categories || []).forEach((cat, catIdx) => {
             const catRow = row;
-            ws.mergeCells(`B${catRow}:C${catRow}`);
+            ws.mergeCells(`B${catRow}:L${catRow}`);
             ws.getCell(`A${catRow}`).value = catIdx + 1; ws.getCell(`A${catRow}`).alignment = { horizontal: 'center', vertical: 'middle' };
             ws.getCell(`B${catRow}`).value = cat.name;
             for (let col = 1; col <= 14; col++) {
@@ -2554,8 +2553,7 @@
         return `
           <tr style="background:${c.categoryBg}; color:${c.categoryText}; font-weight:700; font-size:11px;">
             <td style="border:1px solid #000; padding:4px; text-align:center;">${ci + 1}</td>
-            <td colspan="2" style="border:1px solid #000; padding:4px 6px;">${escapeAttr(cat.name || '')}</td>
-            <td colspan="7" style="border:1px solid #000; padding:4px;"></td>
+            <td colspan="9" style="border:1px solid #000; padding:4px 6px;">${escapeAttr(cat.name || '')}</td>
             <td style="border:1px solid #000; padding:4px 5px; text-align:right; white-space:nowrap;">${formatRp(catTotal)}</td>
           </tr>
           ${itemRows}
@@ -3267,7 +3265,7 @@
           let sheetSubTotalVal = 0;
           (sh.categories || []).forEach((cat, catIdx) => {
             const catRow = row;
-            ws.mergeCells(`B${catRow}:C${catRow}`);
+            ws.mergeCells(`B${catRow}:J${catRow}`);
             ws.getCell(`A${catRow}`).value = catIdx + 1; ws.getCell(`A${catRow}`).alignment = { horizontal: 'center', vertical: 'middle' };
             ws.getCell(`B${catRow}`).value = cat.name;
             for (let col = 1; col <= 11; col++) {
