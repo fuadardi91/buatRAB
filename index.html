@@ -183,6 +183,16 @@
             </button>
           </div>
         </div>
+
+        <button onclick="switchPage('markup')" id="nav-markup" data-tooltip="MARK UP RAB" class="sb-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+          <span class="sb-label truncate">MARK UP RAB</span>
+        </button>
+
+        <button onclick="switchPage('rap')" id="nav-rap" data-tooltip="Buat RAP" class="sb-item w-full flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-left transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0 text-cyan-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-6m4 6V7m4 10v-3M5 21h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          <span class="sb-label truncate">Buat RAP</span>
+        </button>
       </div>
 
       <div class="px-3 py-2 mt-auto">
@@ -413,6 +423,81 @@
         </button>
       </div>
     </main>
+
+    <!-- PAGE: MARK UP RAB & BUAT RAP -->
+    <main id="page-adj" class="hidden flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h2 id="adjPageTitle" class="text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white">MARK UP RAB</h2>
+            <span id="adjModeBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-500">MARK UP</span>
+          </div>
+          <p id="adjPageSubtitle" class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">Import RAB dari folder, sesuaikan Unit Price baru, bandingkan Sub Total hingga Grand Total, lalu simpan atau export.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openAdjImportModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">📂 Import RAB</button>
+          <button onclick="saveAdjToDatabase()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">💾 Simpan ke DB</button>
+          <button onclick="openAdjPreviewModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition">👁 Preview</button>
+          <button onclick="exportAdjXlsx()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white shadow-lg shadow-orange-500/20 transition">📊 Export XLSX</button>
+          <button onclick="exportAdjPdf()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-600 dark:text-amber-400 transition">📄 Export PDF</button>
+        </div>
+      </div>
+
+      <!-- Adj Sheet Tabs -->
+      <div id="adjSheetTabsBar" class="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-zinc-200 dark:border-zinc-800"></div>
+
+      <!-- Meta + % Global + Comparison Summary -->
+      <section class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+        <div class="xl:col-span-6 bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 shadow-sm">
+          <div>
+            <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Nama File (Database & Export)</label>
+            <input id="adjFileName" type="text" oninput="updateAdjFileName(this.value)" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-orange-500 focus:outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Folder Bulan / Tahun</label>
+            <input id="adjFolderMonth" type="month" oninput="updateAdjFolderMonth(this.value)" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
+          </div>
+          <div class="sm:col-span-2 flex flex-wrap items-end gap-2 pt-1">
+            <div class="flex-1 min-w-[160px]">
+              <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Penyesuaian Global (%)</label>
+              <input id="adjGlobalPercent" type="number" step="0.5" placeholder="Contoh: 15 atau -10" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
+            </div>
+            <button onclick="applyGlobalPercentToAdj()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white transition">Terapkan %</button>
+            <button onclick="resetAdjPricesToSource()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 transition">Reset ke RAB</button>
+          </div>
+        </div>
+
+        <div class="xl:col-span-6 bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between pb-1.5 border-b border-zinc-200 dark:border-zinc-800">
+            <span class="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Perbandingan RAB vs Baru</span>
+            <span id="adjDiffBadge" class="text-xs font-bold text-zinc-500">Selisih: Rp 0 (0%)</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-xs font-semibold text-zinc-400">
+            <span>Komponen</span>
+            <span class="text-right">RAB Asli</span>
+            <span class="text-right">Harga Baru</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-xs sm:text-sm items-center">
+            <span class="text-zinc-600 dark:text-zinc-300 font-medium">SUB TOTAL</span>
+            <span id="adjBaseSubTotal" class="text-right font-semibold text-zinc-700 dark:text-zinc-300">Rp 0</span>
+            <span id="adjNewSubTotal" class="text-right font-extrabold text-zinc-900 dark:text-white">Rp 0</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-xs sm:text-sm items-center">
+            <span class="text-zinc-600 dark:text-zinc-300 font-medium">PPN</span>
+            <span id="adjBasePpn" class="text-right font-semibold text-zinc-700 dark:text-zinc-300">Rp 0</span>
+            <span id="adjNewPpn" class="text-right font-semibold text-zinc-900 dark:text-white">Rp 0</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-sm sm:text-base items-center pt-2 border-t border-zinc-200 dark:border-zinc-800 font-extrabold">
+            <span class="text-orange-500">GRAND TOTAL</span>
+            <span id="adjBaseGrandTotal" class="text-right text-zinc-700 dark:text-zinc-300">Rp 0</span>
+            <span id="adjNewGrandTotal" class="text-right text-orange-500">Rp 0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Adj Categories Container -->
+      <div id="adjCategoriesContainer" class="space-y-5"></div>
+    </main>
   </div>
 
   <!-- TOAST -->
@@ -453,17 +538,17 @@
         <p class="text-xs text-zinc-500 dark:text-zinc-400">Menyimpan salinan RAB saat ini sebagai file baru di Database tanpa mengubah file lama.</p>
         <div>
           <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">Nama File Baru</label>
-          <input id="saveAsTitleInput" type="text" placeholder="Contoh: RAB_Migas_Revisi_2" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500" />
-        </div>
+  <!-- IMPORT RAB FOLDER MODAL (FOR MARK UP & RAP) -->
+  <div id="adjImportModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
         <div>
-          <label class="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">Folder Bulan / Tahun</label>
-          <input id="saveAsFolderInput" type="month" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+          <h3 id="adjImportModalTitle" class="text-base font-bold text-zinc-900 dark:text-white">Import RAB dari Folder</h3>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">Pilih file RAB tersimpan untuk disalin ke workspace.</p>
         </div>
+        <button onclick="closeAdjImportModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
       </div>
-      <div class="px-5 py-3.5 bg-zinc-50 dark:bg-[#18181b] border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-end gap-2">
-        <button onclick="closeSaveAsModal()" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 transition">Batal</button>
-        <button onclick="confirmSaveAs()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">Simpan Baru</button>
-      </div>
+      <div id="adjImportFolderList" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
     </div>
   </div>
 
@@ -602,6 +687,7 @@
   <script>
     const STORAGE_KEY = 'rab_studio_state_v3';
     const DB_STORAGE_KEY = 'rab_studio_database_v1';
+    const ADJ_STORAGE_KEY = 'rab_studio_adj_v1';
     const LOGO_STORAGE_KEY = 'rab_studio_logo_v2';
     const MASTER_STORAGE_KEY = 'rab_studio_master_v2';
     const GEMINI_KEY_STORAGE = 'rab_studio_gemini_key_v1';
@@ -659,9 +745,13 @@
 
     // NAVIGATION
     function switchPage(page) {
+      const isAdj = page === 'markup' || page === 'rap';
       currentPage = page;
-      ['dashboard', 'editor'].forEach(p => {
-        document.getElementById(`page-${p}`)?.classList.toggle('hidden', p !== page);
+      document.getElementById('page-dashboard')?.classList.toggle('hidden', page !== 'dashboard');
+      document.getElementById('page-editor')?.classList.toggle('hidden', page !== 'editor');
+      document.getElementById('page-adj')?.classList.toggle('hidden', !isAdj);
+
+      ['dashboard', 'editor', 'markup', 'rap'].forEach(p => {
         const nav = document.getElementById(`nav-${p}`);
         if (nav) {
           const justifyClass = p === 'dashboard' ? 'justify-between' : 'justify-start';
@@ -677,6 +767,11 @@
       if (sub) sub.classList.toggle('hidden', page !== 'editor');
       if (chev) chev.style.transform = page === 'editor' ? 'rotate(0deg)' : 'rotate(-90deg)';
       if (page === 'dashboard') renderDashboard();
+      if (isAdj) {
+        adjState.mode = page;
+        saveAdjState();
+        renderAdjWorkspace();
+      }
       toggleMobileSidebar(false);
     }
 
@@ -957,6 +1052,471 @@
     let rabDatabase = loadDatabase();
     let masterData = loadMasterData();
     let logoDataUrl = localStorage.getItem(LOGO_STORAGE_KEY) || '';
+
+    // MARK UP RAB & BUAT RAP STATE
+    function getDefaultAdjState(mode = 'markup') {
+      return {
+        dbId: '',
+        mode,
+        sourceId: '',
+        fileName: '',
+        folderMonth: currentMonthStr(),
+        activeSheetIndex: 0,
+        sheets: []
+      };
+    }
+    function loadAdjState() {
+      try {
+        const s = localStorage.getItem(ADJ_STORAGE_KEY);
+        if (s) return { ...getDefaultAdjState('markup'), ...JSON.parse(s) };
+      } catch (e) {}
+      return getDefaultAdjState('markup');
+    }
+    let adjState = loadAdjState();
+    function saveAdjState() {
+      try { localStorage.setItem(ADJ_STORAGE_KEY, JSON.stringify(adjState)); } catch (e) {}
+    }
+
+    function openAdjImportModal() {
+      const titleEl = document.getElementById('adjImportModalTitle');
+      if (titleEl) titleEl.textContent = adjState.mode === 'rap' ? 'Import RAB untuk Buat RAP' : 'Import RAB untuk Mark Up RAB';
+      const listEl = document.getElementById('adjImportFolderList');
+      if (!listEl) return;
+
+      const groups = {};
+      (rabDatabase || []).forEach(r => {
+        const ym = r.folderMonth || '0000-00';
+        if (!groups[ym]) groups[ym] = [];
+        groups[ym].push(r);
+      });
+      const keys = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+      if (!keys.length) {
+        listEl.innerHTML = `<div class="text-center text-xs text-zinc-500 py-8">Belum ada file RAB tersimpan di Database.</div>`;
+      } else {
+        listEl.innerHTML = keys.map(ym => `
+          <div class="border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+            <div class="px-3.5 py-2 bg-zinc-100 dark:bg-[#18181b] text-xs font-bold text-zinc-700 dark:text-zinc-200 flex items-center justify-between">
+              <span>📁 ${formatFolderLabel(ym)}</span>
+              <span class="text-[10px] text-zinc-400">${groups[ym].length} file</span>
+            </div>
+            <div class="divide-y divide-zinc-200/70 dark:divide-zinc-800">
+              ${groups[ym].map(r => `
+                <div class="px-4 py-2.5 flex items-center justify-between gap-3 bg-white dark:bg-[#111113]">
+                  <div class="min-w-0">
+                    <p class="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white truncate">${escapeAttr(r.fileName || r.title)}</p>
+                    <p class="text-[11px] text-zinc-500 truncate">${escapeAttr(r.title || '-')} • ${escapeAttr(r.venue || '-')}</p>
+                  </div>
+                  <button onclick="importRabIntoAdj('${r.id}')" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold shrink-0 transition">Import</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('adjImportModal')?.classList.remove('hidden');
+    }
+    function closeAdjImportModal() { document.getElementById('adjImportModal')?.classList.add('hidden'); }
+
+    function importRabIntoAdj(rabId) {
+      const entry = rabDatabase.find(r => r.id === rabId);
+      if (!entry) return;
+      const mode = adjState.mode === 'rap' ? 'rap' : 'markup';
+      const suffix = mode === 'rap' ? '_RAP' : '_MARKUP';
+      const srcData = normalizeState(JSON.parse(JSON.stringify(entry.data)));
+
+      adjState = {
+        dbId: uid(),
+        mode,
+        sourceId: entry.id,
+        fileName: (entry.fileName || entry.title || 'RAB') + suffix,
+        folderMonth: entry.folderMonth || currentMonthStr(),
+        activeSheetIndex: 0,
+        sheets: srcData.sheets.map(sh => ({
+          id: uid(),
+          meta: { ...sh.meta, folderMonth: entry.folderMonth || currentMonthStr() },
+          categories: (sh.categories || []).map(cat => ({
+            id: uid(),
+            name: cat.name,
+            items: (cat.items || []).map(it => ({
+              id: uid(),
+              isLockedSource: true,
+              subject: it.subject,
+              notes: it.notes,
+              qty: Number(it.qty) || 0,
+              unitQty: it.unitQty || '',
+              freq: Number(it.freq) || 0,
+              unitFreq: it.unitFreq || '',
+              baseUnitPrice: Number(it.unitPrice) || 0,
+              unitPrice: Number(it.unitPrice) || 0,
+              children: (it.children || []).map(ch => ({
+                id: uid(),
+                isSpecOnly: !!ch.isSpecOnly,
+                notes: ch.notes,
+                qty: ch.qty,
+                unitQty: ch.unitQty || '',
+                freq: ch.freq,
+                unitFreq: ch.unitFreq || '',
+                baseUnitPrice: ch.isSpecOnly ? '' : (Number(ch.unitPrice) || 0),
+                unitPrice: ch.isSpecOnly ? '' : (Number(ch.unitPrice) || 0)
+              }))
+            }))
+          }))
+        }))
+      };
+      saveAdjState();
+      closeAdjImportModal();
+      renderAdjWorkspace();
+      showToast(`RAB "${entry.fileName || entry.title}" diimport ke ${mode === 'rap' ? 'Buat RAP' : 'MARK UP RAB'}.`);
+    }
+
+    function updateAdjFileName(val) { adjState.fileName = val; saveAdjState(); }
+    function updateAdjFolderMonth(val) {
+      adjState.folderMonth = val;
+      (adjState.sheets || []).forEach(sh => { if (sh.meta) sh.meta.folderMonth = val; });
+      saveAdjState();
+    }
+
+    function calcAdjCategoryTotals(cat) {
+      let baseSub = 0, newSub = 0;
+      (cat.items || []).forEach(it => {
+        const q = Number(it.qty) || 0, f = Number(it.freq) || 0;
+        const bPrice = it.isLockedSource ? (Number(it.baseUnitPrice) || 0) : 0;
+        const nPrice = Number(it.unitPrice) || 0;
+        baseSub += q * f * bPrice;
+        newSub += q * f * nPrice;
+        (it.children || []).forEach(ch => {
+          if (ch.isSpecOnly) return;
+          const cq = Number(ch.qty) || 0, cf = Number(ch.freq) || 0;
+          baseSub += cq * cf * (Number(ch.baseUnitPrice) || 0);
+          newSub += cq * cf * (Number(ch.unitPrice) || 0);
+        });
+      });
+      return { baseSub, newSub };
+    }
+
+    function applyGlobalPercentToAdj() {
+      const pct = Number(document.getElementById('adjGlobalPercent')?.value);
+      if (!Number.isFinite(pct)) return showToast('Masukkan angka persentase.');
+      const factor = 1 + (pct / 100);
+      const sh = adjState.sheets[adjState.activeSheetIndex];
+      if (!sh) return;
+      (sh.categories || []).forEach(cat => {
+        (cat.items || []).forEach(it => {
+          const base = Number(it.baseUnitPrice) || Number(it.unitPrice) || 0;
+          it.unitPrice = Math.max(0, Math.round(base * factor));
+          (it.children || []).forEach(ch => {
+            if (!ch.isSpecOnly) {
+              const cBase = Number(ch.baseUnitPrice) || Number(ch.unitPrice) || 0;
+              ch.unitPrice = Math.max(0, Math.round(cBase * factor));
+            }
+          });
+        });
+      });
+      saveAdjState();
+      renderAdjWorkspace();
+      showToast(`Persentase ${pct > 0 ? '+' : ''}${pct}% diterapkan.`);
+    }
+
+    function resetAdjPricesToSource() {
+      const sh = adjState.sheets[adjState.activeSheetIndex];
+      if (!sh) return;
+      (sh.categories || []).forEach(cat => {
+        (cat.items || []).forEach(it => {
+          it.unitPrice = Number(it.baseUnitPrice) || 0;
+          (it.children || []).forEach(ch => {
+            if (!ch.isSpecOnly) ch.unitPrice = Number(ch.baseUnitPrice) || 0;
+          });
+        });
+      });
+      saveAdjState();
+      renderAdjWorkspace();
+      showToast('Harga direset ke RAB asli.');
+    }
+
+    function addAdjItem(catId) {
+      const sh = adjState.sheets[adjState.activeSheetIndex];
+      const cat = sh?.categories.find(c => c.id === catId);
+      if (!cat) return;
+      cat.items.push({
+        id: uid(),
+        isLockedSource: false,
+        subject: '',
+        notes: '',
+        qty: 1,
+        unitQty: 'paket',
+        freq: 1,
+        unitFreq: 'hari',
+        baseUnitPrice: 0,
+        unitPrice: 0,
+        children: []
+      });
+      saveAdjState();
+      renderAdjWorkspace();
+    }
+
+    function deleteAdjItem(catId, itemId) {
+      const sh = adjState.sheets[adjState.activeSheetIndex];
+      const cat = sh?.categories.find(c => c.id === catId);
+      if (!cat) return;
+      const item = cat.items.find(i => i.id === itemId);
+      if (adjState.mode === 'rap' && item?.isLockedSource) {
+        return showToast('Subject lama dari RAB tidak bisa dihapus di Buat RAP.');
+      }
+      cat.items = cat.items.filter(i => i.id !== itemId);
+      saveAdjState();
+      renderAdjWorkspace();
+    }
+
+    function updateAdjItemField(catId, itemId, field, val) {
+      const sh = adjState.sheets[adjState.activeSheetIndex];
+      const item = sh?.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId);
+      if (!item) return;
+      item[field] = val;
+      saveAdjState();
+      if (['qty', 'freq', 'unitPrice'].includes(field)) renderAdjSummaryOnly();
+    }
+
+    function renderAdjSummaryOnly() {
+      const sh = adjState.sheets[adjState.activeSheetIndex];
+      if (!sh) return;
+      let baseSub = 0, newSub = 0;
+      (sh.categories || []).forEach(cat => {
+        const t = calcAdjCategoryTotals(cat);
+        baseSub += t.baseSub;
+        newSub += t.newSub;
+        const catEl = document.getElementById(`adjCatNewSub_${cat.id}`);
+        if (catEl) {
+          catEl.textContent = formatRp(t.newSub);
+          catEl.className = 'text-xs sm:text-sm font-extrabold ' + getRapSubTotalColorClass(adjState.mode, t.newSub, t.baseSub);
+        }
+      });
+      const usePpn = sh.meta?.includePpn !== false;
+      const ppnPct = Number(sh.meta?.ppnPercent) || 0;
+      const basePpn = usePpn ? Math.round(baseSub * (ppnPct / 100)) : 0;
+      const newPpn = usePpn ? Math.round(newSub * (ppnPct / 100)) : 0;
+      const baseGrand = baseSub + basePpn;
+      const newGrand = newSub + newPpn;
+      const diff = newSub - baseSub;
+      const diffPct = baseSub > 0 ? ((diff / baseSub) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('adjBaseSubTotal').textContent = formatRp(baseSub);
+      document.getElementById('adjNewSubTotal').textContent = formatRp(newSub);
+      document.getElementById('adjBasePpn').textContent = formatRp(basePpn);
+      document.getElementById('adjNewPpn').textContent = formatRp(newPpn);
+      document.getElementById('adjBaseGrandTotal').textContent = formatRp(baseGrand);
+      document.getElementById('adjNewGrandTotal').textContent = formatRp(newGrand);
+
+      const badge = document.getElementById('adjDiffBadge');
+      if (badge) {
+        const sign = diff > 0 ? '+' : '';
+        badge.textContent = `Selisih: ${sign}${formatRp(diff)} (${sign}${diffPct}%)`;
+        badge.className = 'text-xs font-bold ' + (adjState.mode === 'rap' ? getRapSubTotalColorClass('rap', newSub, baseSub) : (diff >= 0 ? 'text-emerald-500' : 'text-red-500'));
+      }
+    }
+
+    function getRapSubTotalColorClass(mode, newSub, baseSub) {
+      if (mode !== 'rap') return 'text-orange-500';
+      if (newSub > baseSub) return 'text-red-500';
+      if (newSub < baseSub) return 'text-emerald-500';
+      return 'text-amber-400';
+    }
+
+    function renderAdjWorkspace() {
+      const isRap = adjState.mode === 'rap';
+      document.getElementById('adjPageTitle').textContent = isRap ? 'Buat RAP' : 'MARK UP RAB';
+      const badge = document.getElementById('adjModeBadge');
+      if (badge) {
+        badge.textContent = isRap ? 'RAP' : 'MARK UP';
+        badge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isRap ? 'bg-cyan-500/15 text-cyan-500' : 'bg-amber-500/15 text-amber-500'}`;
+      }
+      document.getElementById('adjPageSubtitle').textContent = isRap
+        ? 'Boleh tambah subject baru, subject lama tidak bisa dihapus. Warna font Sub Total RAP: Merah (melebihi RAB), Kuning (sama), Hijau (untung).'
+        : 'Naikkan atau sesuaikan harga Unit Price baru dari RAB sumber, lalu simpan atau export.';
+
+      const fName = document.getElementById('adjFileName');
+      const fMonth = document.getElementById('adjFolderMonth');
+      if (fName) fName.value = adjState.fileName || '';
+      if (fMonth) fMonth.value = adjState.folderMonth || currentMonthStr();
+
+      const tabsEl = document.getElementById('adjSheetTabsBar');
+      if (tabsEl) {
+        tabsEl.innerHTML = (adjState.sheets || []).map((sh, i) => `
+          <button onclick="adjState.activeSheetIndex=${i}; saveAdjState(); renderAdjWorkspace();" class="px-3 py-1.5 rounded-t-xl border border-b-0 text-xs font-semibold shrink-0 transition ${i === adjState.activeSheetIndex ? 'bg-white dark:bg-[#111113] border-orange-500 text-orange-500' : 'bg-zinc-200/70 dark:bg-zinc-900/60 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'}">${escapeAttr(sh.meta?.sheetName || 'Sheet ' + (i + 1))}</button>
+        `).join('');
+      }
+
+      const container = document.getElementById('adjCategoriesContainer');
+      const sh = adjState.sheets[adjState.activeSheetIndex];
+      if (!sh || !(sh.categories || []).length) {
+        container.innerHTML = `<div class="bg-white dark:bg-[#111113] border border-dashed border-zinc-300 dark:border-zinc-700 rounded-2xl p-10 text-center space-y-3">
+          <p class="text-sm text-zinc-500">Belum ada RAB yang diimport ke ${isRap ? 'Buat RAP' : 'MARK UP RAB'}.</p>
+          <button onclick="openAdjImportModal()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">📂 Pilih / Import RAB</button>
+        </div>`;
+        renderAdjSummaryOnly();
+        return;
+      }
+
+      container.innerHTML = sh.categories.map((cat, ci) => {
+        const totals = calcAdjCategoryTotals(cat);
+        const colorCls = getRapSubTotalColorClass(adjState.mode, totals.newSub, totals.baseSub);
+        return `
+          <section class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-sm">
+            <div class="px-4 py-3 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-orange-500/15 text-orange-500 text-xs font-bold flex items-center justify-center">${ci + 1}</span>
+                <span class="text-sm font-bold text-zinc-900 dark:text-white uppercase">${escapeAttr(cat.name)}</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-zinc-400">RAB: ${formatRp(totals.baseSub)}</span>
+                <span id="adjCatNewSub_${cat.id}" class="text-xs sm:text-sm font-extrabold ${colorCls}">${formatRp(totals.newSub)}</span>
+                <button onclick="addAdjItem('${cat.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">+ Subject Baru</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 bg-zinc-100/70 dark:bg-zinc-900/50 border-b border-zinc-200 dark:border-zinc-800">
+                    <th class="px-2 py-2.5 text-center w-12">No</th>
+                    <th class="px-2 py-2.5 min-w-[180px]">Subject</th>
+                    <th class="px-2 py-2.5 min-w-[180px]">Notes</th>
+                    <th class="px-1 py-2.5 text-center w-14">Qty</th>
+                    <th class="px-1 py-2.5 text-center w-14">Freq</th>
+                    <th class="px-2 py-2.5 text-right w-28">Unit RAB</th>
+                    <th class="px-2 py-2.5 text-right w-32">Unit Baru</th>
+                    <th class="px-3 py-2.5 text-right w-32">Sub Total Baru</th>
+                    <th class="px-2 py-2.5 text-center w-16">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${(cat.items || []).map((it, ii) => {
+                    const newSub = calcItemSubTotal(it);
+                    const baseSub = it.isLockedSource ? (Number(it.qty) || 0) * (Number(it.freq) || 0) * (Number(it.baseUnitPrice) || 0) : 0;
+                    const itemColor = getRapSubTotalColorClass(adjState.mode, newSub, baseSub);
+                    const canDelete = !(isRap && it.isLockedSource);
+                    return `
+                      <tr class="border-b border-zinc-200 dark:border-zinc-800/80">
+                        <td class="px-2 py-2 text-center text-xs text-zinc-400">${ii + 1}</td>
+                        <td class="px-2 py-1.5"><input type="text" value="${escapeAttr(it.subject)}" ${it.isLockedSource ? 'readonly' : ''} oninput="updateAdjItemField('${cat.id}','${it.id}','subject',this.value)" placeholder="Subject baru..." class="cell-input text-xs sm:text-sm font-medium ${it.isLockedSource ? 'opacity-80' : ''}" /></td>
+                        <td class="px-2 py-1.5"><input type="text" value="${escapeAttr(it.notes)}" oninput="updateAdjItemField('${cat.id}','${it.id}','notes',this.value)" class="cell-input text-xs" /></td>
+                        <td class="px-1 py-1.5"><input type="number" value="${escapeAttr(it.qty)}" oninput="updateAdjItemField('${cat.id}','${it.id}','qty',Number(this.value)||0)" class="cell-input text-xs text-center" /></td>
+                        <td class="px-1 py-1.5"><input type="number" value="${escapeAttr(it.freq)}" oninput="updateAdjItemField('${cat.id}','${it.id}','freq',Number(this.value)||0)" class="cell-input text-xs text-center" /></td>
+                        <td class="px-2 py-1.5 text-right text-xs text-zinc-400 tabular-nums">${it.isLockedSource ? formatRp(it.baseUnitPrice) : '—'}</td>
+                        <td class="px-2 py-1.5"><input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(it.unitPrice))}" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); updateAdjItemField('${cat.id}','${it.id}','unitPrice',num);" class="cell-input text-xs text-right tabular-nums font-semibold text-orange-500" /></td>
+                        <td class="px-3 py-1.5 text-right text-xs font-bold tabular-nums ${itemColor}">${formatRp(newSub)}</td>
+                        <td class="px-2 py-1.5 text-center">${canDelete ? `<button onclick="deleteAdjItem('${cat.id}','${it.id}')" class="p-1 text-zinc-400 hover:text-red-500">✕</button>` : `<span class="text-[10px] text-zinc-400" title="Subject lama tidak bisa dihapus di Buat RAP">🔒</span>`}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }).join('');
+      renderAdjSummaryOnly();
+    }
+
+    function buildAdjStateForExport() {
+      const mode = adjState.mode === 'rap' ? 'rap' : 'markup';
+      const label = mode === 'rap' ? 'RAP' : 'MARK UP';
+      const fileName = (adjState.fileName || `RAB_${label}`).trim();
+      const folderMonth = adjState.folderMonth || currentMonthStr();
+      const sheets = (adjState.sheets || []).map(sh => ({
+        id: sh.id || uid(),
+        meta: { ...sh.meta, folderMonth },
+        categories: (sh.categories || []).map(cat => ({
+          id: cat.id || uid(),
+          name: cat.name,
+          items: (cat.items || []).map(it => ({
+            id: it.id || uid(),
+            subject: it.subject,
+            notes: it.notes,
+            qty: Number(it.qty) || 0,
+            unitQty: it.unitQty || '',
+            freq: Number(it.freq) || 0,
+            unitFreq: it.unitFreq || '',
+            unitPrice: Number(it.unitPrice) || 0,
+            children: (it.children || []).map(ch => ({
+              id: ch.id || uid(),
+              isSpecOnly: !!ch.isSpecOnly,
+              notes: ch.notes,
+              qty: ch.qty,
+              unitQty: ch.unitQty || '',
+              freq: ch.freq,
+              unitFreq: ch.unitFreq || '',
+              unitPrice: ch.isSpecOnly ? '' : (Number(ch.unitPrice) || 0)
+            }))
+          }))
+        }))
+      }));
+      return { dbId: adjState.dbId || uid(), fileName, activeSheetIndex: adjState.activeSheetIndex || 0, sheets };
+    }
+
+    async function saveAdjToDatabase() {
+      if (!(adjState.sheets || []).length) return showToast('Import RAB terlebih dahulu.');
+      const payload = buildAdjStateForExport();
+      const mode = adjState.mode === 'rap' ? 'rap' : 'markup';
+      const entry = {
+        id: payload.dbId,
+        docType: mode,
+        fileName: payload.fileName,
+        title: payload.sheets[0]?.meta?.title || '-',
+        venue: payload.sheets[0]?.meta?.venue || '-',
+        folderMonth: adjState.folderMonth || currentMonthStr(),
+        sheetCount: payload.sheets.length,
+        updatedAt: new Date().toISOString(),
+        data: payload
+      };
+      const idx = rabDatabase.findIndex(r => r.id === entry.id);
+      if (idx >= 0) rabDatabase[idx] = entry;
+      else rabDatabase.unshift(entry);
+      saveDatabase();
+      if (fbDb && fbUser && window._fbModules) {
+        try {
+          const { doc, setDoc } = window._fbModules;
+          await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs', entry.id), entry);
+        } catch (err) { console.error(err); }
+      }
+      showToast(`"${entry.fileName}" tersimpan ke Dashboard (${mode.toUpperCase()}).`);
+    }
+
+    function openAdjPreviewModal() {
+      const backup = state;
+      state = normalizeState(buildAdjStateForExport());
+      openPreviewModal();
+      state = backup;
+    }
+    async function exportAdjXlsx() {
+      const backup = state;
+      state = normalizeState(buildAdjStateForExport());
+      await exportXlsx();
+      state = backup;
+    }
+    function exportAdjPdf() {
+      openAdjPreviewModal();
+      setTimeout(() => window.print(), 150);
+    }
+
+    // Hook badge di Dashboard untuk MARK UP & RAP
+    const _origRenderDashboard = renderDashboard;
+    renderDashboard = function () {
+      _origRenderDashboard();
+      const container = document.getElementById('dashboardFoldersContainer');
+      if (!container) return;
+      (rabDatabase || []).forEach(r => {
+        if (!r.docType) return;
+        const safeName = (r.fileName || r.title || '').replace(/"/g, '&quot;');
+        const p = container.querySelector(`p[title="Klik untuk membuka file RAB"]`);
+        container.querySelectorAll('p').forEach(el => {
+          if (el.textContent === (r.fileName || r.title) && !el.querySelector('.doc-badge')) {
+            const tag = r.docType === 'rap'
+              ? '<span class="doc-badge ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-500 align-middle">RAP</span>'
+              : '<span class="doc-badge ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-500 align-middle">MARK UP</span>';
+            el.insertAdjacentHTML('beforeend', tag);
+          }
+        });
+      });
+    };
 
     // DASHBOARD & DATABASE
     function saveCurrentToDatabase() {
