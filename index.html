@@ -746,27 +746,6 @@
     </div>
   </div>
 
-  <!-- SHARE TO USER MODAL (PEOPLE ICON) -->
-  <div id="sharePeopleModal" onclick="if (event.target === this) closeSharePeopleModal();" class="fixed inset-0 z-[85] hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
-      <div class="px-5 py-4 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <h3 class="text-base font-bold text-zinc-900 dark:text-white">Share RAB ke User Lain</h3>
-          <p id="sharePeopleRabTitle" class="text-xs text-zinc-500 dark:text-zinc-400 truncate">-</p>
-        </div>
-        <button onclick="closeSharePeopleModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
-      </div>
-      <div class="p-5 space-y-3 max-h-[60vh] overflow-y-auto">
-        <p class="text-xs text-zinc-500 dark:text-zinc-400">Pilih user yang boleh melihat file RAB ini di dashboard mereka:</p>
-        <div id="sharePeopleUserList" class="space-y-2"></div>
-      </div>
-      <div class="px-5 py-3.5 bg-zinc-50 dark:bg-[#18181b] border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-end gap-2">
-        <button onclick="closeSharePeopleModal()" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 transition">Tutup</button>
-        <button onclick="saveSharePeople()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">Simpan Akses Share</button>
-      </div>
-    </div>
-  </div>
-
   <!-- SHARE EXPORT MODAL (EXCEL / PDF / EXCEL BY WA) -->
   <div id="shareExportModal" onclick="if (event.target === this) closeShareExportModal();" class="fixed inset-0 z-[85] hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
@@ -2167,25 +2146,7 @@
       state.dbId = entry.id;
       if (entry.fileName) state.fileName = entry.fileName;
 
-      // Simpan jejak asal jika ini dokumen milik user lain (hasil share)
-     const isForeignDoc = fbUser && entry.ownerId && entry.ownerId !== fbUser.uid;
-     state.shareOrigin = isForeignDoc
-        ? {
-           docId: entry.originDocId || entry.id,
-           ownerId: entry.originOwnerId || entry.ownerId,
-           ownerName: entry.originOwnerName || entry.ownerName || '',
-           ownerEmail: entry.originOwnerEmail || entry.ownerEmail || ''
-         }
-       : (entry.originDocId && entry.originOwnerId
-            ? {
-                docId: entry.originDocId,
-                ownerId: entry.originOwnerId,
-                ownerName: entry.originOwnerName || '',
-               ownerEmail: entry.originOwnerEmail || ''
-              }
-            : null);
-
-  saveState();
+        saveState();
   renderSheetTabs(); renderMeta(); renderCategories();
   switchPage('editor');
   showToast(`Membuka "${entry.fileName || entry.title}"`);
@@ -2301,22 +2262,16 @@
                         const crewLabel = rawOwnerName && !rawOwnerName.includes('@')
                           ? rawOwnerName
                           : (r.ownerEmail ? r.ownerEmail.split('@')[0] : '');
-                        const ownerBadge = crewLabel ? `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400 align-middle">👤 ${escapeAttr(crewLabel)}</span>` : '';
-                        const isSharedToMe = fbUser && r.ownerId && r.ownerId !== fbUser.uid && Array.isArray(r.sharedWith) && r.sharedWith.includes(fbUser.uid);
-                        const sharedBadge = isSharedToMe ? `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/15 text-violet-500 align-middle">Shared</span>` : '';
-                        const returnedBadge = r.isReturnedEdit
-                          ? `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-500 align-middle">Edit dari ${escapeAttr(r.editorName || 'User')}</span>`
-                          : (r.isEditedFromShare ? `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-500 align-middle">Salinan Edit</span>` : '');
+                        const ownerBadge = (typeof isCurrentUserAdmin === 'function' && isCurrentUserAdmin() && crewLabel)
+                          ? `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400 align-middle">👤 ${escapeAttr(crewLabel)}</span>`
+                          : '';
                         return `
                         <div class="px-4 py-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200/70 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 hover:border-orange-500/40 transition">
                           <div class="min-w-0 cursor-pointer group" onclick="openRabFromDatabase('${r.id}')" title="Klik untuk membuka file RAB">
-                            <p class="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-orange-500 truncate transition">${escapeAttr(r.fileName || r.title)}${badge}${ownerBadge}${sharedBadge}${returnedBadge}</p>
+                            <p class="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-orange-500 truncate transition">${escapeAttr(r.fileName || r.title)}${badge}${ownerBadge}</p>
                             <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate"><span class="text-orange-500/90 font-medium">${escapeAttr(r.title || '-')}</span> • ${escapeAttr(r.venue || '-')} • ${(r.sheetCount || 1)} Sheet • Diperbarui ${new Date(r.updatedAt).toLocaleDateString('id-ID')}</p>
                           </div>
                           <div class="flex flex-wrap items-center gap-1.5">
-                            <button onclick="openSharePeopleModal('${r.id}')" title="Share ke user lain" class="p-1.5 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 transition">
-                              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                            </button>
                             <button onclick="openShareExportModal('${r.id}')" title="Share / Export (Excel, PDF, WA)" class="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 transition">
                               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
                             </button>
@@ -3850,63 +3805,6 @@
       }
     };
 
-    // --- SHARE TO USER (PEOPLE ICON) ---
-    window.openSharePeopleModal = async function (rabId) {
-      const target = rabDatabase.find(r => r.id === rabId);
-      if (!target || !fbDb || !fbUser) return showToast('Login Google terlebih dahulu.');
-      activeSharePeopleRabId = rabId;
-      document.getElementById('sharePeopleRabTitle').textContent = target.fileName || target.title || 'RAB';
-      const listEl = document.getElementById('sharePeopleUserList');
-      listEl.innerHTML = `<div class="text-xs text-zinc-400">Memuat daftar user...</div>`;
-      document.getElementById('sharePeopleModal')?.classList.remove('hidden');
-
-      try {
-        const snap = await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users_directory'));
-        const sharedSet = new Set(Array.isArray(target.sharedWith) ? target.sharedWith : []);
-        const rows = [];
-        snap.forEach(d => {
-          const u = { uid: d.id, ...d.data() };
-          if (u.uid === fbUser.uid || u.uid === target.ownerId) return;
-          const cleanShareName = (u.displayName || '').trim() && !(u.displayName || '').includes('@')
-            ? u.displayName.trim()
-            : (u.email ? u.email.split('@')[0] : 'User');
-          rows.push(`
-            <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 cursor-pointer hover:border-blue-500/40 transition">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <input type="checkbox" class="share-user-checkbox w-4 h-4 accent-blue-600" value="${u.uid}" ${sharedSet.has(u.uid) ? 'checked' : ''} />
-                <div class="min-w-0">
-                  <p class="text-xs font-semibold text-zinc-900 dark:text-white truncate">${escapeAttr(cleanShareName)}</p>
-                </div>
-              </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-amber-500/15 text-amber-500' : 'bg-blue-500/15 text-blue-500'}">${escapeAttr(u.role || 'crew')}</span>
-            </label>
-          `);
-        });
-        listEl.innerHTML = rows.length ? rows.join('') : `<div class="text-xs text-zinc-500 text-center py-3">Belum ada user lain terdaftar.</div>`;
-      } catch (err) {
-        listEl.innerHTML = `<div class="text-xs text-red-500">${escapeAttr(err.message)}</div>`;
-      }
-    };
-    window.closeSharePeopleModal = function () {
-      document.getElementById('sharePeopleModal')?.classList.add('hidden');
-      activeSharePeopleRabId = '';
-    };
-    window.saveSharePeople = async function () {
-      const target = rabDatabase.find(r => r.id === activeSharePeopleRabId);
-      if (!target || !fbDb) return;
-      const checked = Array.from(document.querySelectorAll('.share-user-checkbox:checked')).map(el => el.value);
-      const ownerUid = target.ownerId || fbUser.uid;
-      try {
-        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', ownerUid, 'rab_docs', target.id), { sharedWith: checked }, { merge: true });
-        target.sharedWith = checked;
-        showToast(`RAB dibagikan ke ${checked.length} user.`);
-        closeSharePeopleModal();
-        if (currentPage === 'dashboard') renderDashboard();
-      } catch (err) {
-        showToast('Gagal menyimpan share: ' + err.message);
-      }
-    };
-
     // --- SHARE / EXPORT MODAL (EXCEL / PDF / EXCEL BY WA) ---
     window.openShareExportModal = function (rabId) {
       const target = rabDatabase.find(r => r.id === rabId);
@@ -3998,36 +3896,15 @@
         }, (err) => console.error('Admin snapshot error:', err));
       } else {
         const ownRef = collection(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs');
-        const sharedRef = query(collectionGroup(fbDb, 'rab_docs'), where('sharedWith', 'array-contains', fbUser.uid));
-        let ownDocs = [];
-        let sharedDocs = [];
-
-        const mergeAndRender = () => {
-          const map = new Map();
-          sharedDocs.forEach(d => map.set(d.id, d));
-          ownDocs.forEach(d => map.set(d.id, d));
-          rabDatabase = Array.from(map.values()).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+        unsubSnapshot = onSnapshot(ownRef, (snap) => {
+          const ownDocs = [];
+          snap.forEach(d => ownDocs.push({ id: d.id, ...d.data() }));
+          ownDocs.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+          rabDatabase = ownDocs;
           const badge = document.getElementById('navRabCountBadge');
           if (badge) badge.textContent = rabDatabase.length;
           if (currentPage === 'dashboard') renderDashboard();
-        };
-
-        const u1 = onSnapshot(ownRef, (snap) => {
-          ownDocs = [];
-          snap.forEach(d => ownDocs.push({ id: d.id, ...d.data() }));
-          mergeAndRender();
         }, (err) => console.error('Own docs snapshot error:', err));
-
-        const u2 = onSnapshot(sharedRef, (snap) => {
-          sharedDocs = [];
-          snap.forEach(d => sharedDocs.push({ id: d.id, ...d.data() }));
-          mergeAndRender();
-        }, (err) => {
-          console.error('Shared docs snapshot error:', err);
-          showToast('Query shared gagal — pastikan Firestore index & rules untuk collectionGroup rab_docs sudah aktif.');
-        });
-
-        unsubSnapshot = () => { u1(); u2(); };
       }
     }
 
