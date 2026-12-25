@@ -446,13 +446,13 @@
         <button onclick="closeNewRabModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
       </div>
       <div class="p-5 space-y-3 text-sm text-zinc-600 dark:text-zinc-300">
-        <p>Tindakan ini akan <span class="text-red-500 font-semibold">mengosongkan editor RAB</span> yang sedang dikerjakan saat ini.</p>
-        <p class="text-xs text-zinc-500 dark:text-zinc-400">Kamu bisa menyimpan ke Database atau Export Excel terlebih dahulu sebagai cadangan.</p>
+        <p>RAB yang sedang aktif akan <span class="text-emerald-500 font-semibold">otomatis tersimpan ke Database</span> terlebih dahulu, lalu editor akan membuat file RAB baru yang kosong.</p>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400">Kamu tetap bisa memilih <strong>Export Dulu</strong> jika ingin menyimpan cadangan file Excel.</p>
       </div>
       <div class="px-5 py-3.5 bg-zinc-50 dark:bg-[#18181b] border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-end gap-2">
         <button onclick="closeNewRabModal()" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 transition">Batal</button>
         <button onclick="exportThenNewRab()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white transition">Export Dulu</button>
-        <button onclick="confirmNewRab()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-red-600 hover:bg-red-700 text-white transition">Hapus & Buat Baru</button>
+        <button onclick="confirmNewRab()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">Simpan & Buat Baru</button>
       </div>
     </div>
   </div>
@@ -1167,8 +1167,8 @@
                     <div id="body-${monthKey}" class="space-y-1.5 pl-3">
                       ${list.map(r => `
                         <div class="px-4 py-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200/70 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 hover:border-orange-500/40 transition">
-                          <div class="min-w-0">
-                            <p class="text-sm font-bold text-zinc-900 dark:text-white truncate">${escapeAttr(r.fileName || r.title)}</p>
+                          <div class="min-w-0 cursor-pointer group" onclick="openRabFromDatabase('${r.id}')" title="Klik untuk membuka file RAB">
+                            <p class="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-orange-500 truncate transition">${escapeAttr(r.fileName || r.title)}</p>
                             <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate"><span class="text-orange-500/90 font-medium">${escapeAttr(r.title || '-')}</span> • ${escapeAttr(r.venue || '-')} • ${(r.sheetCount || 1)} Sheet • Diperbarui ${new Date(r.updatedAt).toLocaleDateString('id-ID')}</p>
                           </div>
                           <div class="flex items-center gap-2">
