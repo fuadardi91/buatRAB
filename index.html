@@ -593,10 +593,38 @@
   <div id="suggestionDropdown" class="hidden fixed z-[70] bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-2xl overflow-y-auto"></div>
 
   <!-- TOAST -->
-  <div id="toast" class="fixed top-6 right-6 z-[80] hidden">
+<div id="toast" class="fixed top-6 right-6 z-[80] hidden">
     <div id="toastInner" class="px-4 py-2.5 rounded-xl bg-zinc-900 text-white border border-zinc-700 text-xs sm:text-sm font-medium shadow-2xl"></div>
   </div>
-
+  
+  <!-- AI IMPORT BLURRED LOADING OVERLAY -->
+  <div id="aiLoadingOverlay" class="fixed inset-0 z-[90] hidden bg-black/50 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl px-7 py-6 shadow-2xl flex flex-col items-center gap-3 max-w-sm w-full text-center">
+      <div class="w-11 h-11 rounded-full border-4 border-indigo-500/25 border-t-indigo-500 animate-spin"></div>
+      <p class="text-sm font-bold text-zinc-900 dark:text-white">Import AI Gemini Sedang Berjalan...</p>
+      <p id="aiLoadingText" class="text-xs text-zinc-500 dark:text-zinc-400">Mengekstrak dan memetakan struktur Excel RAB.</p>
+    </div>
+  </div>
+  <!-- AI FAILURE CENTERED POPUP -->
+  <div id="aiErrorModal" onclick="if (event.target === this) closeAiErrorModal();" class="fixed inset-0 z-[95] hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#111113] border border-red-500/40 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 bg-red-500/10 border-b border-red-500/20 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-full bg-red-500/20 text-red-500 font-bold flex items-center justify-center text-sm">!</span>
+          <h3 class="text-sm sm:text-base font-bold text-red-600 dark:text-red-400">Import AI Gemini Gagal</h3>
+        </div>
+        <button onclick="closeAiErrorModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
+      </div>
+      <div class="p-5 space-y-2">
+        <p id="aiErrorMessage" class="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">Terjadi kesalahan saat memproses file dengan Gemini AI.</p>
+      </div>
+      <div class="px-5 py-3.5 bg-zinc-50 dark:bg-[#18181b] border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-end gap-2">
+        <button onclick="closeAiErrorModal(); switchPage('settings'); switchSettingsTab('ai');" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">Buka Pengaturan AI</button>
+        <button onclick="closeAiErrorModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition">Tutup</button>
+      </div>
+    </div>
+  </div>
+  
   <!-- NEW RAB CONFIRM MODAL -->
   <div id="newRabModal" onclick="if (event.target === this) closeNewRabModal();" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
@@ -707,6 +735,81 @@
     let currentPage = 'editor';
     let sidebarSearchQuery = '';
 
+    // AI Loading Overlay & Centered Failure Popup Helpers
+    function showAiLoading(show, text = 'Mengekstrak dan memetakan struktur Excel RAB.') {
+      const textEl = document.getElementById('aiLoadingText');
+      if (textEl && text) textEl.textContent = text;
+      document.getElementById('aiLoadingOverlay')?.classList.toggle('hidden', !show);
+    }
+    function openAiErrorModal(msg) {
+      const el = document.getElementById('aiErrorMessage');
+      if (el) el.textContent = msg || 'Terjadi kesalahan saat memproses file dengan Gemini AI.';
+      document.getElementById('aiErrorModal')?.classList.remove('hidden');
+    }
+    function closeAiErrorModal() {
+      document.getElementById('aiErrorModal')?.classList.add('hidden');
+    }
+
+    async function handleImportXlsxWithAI(e) {
+      const file = e.target.files?.[0]; if (!file) return;
+      showAiLoading(true, `Menganalisis "${file.name}" dengan Gemini AI...`);
+      try {
+        const apiKey = getGeminiApiKey();
+        if (!apiKey) {
+          switchPage('settings');
+          switchSettingsTab('ai');
+          throw new Error('Gemini API Key belum diatur. Silakan isi di Pengaturan → AI Import.');
+        }
+        const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
+        const ws = wb.worksheets[0];
+        const rows = [];
+        for (let r = 1; r <= Math.min(ws.rowCount, 180); r++) {
+          const vals = [];
+          for (let c = 1; c <= Math.min(ws.columnCount, 14); c++) vals.push(getCellText(ws.getCell(r, c)));
+          if (vals.some(Boolean)) rows.push(`R${r}: ` + vals.join(' | '));
+        }
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `Ekstrak tabel RAB ke JSON (meta: sheetName,title,venue,date,ppnPercent; categories:[{name,items:[{subject,notes,qty,unitQty,freq,unitFreq,unitPrice,children:[{isSpecOnly,notes,qty,unitQty,freq,unitFreq,unitPrice}]}]}]). Data:\n${rows.join('\n')}` }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+        if (!res.ok) throw new Error(`API error (${res.status})`);
+        const data = await res.json();
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = JSON.parse(raw.replace(/^
+```json\s*/i, '').replace(/```$/i, '').trim());
+        if (typeof saveCurrentToDatabase === 'function') await saveCurrentToDatabase();
+        const newMeta = {
+          sheetName: parsed.meta?.sheetName || ws.name || 'RAB AI',
+          title: parsed.meta?.title || ws.name || 'JUDUL RAB',
+          venue: parsed.meta?.venue || '',
+          date: parsed.meta?.date || '',
+          folderMonth: currentMonthStr(),
+          includePpn: true,
+          ppnPercent: Number(parsed.meta?.ppnPercent) || 11
+        };
+        const newCategories = (parsed.categories || []).map(c => ({
+          id: uid(), name: (c.name || 'KATEGORI').toUpperCase(),
+          items: (c.items || []).map(it => ({
+            id: uid(), subject: it.subject || '', notes: it.notes || '', qty: Number(it.qty) || 0, unitQty: it.unitQty || 'paket',
+            freq: Number(it.freq) || 1, unitFreq: it.unitFreq || 'hari', unitPrice: Number(it.unitPrice) || 0,
+            children: (it.children || []).map(ch => ({ id: uid(), isSpecOnly: !!ch.isSpecOnly, notes: ch.notes || '', qty: Number(ch.qty) || '', unitQty: ch.unitQty || 'unit', freq: ch.isSpecOnly ? '' : (Number(ch.freq) || 1), unitFreq: ch.isSpecOnly ? '' : (ch.unitFreq || 'hari'), unitPrice: ch.isSpecOnly ? '' : (Number(ch.unitPrice) || 0) }))
+          }))
+        }));
+        const importedFileName = file.name.replace(/\.xlsx$/i, '');
+        state = normalizeState({ dbId: uid(), fileName: importedFileName, activeSheetIndex: 0, sheets: [{ id: uid(), meta: newMeta, categories: newCategories }] });
+        saveState(); renderSheetTabs(); renderMeta(); renderCategories(); switchPage('editor');
+        showToast(`RAB sebelumnya tersimpan. Import AI "${importedFileName}" berhasil sebagai file baru!`);
+      } catch (err) {
+        openAiErrorModal('Import AI gagal: ' + (err?.message || 'Terjadi kesalahan.'));
+      } finally {
+        showAiLoading(false);
+        e.target.value = '';
+      }
+    }
+    
     // THEME
     function setTheme(mode) {
       const isDark = mode === 'dark';
