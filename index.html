@@ -2942,15 +2942,11 @@
                         <td class="px-2 py-2 text-center text-xs font-semibold text-zinc-400 whitespace-nowrap">
                           <span draggable="true" ondragstart="onItemDragStart(event, '${cat.id}', '${item.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan item" class="drag-handle inline-block mr-1 text-zinc-400 hover:text-orange-500">⋮⋮</span>${idx + 1}
                         </td>
-                        <td class="px-2 py-1.5 min-w-[180px]">
-                          <div class="flex items-center gap-1">
-                            <input type="text" value="${escapeAttr(item.subject)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" oninput="updateItemField('${cat.id}','${item.id}','subject',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" onkeydown="handleRabEnterKey(event, 'subject', '${cat.id}', '${item.id}')" onchange="autoLearnSuggestion('subjectSuggestions',this.value)" placeholder="Nama item / paket..." data-cat="${cat.id}" data-item="${item.id}" data-role="subject" data-paste-field="subject" data-paste-scope="editor" class="cell-input text-xs sm:text-sm font-medium text-zinc-900 dark:text-white flex-1 min-w-0" />
-                            <button type="button" onclick="addSpecBelowItem('${cat.id}','${item.id}')" title="Tambah spec tepat di bawah item ini" aria-label="Tambah spec" class="w-6 h-6 shrink-0 rounded-md bg-orange-500/10 hover:bg-orange-500 text-orange-600 hover:text-white font-bold text-sm transition">+</button>
-                          </div>
-                        </td>
+                        <td class="px-2 py-1.5 min-w-[180px]"><input type="text" value="${escapeAttr(item.subject)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" oninput="updateItemField('${cat.id}','${item.id}','subject',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" onkeydown="handleRabEnterKey(event, 'subject', '${cat.id}', '${item.id}')" onchange="autoLearnSuggestion('subjectSuggestions',this.value)" placeholder="Nama item / paket..." data-cat="${cat.id}" data-item="${item.id}" data-role="subject" data-paste-field="subject" data-paste-scope="editor" class="cell-input text-xs sm:text-sm font-medium text-zinc-900 dark:text-white" /></td>
                         <td class="px-2 py-1.5 min-w-[230px]">
                           <div class="flex items-center gap-1.5">
                             <input type="text" value="${escapeAttr(item.notes)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" oninput="updateItemField('${cat.id}','${item.id}','notes',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" onkeydown="handleRabEnterKey(event, 'item-notes', '${cat.id}', '${item.id}')" onchange="autoLearnSuggestion('noteSuggestions',this.value)" placeholder="Notes / varian..." data-cat="${cat.id}" data-item="${item.id}" data-role="item-notes" data-paste-field="notes" data-paste-scope="editor" class="cell-input text-xs text-zinc-700 dark:text-zinc-300 flex-1 min-w-0" />
+                            <button type="button" onclick="addChild('${cat.id}','${item.id}',true)" title="Tambah Deskripsi / Spec (otomatis berharga jika isi Unit Price > 0)" class="px-2 py-1 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-orange-500/20 hover:text-orange-500 text-[10px] font-semibold text-zinc-700 dark:text-zinc-200 shrink-0 transition">+Desc</button>
                           </div>
                         </td>
                         <td class="px-1 py-1.5 w-16"><input type="number" value="${escapeAttr(item.qty)}" oninput="updateItemField('${cat.id}','${item.id}','qty',Number(this.value))" data-cat="${cat.id}" data-item="${item.id}" data-paste-field="qty" data-paste-scope="editor" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
@@ -3092,22 +3088,6 @@
         renderSummary();
       }
     }
-    function addSpecBelowItem(catId, itemId) {
-      const item = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId);
-      if (!item) return;
-      const prev = snapshotState();
-      if (!Array.isArray(item.children)) item.children = [];
-      // Insert at the top of this item's child list so the new spec appears
-      // immediately below its parent item, not at the end of the category.
-      const newSpec = { id: uid(), isSpecOnly: true, notes: '', qty: 1, unitQty: 'unit', freq: '', unitFreq: '', unitPrice: '' };
-      item.children.unshift(newSpec);
-      saveState(); pushHistory(prev); renderCategories();
-      setTimeout(() => {
-        const el = document.querySelector(`input[data-role="child-notes"][data-child="${newSpec.id}"]`);
-        if (el) el.focus();
-      }, 20);
-    }
-
     function addChild(catId, itemId, isSpecOnly = true) {
       const item = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId); if (!item) return;
       const prev = snapshotState();
@@ -3531,9 +3511,11 @@
             </div>
           </div>
           <div class="template-accordion-content ${isOpen ? '' : 'hidden'} border-t border-zinc-200 dark:border-zinc-800 p-4 space-y-3">
-            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
               <input type="text" value="${escapeAttr(t.subject)}" placeholder="Subject" oninput="updateTemplateDraft(${ti},'subject',this.value,this)" class="sm:col-span-2 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
               <input type="text" value="${escapeAttr(t.notes)}" placeholder="Notes" oninput="updateTemplateDraft(${ti},'notes',this.value,this)" class="sm:col-span-2 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
+              <label class="block"><span class="block text-[10px] text-zinc-500 mb-1">Qty Item</span><input type="number" min="0" step="any" value="${t.qty ?? 1}" placeholder="1" oninput="updateTemplateDraft(${ti},'qty',this.value === '' ? '' : Number(this.value),this)" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-center text-zinc-900 dark:text-white" /></label>
+              <label class="block"><span class="block text-[10px] text-zinc-500 mb-1">Satuan Qty</span><input type="text" value="${escapeAttr(t.unitQty || 'paket')}" placeholder="paket" oninput="updateTemplateDraft(${ti},'unitQty',this.value,this)" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" /></label>
               <label class="block"><span class="block text-[10px] text-zinc-500 mb-1">Harga (Rp)</span><input type="text" inputmode="numeric" value="${(Number(t.unitPrice)||0).toLocaleString('id-ID')}" placeholder="0" oninput="formatTemplatePriceInput(this,${ti})" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-right text-zinc-900 dark:text-white" /></label>
             </div>
             <div class="space-y-1.5 pl-3 border-l border-zinc-300 dark:border-zinc-700">
