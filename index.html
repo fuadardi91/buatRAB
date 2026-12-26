@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
   <title>RAB Studio - Export & Import XLSX</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -2148,6 +2151,7 @@
             totalOldVal += catOldSum;
             totalNewVal += catNewSum;
             row++;
+            ws.getRow(row).height = 7.5; // separator antar kategori: 50% dari default 15pt
           });
 
           const usePpn = m.includePpn !== false;
@@ -3630,6 +3634,7 @@
             totalCell.numFmt = rpFmt;
             catCells.push(`K${catRow}`);
             row++;
+            ws.getRow(row).height = 7.5; // separator antar kategori: 50% dari default 15pt
           });
 
           const usePpn = m.includePpn !== false;
@@ -4708,6 +4713,7 @@ Data Excel: ${JSON.stringify(serializedSheets).slice(0, 120000)}`;
           totalCell.numFmt = rpFmt;
           catCells.push(`K${catRow}`);
           row++;
+          ws.getRow(row).height = 7.5; // separator antar kategori: 50% dari default 15pt
         });
         const usePpn = m.includePpn !== false;
         const ppnRate = (Number(m.ppnPercent) || 0) / 100;
