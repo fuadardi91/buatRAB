@@ -3141,7 +3141,7 @@
     }
     function addCategorySuggestion() {
       const inp = document.getElementById('newCatSuggestionInput'); const v = inp.value.trim().toUpperCase(); if (!v) return;
-      masterData.categorySuggestions.push(v); inp.value = ''; saveMasterData(); renderCategorySuggestionsManager();
+      masterData.categorySuggestions.push(v); inp.value = ''; saveMasterData(true); renderCategorySuggestionsManager();
     }
     function renderSimpleSuggestionsManager(key, cid) {
       const el = document.getElementById(cid); if (!el) return;
@@ -3150,17 +3150,11 @@
     function addSimpleSuggestion(key, iid) {
       const inp = document.getElementById(iid); const v = inp.value.trim(); if (!v) return;
       if (!Array.isArray(masterData[key])) masterData[key] = [];
-      masterData[key].push(v); inp.value = ''; saveMasterData();
+      masterData[key].push(v); inp.value = ''; saveMasterData(true);
       const map = { subjectSuggestions: 'subjectSuggestionsList', noteSuggestions: 'noteSuggestionsList', unitSuggestions: 'unitSuggestionsList' };
       renderSimpleSuggestionsManager(key, map[key] || '');
     }
 
-    function resetMasterData() {
-      masterData = getDefaultMasterData();
-      saveMasterData();
-      initSettingsPage('categories');
-      showToast('Master data direset ke default.');
-    }
 
     let expandedTemplateIds = new Set();
 
