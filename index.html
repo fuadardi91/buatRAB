@@ -2942,11 +2942,15 @@
                         <td class="px-2 py-2 text-center text-xs font-semibold text-zinc-400 whitespace-nowrap">
                           <span draggable="true" ondragstart="onItemDragStart(event, '${cat.id}', '${item.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan item" class="drag-handle inline-block mr-1 text-zinc-400 hover:text-orange-500">⋮⋮</span>${idx + 1}
                         </td>
-                        <td class="px-2 py-1.5 min-w-[180px]"><input type="text" value="${escapeAttr(item.subject)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" oninput="updateItemField('${cat.id}','${item.id}','subject',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" onkeydown="handleRabEnterKey(event, 'subject', '${cat.id}', '${item.id}')" onchange="autoLearnSuggestion('subjectSuggestions',this.value)" placeholder="Nama item / paket..." data-cat="${cat.id}" data-item="${item.id}" data-role="subject" data-paste-field="subject" data-paste-scope="editor" class="cell-input text-xs sm:text-sm font-medium text-zinc-900 dark:text-white" /></td>
+                        <td class="px-2 py-1.5 min-w-[180px]">
+                          <div class="flex items-center gap-1">
+                            <input type="text" value="${escapeAttr(item.subject)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" oninput="updateItemField('${cat.id}','${item.id}','subject',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" onkeydown="handleRabEnterKey(event, 'subject', '${cat.id}', '${item.id}')" onchange="autoLearnSuggestion('subjectSuggestions',this.value)" placeholder="Nama item / paket..." data-cat="${cat.id}" data-item="${item.id}" data-role="subject" data-paste-field="subject" data-paste-scope="editor" class="cell-input text-xs sm:text-sm font-medium text-zinc-900 dark:text-white flex-1 min-w-0" />
+                            <button type="button" onclick="addSpecBelowItem('${cat.id}','${item.id}')" title="Tambah spec tepat di bawah item ini" aria-label="Tambah spec" class="w-6 h-6 shrink-0 rounded-md bg-orange-500/10 hover:bg-orange-500 text-orange-600 hover:text-white font-bold text-sm transition">+</button>
+                          </div>
+                        </td>
                         <td class="px-2 py-1.5 min-w-[230px]">
                           <div class="flex items-center gap-1.5">
                             <input type="text" value="${escapeAttr(item.notes)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" oninput="updateItemField('${cat.id}','${item.id}','notes',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" onkeydown="handleRabEnterKey(event, 'item-notes', '${cat.id}', '${item.id}')" onchange="autoLearnSuggestion('noteSuggestions',this.value)" placeholder="Notes / varian..." data-cat="${cat.id}" data-item="${item.id}" data-role="item-notes" data-paste-field="notes" data-paste-scope="editor" class="cell-input text-xs text-zinc-700 dark:text-zinc-300 flex-1 min-w-0" />
-                            <button type="button" onclick="addChild('${cat.id}','${item.id}',true)" title="Tambah Deskripsi / Spec (otomatis berharga jika isi Unit Price > 0)" class="px-2 py-1 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-orange-500/20 hover:text-orange-500 text-[10px] font-semibold text-zinc-700 dark:text-zinc-200 shrink-0 transition">+Desc</button>
                           </div>
                         </td>
                         <td class="px-1 py-1.5 w-16"><input type="number" value="${escapeAttr(item.qty)}" oninput="updateItemField('${cat.id}','${item.id}','qty',Number(this.value))" data-cat="${cat.id}" data-item="${item.id}" data-paste-field="qty" data-paste-scope="editor" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
@@ -3088,6 +3092,22 @@
         renderSummary();
       }
     }
+    function addSpecBelowItem(catId, itemId) {
+      const item = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId);
+      if (!item) return;
+      const prev = snapshotState();
+      if (!Array.isArray(item.children)) item.children = [];
+      // Insert at the top of this item's child list so the new spec appears
+      // immediately below its parent item, not at the end of the category.
+      const newSpec = { id: uid(), isSpecOnly: true, notes: '', qty: 1, unitQty: 'unit', freq: '', unitFreq: '', unitPrice: '' };
+      item.children.unshift(newSpec);
+      saveState(); pushHistory(prev); renderCategories();
+      setTimeout(() => {
+        const el = document.querySelector(`input[data-role="child-notes"][data-child="${newSpec.id}"]`);
+        if (el) el.focus();
+      }, 20);
+    }
+
     function addChild(catId, itemId, isSpecOnly = true) {
       const item = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId); if (!item) return;
       const prev = snapshotState();
@@ -3399,9 +3419,9 @@
       const item = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId);
       if (!tpl || !item) return;
       const prev = snapshotState();
-      item.subject = tpl.subject; item.notes = tpl.notes || ''; item.qty = Number(tpl.qty) || 1; item.unitQty = tpl.unitQty || 'paket';
+      item.subject = tpl.subject; item.notes = tpl.notes || ''; item.qty = tpl.qty !== '' && tpl.qty !== undefined && Number.isFinite(Number(tpl.qty)) ? Number(tpl.qty) : 1; item.unitQty = tpl.unitQty || 'paket';
       item.freq = Number(tpl.freq) || 1; item.unitFreq = tpl.unitFreq || 'hari'; item.unitPrice = Number(tpl.unitPrice) || 0;
-      item.children = (tpl.specs || []).map(sp => ({ id: uid(), isSpecOnly: true, notes: sp.notes || '', qty: Number(sp.qty) || 1, unitQty: sp.unitQty || 'unit', freq: '', unitFreq: '', unitPrice: '' }));
+      item.children = (tpl.specs || []).map(sp => ({ id: uid(), isSpecOnly: true, notes: sp.notes || '', qty: sp.qty !== '' && sp.qty !== undefined && Number.isFinite(Number(sp.qty)) ? Number(sp.qty) : 1, unitQty: sp.unitQty || 'unit', freq: '', unitFreq: '', unitPrice: '' }));
       saveState(); pushHistory(prev); hideSuggestions(); renderCategories(); renderSummary(); showToast(`Template "${tpl.subject}" diterapkan!`);
     }
     function showNoteSuggestions(inputEl, target, catId, itemId, childId = '') {
