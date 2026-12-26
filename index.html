@@ -565,6 +565,7 @@
           <p class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">Kelola suggestion, template auto-spec, warna Excel, API Key Gemini, dan Cloud Sync.</p>
         </div>
         <div class="flex items-center gap-2">
+          <button onclick="resetMasterData()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#111113] border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">Reset Master</button>
           <button onclick="switchPage('editor')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white transition">Kembali ke Editor</button>
         </div>
       </div>
@@ -3140,7 +3141,7 @@
     }
     function addCategorySuggestion() {
       const inp = document.getElementById('newCatSuggestionInput'); const v = inp.value.trim().toUpperCase(); if (!v) return;
-      masterData.categorySuggestions.push(v); inp.value = ''; saveMasterData(true); renderCategorySuggestionsManager();
+      masterData.categorySuggestions.push(v); inp.value = ''; saveMasterData(); renderCategorySuggestionsManager();
     }
     function renderSimpleSuggestionsManager(key, cid) {
       const el = document.getElementById(cid); if (!el) return;
@@ -3149,11 +3150,17 @@
     function addSimpleSuggestion(key, iid) {
       const inp = document.getElementById(iid); const v = inp.value.trim(); if (!v) return;
       if (!Array.isArray(masterData[key])) masterData[key] = [];
-      masterData[key].push(v); inp.value = ''; saveMasterData(true);
+      masterData[key].push(v); inp.value = ''; saveMasterData();
       const map = { subjectSuggestions: 'subjectSuggestionsList', noteSuggestions: 'noteSuggestionsList', unitSuggestions: 'unitSuggestionsList' };
       renderSimpleSuggestionsManager(key, map[key] || '');
     }
 
+    function resetMasterData() {
+      masterData = getDefaultMasterData();
+      saveMasterData();
+      initSettingsPage('categories');
+      showToast('Master data direset ke default.');
+    }
 
     let expandedTemplateIds = new Set();
 
@@ -3642,7 +3649,7 @@ ${rows.join('\n')}`;
           required: ['meta', 'categories']
         };
 
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: rabInput }] }],
@@ -3920,6 +3927,7 @@ ${rows.join('\n')}`;
           masterData: normalizedMaster,
           excelColors,
           geminiApiKey: window._cloudGeminiKey || '',
+          logoDataUrl: logoDataUrl || '',
           updatedAt: new Date().toISOString(),
           updatedBy: cleanName,
           updatedByEmail: fbUser.email || '',
@@ -3964,6 +3972,11 @@ ${rows.join('\n')}`;
           if (d.excelColors) {
             excelColors = { ...getDefaultExcelColors(), ...d.excelColors };
             try { localStorage.setItem(COLORS_STORAGE_KEY, JSON.stringify(excelColors)); } catch (_) {}
+          }
+          if (typeof d.logoDataUrl === 'string' && d.logoDataUrl !== logoDataUrl) {
+            logoDataUrl = d.logoDataUrl;
+            try { localStorage.setItem(LOGO_STORAGE_KEY, logoDataUrl); } catch (_) {}
+            if (typeof renderLogoPreview === 'function') renderLogoPreview();
           }
           if (typeof d.geminiApiKey === 'string') {
             window._cloudGeminiKey = d.geminiApiKey;
