@@ -3047,55 +3047,94 @@
       saveState(); pushHistory(prev); renderCategories(); renderSummary();
     }
 
-    // Navigasi antar kolom dengan panah kiri/kanan:
-    // kanan berpindah saat caret berada di akhir teks, kiri saat di awal teks.
-    // Fokus tujuan selalu ditempatkan di akhir (kanan) atau awal (kiri).
+    // Navigasi keyboard tabel RAB:
+    // Kiri/kanan berpindah kolom hanya saat caret di awal/akhir teks.
+    // Atas/bawah berpindah baris pada kolom yang sama, hanya saat caret di akhir.
+    // Input angka (Qty/Freq/Unit Price) tidak mendukung selectionStart,
+    // sehingga dianggap berada di batas untuk navigasi antar sel.
     document.addEventListener('keydown', function(e) {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const key = e.key;
+      if (!['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(key)) return;
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
 
       const current = e.target;
       if (!(current instanceof HTMLInputElement)) return;
-      if (!current.closest('#editor') && !current.closest('#rabEditor') &&
-          !current.closest('[data-editor]') && !current.closest('tbody')) return;
       if (current.disabled || current.readOnly) return;
 
       const row = current.closest('tr');
-      if (!row) return;
+      const tbody = row?.parentElement;
+      if (!row || !tbody || tbody.tagName !== 'TBODY') return;
 
-      const fields = Array.from(row.querySelectorAll('input:not([type="hidden"]):not(:disabled)'))
-        .filter(el => el.offsetParent !== null);
-      const currentIndex = fields.indexOf(current);
-      if (currentIndex < 0) return;
-
-      let atBoundary = false;
-      try {
-        const start = current.selectionStart;
-        const end = current.selectionEnd;
-        if (e.key === 'ArrowRight') {
-          atBoundary = start === end && end === current.value.length;
-        } else {
-          atBoundary = start === end && start === 0;
-        }
-      } catch (_) {
-        // Input number tidak menyediakan selectionStart; perlakukan panah
-        // sebagai perpindahan kolom agar navigasi tabel tetap konsisten.
-        atBoundary = true;
+      // Jangan mengambil alih panah atas/bawah saat dropdown suggestion terbuka.
+      if ((key === 'ArrowUp' || key === 'ArrowDown')) {
+        const dropdown = document.getElementById('suggestionDropdown');
+        if (dropdown && !dropdown.classList.contains('hidden')) return;
       }
-      if (!atBoundary) return;
 
-      const nextIndex = currentIndex + (e.key === 'ArrowRight' ? 1 : -1);
-      const destination = fields[nextIndex];
+      const isNumber = current.type === 'number';
+      let atStart = false;
+      let atEnd = false;
+      if (isNumber) {
+        // Browser tidak menyediakan posisi caret untuk input type=number.
+        atStart = atEnd = true;
+      } else {
+        try {
+          const start = current.selectionStart;
+          const end = current.selectionEnd;
+          if (start !== end) return;
+          atStart = start === 0;
+          atEnd = end === current.value.length;
+        } catch (_) {
+          return;
+        }
+      }
+
+      let destination = null;
+
+      if (key === 'ArrowRight' || key === 'ArrowLeft') {
+        const shouldMove = key === 'ArrowRight' ? atEnd : atStart;
+        if (!shouldMove) return;
+
+        const fields = Array.from(row.querySelectorAll(
+          'input:not([type="hidden"]):not(:disabled)'
+        )).filter(el => el.offsetParent !== null);
+        const currentIndex = fields.indexOf(current);
+        if (currentIndex < 0) return;
+        destination = fields[currentIndex + (key === 'ArrowRight' ? 1 : -1)];
+      } else {
+        // Naik/turun hanya saat caret berada di akhir teks.
+        if (!atEnd) return;
+
+        const cell = current.closest('td');
+        if (!cell) return;
+        const cellIndex = Array.prototype.indexOf.call(row.children, cell);
+        const rows = Array.from(tbody.querySelectorAll(':scope > tr'));
+        const rowIndex = rows.indexOf(row);
+        const step = key === 'ArrowDown' ? 1 : -1;
+
+        for (let i = rowIndex + step; i >= 0 && i < rows.length; i += step) {
+          const targetCell = rows[i].children[cellIndex];
+          if (!targetCell) continue;
+          destination = targetCell.querySelector(
+            'input:not([type="hidden"]):not(:disabled)'
+          );
+          if (destination && destination.offsetParent !== null) break;
+          destination = null;
+        }
+      }
+
       if (!destination) return;
-
       e.preventDefault();
       e.stopPropagation();
+      e.stopImmediatePropagation();
       destination.focus();
+
+      // Kanan dan naik/turun: akhir teks. Kiri: awal teks.
       try {
-        const endPos = e.key === 'ArrowRight' ? destination.value.length : 0;
-        destination.setSelectionRange(endPos, endPos);
+        const pos = key === 'ArrowLeft' ? 0 : destination.value.length;
+        destination.setSelectionRange(pos, pos);
       } catch (_) {
-        // Selection range tidak berlaku untuk input number.
+        // Input number tidak memiliki selection range.
       }
     }, true);
 
