@@ -3409,6 +3409,10 @@
       activeSuggestionInput = inputEl;
       activeSuggestionIndex = -1;
     }
+    // Jangan biarkan klik pada suggestion memindahkan fokus dari input.
+    document.getElementById('suggestionDropdown')?.addEventListener('mousedown', (e) => {
+      if (e.target.closest('button')) e.preventDefault();
+    });
     function hideSuggestions() {
       document.getElementById('suggestionDropdown')?.classList.add('hidden');
       activeSuggestionInput = null;
@@ -3438,10 +3442,14 @@
           ? (delta > 0 ? 0 : options.length - 1)
           : (activeSuggestionIndex + delta + options.length) % options.length;
         updateSuggestionHighlight();
-      } else if (e.key === 'Enter' && activeSuggestionIndex >= 0) {
+      } else if (e.key === 'Enter') {
+        // Saat dropdown terbuka, Enter selalu memilih suggestion.
+        // Jika pengguna belum menekan panah, pilih opsi pertama.
         e.preventDefault();
         e.stopPropagation();
-        options[activeSuggestionIndex]?.click();
+        e.stopImmediatePropagation();
+        const selectedIndex = activeSuggestionIndex >= 0 ? activeSuggestionIndex : 0;
+        options[selectedIndex]?.click();
       } else if (e.key === 'Escape') {
         e.preventDefault();
         hideSuggestions();
@@ -3456,7 +3464,7 @@
       const q = (inputEl.value || '').trim().toLowerCase();
       const list = (masterData.categorySuggestions || []).filter(s => !q || s.toLowerCase().includes(q)).slice(0, 4);
       if (!list.length) return hideSuggestions();
-      positionDropdown(inputEl, list.map(s => `<button type="button" onmousedown="event.preventDefault(); applyCategorySuggestion('${catId}','${escapeAttr(s)}')" class="w-full text-left px-3 py-2 text-xs text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-200/60 dark:border-zinc-800/60 last:border-b-0">${escapeAttr(s)}</button>`).join(''));
+      positionDropdown(inputEl, list.map(s => `<button type="button" onclick="applyCategorySuggestion('${catId}','${escapeAttr(s)}')" class="w-full text-left px-3 py-2 text-xs text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-200/60 dark:border-zinc-800/60 last:border-b-0">${escapeAttr(s)}</button>`).join(''));
     }
     function applyCategorySuggestion(catId, name) { updateCatName(catId, name); hideSuggestions(); renderCategories(); }
     function showTemplateSuggestions(inputEl, catId, itemId, field) {
@@ -3465,8 +3473,8 @@
       const poolKey = field === 'subject' ? 'subjectSuggestions' : 'noteSuggestions';
       const simpleMatches = (masterData[poolKey] || []).filter(s => !q || s.toLowerCase().includes(q)).filter(s => !tplMatches.some(t => ((field === 'subject' ? t.subject : t.notes) || '').toLowerCase() === s.toLowerCase()));
       const entries = [
-        ...tplMatches.map(t => `<button type="button" onmousedown="event.preventDefault(); applyTemplateToItem('${catId}','${itemId}','${t.id}')" class="w-full text-left px-3 py-2 hover:bg-orange-500/15 border-b border-zinc-200/60 dark:border-zinc-800/60 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-semibold text-orange-500 truncate">⚡ ${escapeAttr(t.subject)}</p><p class="text-[11px] text-zinc-500 truncate">${escapeAttr(t.notes || '')} • ${(t.specs || []).length} spec</p></div><span class="text-[11px] font-bold text-zinc-700 dark:text-zinc-300 shrink-0">${formatRp(t.unitPrice)}</span></button>`),
-        ...simpleMatches.map(s => `<button type="button" onmousedown="event.preventDefault(); applySimpleFieldSuggestion('${catId}','${itemId}','${field}','${escapeAttr(s)}')" class="w-full text-left px-3 py-2 text-xs text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 border-b border-zinc-200/60 dark:border-zinc-800/60 last:border-b-0">${escapeAttr(s)}</button>`)
+        ...tplMatches.map(t => `<button type="button" onclick="applyTemplateToItem('${catId}','${itemId}','${t.id}')" class="w-full text-left px-3 py-2 hover:bg-orange-500/15 border-b border-zinc-200/60 dark:border-zinc-800/60 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-semibold text-orange-500 truncate">⚡ ${escapeAttr(t.subject)}</p><p class="text-[11px] text-zinc-500 truncate">${escapeAttr(t.notes || '')} • ${(t.specs || []).length} spec</p></div><span class="text-[11px] font-bold text-zinc-700 dark:text-zinc-300 shrink-0">${formatRp(t.unitPrice)}</span></button>`),
+        ...simpleMatches.map(s => `<button type="button" onclick="applySimpleFieldSuggestion('${catId}','${itemId}','${field}','${escapeAttr(s)}')" class="w-full text-left px-3 py-2 text-xs text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 border-b border-zinc-200/60 dark:border-zinc-800/60 last:border-b-0">${escapeAttr(s)}</button>`)
       ].slice(0, 4);
       positionDropdown(inputEl, entries.join(''));
     }
@@ -3485,7 +3493,7 @@
       const q = (inputEl.value || '').trim().toLowerCase();
       const list = (masterData.noteSuggestions || []).filter(s => !q || s.toLowerCase().includes(q)).slice(0, 4);
       if (!list.length) return hideSuggestions();
-      positionDropdown(inputEl, list.map(s => `<button type="button" onmousedown="event.preventDefault(); applyNoteSuggestion('${target}','${catId}','${itemId}','${childId}','${escapeAttr(s)}')" class="w-full text-left px-3 py-2 text-xs text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-200/60 dark:border-zinc-800/60 last:border-b-0">${escapeAttr(s)}</button>`).join(''));
+      positionDropdown(inputEl, list.map(s => `<button type="button" onclick="applyNoteSuggestion('${target}','${catId}','${itemId}','${childId}','${escapeAttr(s)}')" class="w-full text-left px-3 py-2 text-xs text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-200/60 dark:border-zinc-800/60 last:border-b-0">${escapeAttr(s)}</button>`).join(''));
     }
     function applyNoteSuggestion(target, catId, itemId, childId, val) {
       if (target === 'child') updateChildField(catId, itemId, childId, 'notes', val);
@@ -3496,7 +3504,7 @@
       const q = (inputEl.value || '').trim().toLowerCase();
       const list = (masterData.unitSuggestions || []).filter(s => !q || s.toLowerCase().includes(q)).slice(0, 4);
       if (!list.length) return hideSuggestions();
-      positionDropdown(inputEl, list.map(s => `<button type="button" onmousedown="event.preventDefault(); applyUnitSuggestion('${target}','${catId}','${itemId}','${field}','${childId}','${escapeAttr(s)}')" class="w-full text-left px-3 py-2 text-xs text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-200/60 dark:border-zinc-800/60 last:border-b-0">${escapeAttr(s)}</button>`).join(''));
+      positionDropdown(inputEl, list.map(s => `<button type="button" onclick="applyUnitSuggestion('${target}','${catId}','${itemId}','${field}','${childId}','${escapeAttr(s)}')" class="w-full text-left px-3 py-2 text-xs text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-200/60 dark:border-zinc-800/60 last:border-b-0">${escapeAttr(s)}</button>`).join(''));
     }
     function applyUnitSuggestion(target, catId, itemId, field, childId, val) {
       if (target === 'child') updateChildField(catId, itemId, childId, field, val);
