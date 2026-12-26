@@ -1538,6 +1538,7 @@
       let baseSub = 0, newSub = 0;
       (cat.items || []).forEach(it => {
         const q = Number(it.qty) || 0, f = Number(it.freq) || 0;
+        if (!String(it.subject || '').trim() || it.isSpecOnly) return;
         const bPrice = it.isLockedSource ? (Number(it.baseUnitPrice) || 0) : 0;
         const nPrice = Number(it.unitPrice) || 0;
         baseSub += q * f * bPrice;
@@ -1629,7 +1630,9 @@
       const sh = adjState.sheets[adjState.activeSheetIndex];
       const item = sh?.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId);
       if (!item) return;
+      const oldSubject = item.subject;
       item[field] = val;
+      if (field === 'subject' && String(val || '').trim() && !String(oldSubject || '').trim()) item.freq = 0;
       saveAdjState();
       if (['qty', 'freq', 'unitPrice'].includes(field)) renderAdjSummaryOnly();
     }
@@ -2449,7 +2452,7 @@
     }
 
     // CALCULATION & TOAST
-    function calcItemSubTotal(item) { return (Number(item.qty) || 0) * (Number(item.freq) || 0) * (Number(item.unitPrice) || 0); }
+    function calcItemSubTotal(item) { if (item?.isSpecOnly || (Object.prototype.hasOwnProperty.call(item || {}, 'subject') && !String(item.subject || '').trim())) return 0; return (Number(item.qty) || 0) * (Number(item.freq) || 0) * (Number(item.unitPrice) || 0); }
     function calcCategoryTotal(cat) {
       return (cat.items || []).reduce((sum, item) => sum + calcItemSubTotal(item) + (item.children || []).reduce((cs, ch) => cs + ((Number(ch.unitPrice) || 0) > 0 ? calcItemSubTotal(ch) : 0), 0), 0);
     }
@@ -3075,7 +3078,9 @@
       const cat = state.categories.find(c => c.id === catId);
       const item = cat?.items.find(i => i.id === itemId); if (!item) return;
       const prev = snapshotState();
+      const oldSubject = item.subject;
       item[field] = val;
+      if (field === 'subject' && String(val || '').trim() && !String(oldSubject || '').trim()) item.freq = 0;
       saveState(); pushHistory(prev);
       if (['qty','freq','unitPrice'].includes(field)) {
         const subEl = document.getElementById(`itemSub_${item.id}`); if (subEl) subEl.textContent = formatRp(calcItemSubTotal(item));
@@ -3280,14 +3285,10 @@
         : ['subject', 'notes', 'qty', 'freq', 'unitPrice'];
       const startField = fields.indexOf(input.dataset.pasteField);
       if (startField < 0) return;
-      // Excel exports include a leading No column and calculated columns; skip those
-      // when the user copies a complete exported row rather than only editable cells.
       const hasLeadingNo = matrix[0]?.length > (scope === 'editor' ? 7 : 5)
         && /^\d+$/.test(String(matrix[0][0] ?? '').trim());
       const catId = input.dataset.cat;
-      const sheet = scope === 'editor'
-        ? { categories: state.categories }
-        : (adjState.sheets || [])[adjState.activeSheetIndex];
+      const sheet = scope === 'editor' ? { categories: state.categories } : (adjState.sheets || [])[adjState.activeSheetIndex];
       const cat = sheet?.categories?.find(c => c.id === catId);
       if (!cat) return;
       const startItemIndex = (cat.items || []).findIndex(it => it.id === input.dataset.item);
@@ -3295,36 +3296,63 @@
 
       const prev = scope === 'editor' ? snapshotState() : JSON.stringify(adjState);
       let changed = 0;
-      matrix.forEach((row, rowOffset) => {
-        let item = cat.items[startItemIndex + rowOffset];
-        if (!item && scope === 'editor') {
-          item = { id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, children: [] };
-          cat.items.push(item);
-        }
-        if (!item) return;
-        row.forEach((cell, colOffset) => {
-          let field;
-          if (hasLeadingNo && scope === 'editor') {
-            field = ({ 1: 'subject', 2: 'notes', 3: 'qty', 4: 'unitQty', 5: 'freq', 6: 'unitFreq', 7: 'unitPrice' })[colOffset];
-          } else if (hasLeadingNo && scope === 'adjustment') {
-            field = ({ 1: 'subject', 2: 'notes', 3: 'qty', 4: 'freq', 6: 'unitPrice' })[colOffset];
-          } else {
-            field = fields[startField + colOffset];
+      const notesOnlyDown = input.dataset.pasteField === 'notes' && matrix.every(row => row.length === 1);
+      let currentParent = cat.items[startItemIndex];
+      let itemOffset = 0;
+
+      const addSpec = (parent, noteText, extra = {}) => {
+        if (!parent || !String(noteText || '').trim()) return;
+        if (!Array.isArray(parent.children)) parent.children = [];
+        parent.children.push({ id: uid(), isSpecOnly: true, notes: String(noteText).trim(), qty: extra.qty ?? 1, unitQty: extra.unitQty || 'unit', freq: '', unitFreq: '', unitPrice: '', baseUnitPrice: '' });
+        changed++;
+      };
+
+      if (notesOnlyDown) {
+        matrix.forEach(row => addSpec(currentParent, row[0]));
+      } else {
+        matrix.forEach((row, rowOffset) => {
+          let item = cat.items[startItemIndex + itemOffset];
+          const map = {};
+          row.forEach((cell, colOffset) => {
+            let field;
+            if (hasLeadingNo && scope === 'editor') field = ({ 1:'subject', 2:'notes', 3:'qty', 4:'unitQty', 5:'freq', 6:'unitFreq', 7:'unitPrice' })[colOffset];
+            else if (hasLeadingNo && scope === 'adjustment') field = ({ 1:'subject', 2:'notes', 3:'qty', 4:'freq', 6:'unitPrice' })[colOffset];
+            else field = fields[startField + colOffset];
+            if (field) map[field] = String(cell ?? '').trim();
+          });
+          const subject = String(map.subject ?? '').trim();
+          const notes = String(map.notes ?? '').trim();
+          if (!subject) {
+            // A row without Subject is a specification line, never a priced item.
+            addSpec(currentParent, notes, { qty: map.qty ? spreadsheetNumber(map.qty) : 1, unitQty: map.unitQty || 'unit' });
+            return;
           }
-          if (!field || cell === undefined) return;
-          if (scope === 'adjustment' && item.isLockedSource && field === 'subject') return;
-          if (['qty', 'freq', 'unitPrice'].includes(field)) item[field] = spreadsheetNumber(cell);
-          else item[field] = String(cell ?? '').trim();
-          changed++;
+          if (!item && scope === 'editor') {
+            item = { id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 0, unitFreq: 'hari', unitPrice: 0, children: [] };
+            cat.items.push(item);
+          }
+          if (!item) return;
+          if (scope === 'adjustment' && item.isLockedSource) return;
+          Object.entries(map).forEach(([field, value]) => {
+            if (field === 'subject') item.subject = value;
+            else if (['qty','freq','unitPrice'].includes(field)) item[field] = value === '' ? 0 : spreadsheetNumber(value);
+            else item[field] = value;
+            changed++;
+          });
+          // A newly pasted Subject requires an explicit Freq before it has a value.
+          if (!map.freq) item.freq = 0;
+          if (!Array.isArray(item.children)) item.children = [];
+          currentParent = item;
+          itemOffset++;
         });
-      });
+      }
       if (!changed) return;
       if (scope === 'editor') {
         saveState(); pushHistory(prev); renderCategories(); renderSummary();
       } else {
         saveAdjState(); renderAdjWorkspace();
       }
-      showToast(`${changed} cell berhasil ditempel dari Excel.`);
+      showToast(`${changed} data berhasil ditempel dari Excel (item dan spec dikenali otomatis).`);
     }
     document.addEventListener('paste', handleSpreadsheetPaste);
 
