@@ -1905,7 +1905,8 @@
 
       areaEl.innerHTML = `
         <div style="font-family:Calibri, Arial, sans-serif; color:#000; background:#fff; width:100%;">
-          <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+          <div style="width:100%; min-width:0; overflow-x:auto; overflow-y:visible;">
+          <table style="width:100%; min-width:900px; border-collapse:collapse; table-layout:fixed; font-variant-numeric:tabular-nums;">
             <colgroup>
               <col style="width:2.8%;" />
               <col style="width:2.8%;" />
@@ -2702,8 +2703,8 @@
       areaEl.innerHTML = `
         <div style="font-family:Calibri, Arial, sans-serif; color:#000; background:#fff; width:100%;">
           <div style="margin-bottom:10px;">
-            <div style="min-height:58px; display:flex; align-items:center; margin-bottom:10px;">
-              ${logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo" style="max-height:58px; max-width:185px; object-fit:contain; display:block;" />` : ''}
+            <div style="height:58px; min-height:58px; display:flex; align-items:flex-start; justify-content:flex-start; margin-bottom:10px; overflow:visible;">
+              ${logoDataUrl ? `<img src="${logoDataUrl}" alt="Logo" style="height:auto; max-height:58px; width:auto; max-width:none; object-fit:contain; object-position:left top; display:block;" />` : ''}
             </div>
             <div style="padding-left:7%;">
               <div style="font-size:15px; font-weight:700; color:${c.titleText}; margin-bottom:4px; text-align:left;">${escapeAttr(m.title || '')}</div>
@@ -2766,6 +2767,7 @@
               </tr>
             </tbody>
           </table>
+          </div>
         </div>
       `;
     }
@@ -3606,7 +3608,7 @@
               ws.getCell(`E${row}`).value = Number(item.qty) || 0; ws.getCell(`F${row}`).value = item.unitQty || '';
               ws.getCell(`G${row}`).value = Number(item.freq) || 0; ws.getCell(`H${row}`).value = item.unitFreq || '';
               ws.getCell(`I${row}`).value = Number(item.unitPrice) || 0; ws.getCell(`I${row}`).numFmt = rpFmt;
-              ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}` }; ws.getCell(`J${row}`).numFmt = rpFmt;
+              ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: calcItemSubTotal(item) }; ws.getCell(`J${row}`).numFmt = rpFmt;
               for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
               row++;
               (item.children || []).forEach(ch => {
@@ -3616,7 +3618,7 @@
                 if (!ch.isSpecOnly) {
                   ws.getCell(`G${row}`).value = Number(ch.freq) || 0; ws.getCell(`H${row}`).value = ch.unitFreq || '';
                   ws.getCell(`I${row}`).value = Number(ch.unitPrice) || 0; ws.getCell(`I${row}`).numFmt = rpFmt;
-                  ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}` }; ws.getCell(`J${row}`).numFmt = rpFmt;
+                  ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: calcItemSubTotal(ch) }; ws.getCell(`J${row}`).numFmt = rpFmt;
                 }
                 for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
                 row++;
@@ -3624,7 +3626,7 @@
             });
             const endItemRow = row - 1;
             const totalCell = ws.getCell(`K${catRow}`);
-            totalCell.value = endItemRow >= startItemRow ? { formula: `SUM(J${startItemRow}:J${endItemRow})` } : 0;
+            totalCell.value = endItemRow >= startItemRow ? { formula: `SUM(J${startItemRow}:J${endItemRow})`, result: calcCategoryTotal(cat) } : 0;
             totalCell.numFmt = rpFmt;
             catCells.push(`K${catRow}`);
             row++;
@@ -3637,15 +3639,16 @@
           const grandRow = usePpn ? row + 2 : row + 1;
 
           ws.mergeCells(`I${subRow}:J${subRow}`); ws.getCell(`I${subRow}`).value = 'SUB TOTAL';
-          ws.getCell(`K${subRow}`).value = { formula: catCells.length ? catCells.join('+') : '0' };
+          const subTotalValue = (sh.categories || []).reduce((sum, category) => sum + calcCategoryTotal(category), 0);
+          ws.getCell(`K${subRow}`).value = { formula: catCells.length ? catCells.join('+') : '0', result: subTotalValue };
 
           if (usePpn) {
             ws.mergeCells(`I${ppnRow}:J${ppnRow}`); ws.getCell(`I${ppnRow}`).value = `PPN (${m.ppnPercent ?? 11}%)`;
-            ws.getCell(`K${ppnRow}`).value = { formula: `K${subRow}*${ppnRate}` };
+            ws.getCell(`K${ppnRow}`).value = { formula: `K${subRow}*${ppnRate}`, result: Math.round(subTotalValue * ppnRate) };
           }
 
           ws.mergeCells(`I${grandRow}:J${grandRow}`); ws.getCell(`I${grandRow}`).value = 'TOTAL';
-          ws.getCell(`K${grandRow}`).value = { formula: usePpn ? `K${subRow}+K${ppnRow}` : `K${subRow}` };
+          ws.getCell(`K${grandRow}`).value = { formula: usePpn ? `K${subRow}+K${ppnRow}` : `K${subRow}`, result: subTotalValue + (usePpn ? Math.round(subTotalValue * ppnRate) : 0) };
 
           const rowsToStyle = usePpn ? [subRow, ppnRow, grandRow] : [subRow, grandRow];
           rowsToStyle.forEach(r => {
@@ -4695,13 +4698,13 @@ Data Excel: ${JSON.stringify(serializedSheets).slice(0, 120000)}`;
             ws.getCell(`E${row}`).value = Number(item.qty) || 0; ws.getCell(`F${row}`).value = item.unitQty || '';
             ws.getCell(`G${row}`).value = Number(item.freq) || 0; ws.getCell(`H${row}`).value = item.unitFreq || '';
             ws.getCell(`I${row}`).value = Number(item.unitPrice) || 0; ws.getCell(`I${row}`).numFmt = rpFmt;
-            ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}` }; ws.getCell(`J${row}`).numFmt = rpFmt;
+            ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: calcItemSubTotal(item) }; ws.getCell(`J${row}`).numFmt = rpFmt;
             for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
             row++;
           });
           const endItemRow = row - 1;
           const totalCell = ws.getCell(`K${catRow}`);
-          totalCell.value = endItemRow >= startItemRow ? { formula: `SUM(J${startItemRow}:J${endItemRow})` } : 0;
+          totalCell.value = endItemRow >= startItemRow ? { formula: `SUM(J${startItemRow}:J${endItemRow})`, result: calcCategoryTotal(cat) } : 0;
           totalCell.numFmt = rpFmt;
           catCells.push(`K${catRow}`);
           row++;
@@ -4710,13 +4713,14 @@ Data Excel: ${JSON.stringify(serializedSheets).slice(0, 120000)}`;
         const ppnRate = (Number(m.ppnPercent) || 0) / 100;
         const subRow = row, ppnRow = usePpn ? row + 1 : null, grandRow = usePpn ? row + 2 : row + 1;
         ws.mergeCells(`I${subRow}:J${subRow}`); ws.getCell(`I${subRow}`).value = 'SUB TOTAL';
-        ws.getCell(`K${subRow}`).value = { formula: catCells.length ? catCells.join('+') : '0' };
+        const subTotalValue = (sh.categories || []).reduce((sum, category) => sum + calcCategoryTotal(category), 0);
+        ws.getCell(`K${subRow}`).value = { formula: catCells.length ? catCells.join('+') : '0', result: subTotalValue };
         if (usePpn) {
           ws.mergeCells(`I${ppnRow}:J${ppnRow}`); ws.getCell(`I${ppnRow}`).value = `PPN (${m.ppnPercent ?? 11}%)`;
-          ws.getCell(`K${ppnRow}`).value = { formula: `K${subRow}*${ppnRate}` };
+          ws.getCell(`K${ppnRow}`).value = { formula: `K${subRow}*${ppnRate}`, result: Math.round(subTotalValue * ppnRate) };
         }
         ws.mergeCells(`I${grandRow}:J${grandRow}`); ws.getCell(`I${grandRow}`).value = 'TOTAL';
-        ws.getCell(`K${grandRow}`).value = { formula: usePpn ? `K${subRow}+K${ppnRow}` : `K${subRow}` };
+        ws.getCell(`K${grandRow}`).value = { formula: usePpn ? `K${subRow}+K${ppnRow}` : `K${subRow}`, result: subTotalValue + (usePpn ? Math.round(subTotalValue * ppnRate) : 0) };
         const rowsToStyle = usePpn ? [subRow, ppnRow, grandRow] : [subRow, grandRow];
         rowsToStyle.forEach(r => {
           for (let col = 9; col <= 11; col++) {
