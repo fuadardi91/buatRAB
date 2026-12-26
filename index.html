@@ -161,7 +161,7 @@
         </div>
         <div class="sb-brand-text min-w-0">
           <h1 class="text-sm font-bold tracking-tight text-zinc-900 dark:text-white leading-tight truncate">RAB Studio</h1>
-          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">Simplemice EO</p>
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">XLSX Presisi & Auto-Spec</p>
         </div>
       </div>
 
@@ -1754,12 +1754,12 @@
                     return `
                       <tr class="border-b border-zinc-200 dark:border-zinc-800/80">
                         <td class="px-2 py-2 text-center text-xs text-zinc-400">${ii + 1}</td>
-                        <td class="px-2 py-1.5"><input type="text" value="${escapeAttr(it.subject)}" ${it.isLockedSource ? 'readonly' : ''} oninput="updateAdjItemField('${cat.id}','${it.id}','subject',this.value)" placeholder="Subject baru..." class="cell-input text-xs sm:text-sm font-medium ${it.isLockedSource ? 'opacity-80' : ''}" /></td>
-                        <td class="px-2 py-1.5"><input type="text" value="${escapeAttr(it.notes)}" oninput="updateAdjItemField('${cat.id}','${it.id}','notes',this.value)" class="cell-input text-xs" /></td>
-                        <td class="px-1 py-1.5"><input type="number" value="${escapeAttr(it.qty)}" oninput="updateAdjItemField('${cat.id}','${it.id}','qty',Number(this.value)||0)" class="cell-input text-xs text-center" /></td>
-                        <td class="px-1 py-1.5"><input type="number" value="${escapeAttr(it.freq)}" oninput="updateAdjItemField('${cat.id}','${it.id}','freq',Number(this.value)||0)" class="cell-input text-xs text-center" /></td>
+                        <td class="px-2 py-1.5"><input type="text" value="${escapeAttr(it.subject)}" ${it.isLockedSource ? 'readonly' : ''} oninput="updateAdjItemField('${cat.id}','${it.id}','subject',this.value)" data-cat="${cat.id}" data-item="${it.id}" data-paste-field="subject" data-paste-scope="adjustment" placeholder="Subject baru..." class="cell-input text-xs sm:text-sm font-medium ${it.isLockedSource ? 'opacity-80' : ''}" /></td>
+                        <td class="px-2 py-1.5"><input type="text" value="${escapeAttr(it.notes)}" oninput="updateAdjItemField('${cat.id}','${it.id}','notes',this.value)" data-cat="${cat.id}" data-item="${it.id}" data-paste-field="notes" data-paste-scope="adjustment" class="cell-input text-xs" /></td>
+                        <td class="px-1 py-1.5"><input type="number" value="${escapeAttr(it.qty)}" oninput="updateAdjItemField('${cat.id}','${it.id}','qty',Number(this.value)||0)" data-cat="${cat.id}" data-item="${it.id}" data-paste-field="qty" data-paste-scope="adjustment" class="cell-input text-xs text-center" /></td>
+                        <td class="px-1 py-1.5"><input type="number" value="${escapeAttr(it.freq)}" oninput="updateAdjItemField('${cat.id}','${it.id}','freq',Number(this.value)||0)" data-cat="${cat.id}" data-item="${it.id}" data-paste-field="freq" data-paste-scope="adjustment" class="cell-input text-xs text-center" /></td>
                         <td class="px-2 py-1.5 text-right text-xs text-zinc-400 tabular-nums">${it.isLockedSource ? formatRp(it.baseUnitPrice) : '—'}</td>
-                        <td class="px-2 py-1.5"><input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(it.unitPrice))}" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); updateAdjItemField('${cat.id}','${it.id}','unitPrice',num);" class="cell-input text-xs text-right tabular-nums font-semibold text-orange-500" /></td>
+                        <td class="px-2 py-1.5"><input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(it.unitPrice))}" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); updateAdjItemField('${cat.id}','${it.id}','unitPrice',num);" data-cat="${cat.id}" data-item="${it.id}" data-paste-field="unitPrice" data-paste-scope="adjustment" class="cell-input text-xs text-right tabular-nums font-semibold text-orange-500" /></td>
                         <td class="px-3 py-1.5 text-right text-xs text-zinc-400 tabular-nums">${it.isLockedSource ? formatRp(baseSub) : '—'}</td>
                         <td class="px-3 py-1.5 text-right text-xs font-bold tabular-nums ${itemColor}">${formatRp(newSub)}</td>
                         <td class="px-2 py-1.5 text-center">${canDelete ? `<button onclick="deleteAdjItem('${cat.id}','${it.id}')" class="p-1 text-zinc-400 hover:text-red-500">✕</button>` : `<span class="text-[10px] text-zinc-400" title="Subject lama tidak bisa dihapus di Buat RAP">🔒</span>`}</td>
@@ -2939,18 +2939,18 @@
                         <td class="px-2 py-2 text-center text-xs font-semibold text-zinc-400 whitespace-nowrap">
                           <span draggable="true" ondragstart="onItemDragStart(event, '${cat.id}', '${item.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan item" class="drag-handle inline-block mr-1 text-zinc-400 hover:text-orange-500">⋮⋮</span>${idx + 1}
                         </td>
-                        <td class="px-2 py-1.5 min-w-[180px]"><input type="text" value="${escapeAttr(item.subject)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" oninput="updateItemField('${cat.id}','${item.id}','subject',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" onkeydown="handleRabEnterKey(event, 'subject', '${cat.id}', '${item.id}')" onchange="autoLearnSuggestion('subjectSuggestions',this.value)" placeholder="Nama item / paket..." data-cat="${cat.id}" data-item="${item.id}" data-role="subject" class="cell-input text-xs sm:text-sm font-medium text-zinc-900 dark:text-white" /></td>
+                        <td class="px-2 py-1.5 min-w-[180px]"><input type="text" value="${escapeAttr(item.subject)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" oninput="updateItemField('${cat.id}','${item.id}','subject',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" onkeydown="handleRabEnterKey(event, 'subject', '${cat.id}', '${item.id}')" onchange="autoLearnSuggestion('subjectSuggestions',this.value)" placeholder="Nama item / paket..." data-cat="${cat.id}" data-item="${item.id}" data-role="subject" data-paste-field="subject" data-paste-scope="editor" class="cell-input text-xs sm:text-sm font-medium text-zinc-900 dark:text-white" /></td>
                         <td class="px-2 py-1.5 min-w-[230px]">
                           <div class="flex items-center gap-1.5">
-                            <input type="text" value="${escapeAttr(item.notes)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" oninput="updateItemField('${cat.id}','${item.id}','notes',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" onkeydown="handleRabEnterKey(event, 'item-notes', '${cat.id}', '${item.id}')" onchange="autoLearnSuggestion('noteSuggestions',this.value)" placeholder="Notes / varian..." data-cat="${cat.id}" data-item="${item.id}" data-role="item-notes" class="cell-input text-xs text-zinc-700 dark:text-zinc-300 flex-1 min-w-0" />
+                            <input type="text" value="${escapeAttr(item.notes)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" oninput="updateItemField('${cat.id}','${item.id}','notes',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" onkeydown="handleRabEnterKey(event, 'item-notes', '${cat.id}', '${item.id}')" onchange="autoLearnSuggestion('noteSuggestions',this.value)" placeholder="Notes / varian..." data-cat="${cat.id}" data-item="${item.id}" data-role="item-notes" data-paste-field="notes" data-paste-scope="editor" class="cell-input text-xs text-zinc-700 dark:text-zinc-300 flex-1 min-w-0" />
                             <button type="button" onclick="addChild('${cat.id}','${item.id}',true)" title="Tambah Deskripsi / Spec (otomatis berharga jika isi Unit Price > 0)" class="px-2 py-1 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-orange-500/20 hover:text-orange-500 text-[10px] font-semibold text-zinc-700 dark:text-zinc-200 shrink-0 transition">+Desc</button>
                           </div>
                         </td>
-                        <td class="px-1 py-1.5 w-16"><input type="number" value="${escapeAttr(item.qty)}" oninput="updateItemField('${cat.id}','${item.id}','qty',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
-                        <td class="px-1 py-1.5 w-20"><input type="text" value="${escapeAttr(item.unitQty)}" onfocus="showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitQty')" oninput="updateItemField('${cat.id}','${item.id}','unitQty',this.value); showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitQty')" onchange="autoLearnSuggestion('unitSuggestions',this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
-                        <td class="px-1 py-1.5 w-16"><input type="number" value="${escapeAttr(item.freq)}" oninput="updateItemField('${cat.id}','${item.id}','freq',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
-                        <td class="px-1 py-1.5 w-20"><input type="text" value="${escapeAttr(item.unitFreq)}" onfocus="showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitFreq')" oninput="updateItemField('${cat.id}','${item.id}','unitFreq',this.value); showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitFreq')" onchange="autoLearnSuggestion('unitSuggestions',this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
-                        <td class="px-2 py-1.5 w-32"><input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(item.unitPrice))}" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); updateItemField('${cat.id}','${item.id}','unitPrice',num);" class="cell-input text-xs text-right tabular-nums text-zinc-800 dark:text-zinc-200" /></td>
+                        <td class="px-1 py-1.5 w-16"><input type="number" value="${escapeAttr(item.qty)}" oninput="updateItemField('${cat.id}','${item.id}','qty',Number(this.value))" data-cat="${cat.id}" data-item="${item.id}" data-paste-field="qty" data-paste-scope="editor" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
+                        <td class="px-1 py-1.5 w-20"><input type="text" value="${escapeAttr(item.unitQty)}" onfocus="showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitQty')" oninput="updateItemField('${cat.id}','${item.id}','unitQty',this.value); showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitQty')" onchange="autoLearnSuggestion('unitSuggestions',this.value)" data-cat="${cat.id}" data-item="${item.id}" data-paste-field="unitQty" data-paste-scope="editor" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
+                        <td class="px-1 py-1.5 w-16"><input type="number" value="${escapeAttr(item.freq)}" oninput="updateItemField('${cat.id}','${item.id}','freq',Number(this.value))" data-cat="${cat.id}" data-item="${item.id}" data-paste-field="freq" data-paste-scope="editor" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
+                        <td class="px-1 py-1.5 w-20"><input type="text" value="${escapeAttr(item.unitFreq)}" onfocus="showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitFreq')" oninput="updateItemField('${cat.id}','${item.id}','unitFreq',this.value); showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitFreq')" onchange="autoLearnSuggestion('unitSuggestions',this.value)" data-cat="${cat.id}" data-item="${item.id}" data-paste-field="unitFreq" data-paste-scope="editor" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
+                        <td class="px-2 py-1.5 w-32"><input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(item.unitPrice))}" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); updateItemField('${cat.id}','${item.id}','unitPrice',num);" data-cat="${cat.id}" data-item="${item.id}" data-paste-field="unitPrice" data-paste-scope="editor" class="cell-input text-xs text-right tabular-nums text-zinc-800 dark:text-zinc-200" /></td>
                         <td class="px-3 py-1.5 w-32 text-right text-xs font-semibold text-zinc-900 dark:text-white" id="itemSub_${item.id}">${formatRp(itemSub)}</td>
                         <td class="px-2 py-1.5 w-10 text-center">
                           <button onclick="deleteItem('${cat.id}','${item.id}')" title="Hapus Subject" class="p-1 text-zinc-400 hover:text-red-500">✕</button>
@@ -3249,6 +3249,84 @@
       targetItem.children.splice(toIdx, 0, moved);
       saveState(); pushHistory(prev); renderCategories(); renderSummary();
     }
+
+    // Excel/Sheets multi-cell paste support for Editor RAB and Mark Up/RAP.
+    // Clipboard TSV is applied from the focused editable cell, preserving app calculations.
+    function parseSpreadsheetClipboard(text) {
+      const normalized = String(text || '').replace(/\r\n?/g, '\n');
+      const rows = normalized.split('\n');
+      if (rows.length && rows[rows.length - 1] === '') rows.pop();
+      return rows.map(row => row.split('\t'));
+    }
+    function spreadsheetNumber(value) {
+      const raw = String(value ?? '').trim();
+      if (!raw) return 0;
+      const parsed = parseThousands(raw.replace(/^Rp\s*/i, '').replace(/\s/g, ''));
+      return Number.isFinite(parsed) ? parsed : (Number(raw.replace(',', '.')) || 0);
+    }
+    function handleSpreadsheetPaste(event) {
+      const input = event.target?.closest?.('[data-paste-field][data-paste-scope]');
+      if (!input) return;
+      const clipboard = event.clipboardData?.getData('text/plain');
+      if (!clipboard || (!clipboard.includes('\t') && !clipboard.includes('\n'))) return;
+      const matrix = parseSpreadsheetClipboard(clipboard);
+      if (!matrix.length) return;
+      event.preventDefault();
+      hideSuggestions();
+
+      const scope = input.dataset.pasteScope;
+      const fields = scope === 'editor'
+        ? ['subject', 'notes', 'qty', 'unitQty', 'freq', 'unitFreq', 'unitPrice']
+        : ['subject', 'notes', 'qty', 'freq', 'unitPrice'];
+      const startField = fields.indexOf(input.dataset.pasteField);
+      if (startField < 0) return;
+      // Excel exports include a leading No column and calculated columns; skip those
+      // when the user copies a complete exported row rather than only editable cells.
+      const hasLeadingNo = matrix[0]?.length > (scope === 'editor' ? 7 : 5)
+        && /^\d+$/.test(String(matrix[0][0] ?? '').trim());
+      const catId = input.dataset.cat;
+      const sheet = scope === 'editor'
+        ? { categories: state.categories }
+        : (adjState.sheets || [])[adjState.activeSheetIndex];
+      const cat = sheet?.categories?.find(c => c.id === catId);
+      if (!cat) return;
+      const startItemIndex = (cat.items || []).findIndex(it => it.id === input.dataset.item);
+      if (startItemIndex < 0) return;
+
+      const prev = scope === 'editor' ? snapshotState() : JSON.stringify(adjState);
+      let changed = 0;
+      matrix.forEach((row, rowOffset) => {
+        let item = cat.items[startItemIndex + rowOffset];
+        if (!item && scope === 'editor') {
+          item = { id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, children: [] };
+          cat.items.push(item);
+        }
+        if (!item) return;
+        row.forEach((cell, colOffset) => {
+          let field;
+          if (hasLeadingNo && scope === 'editor') {
+            field = ({ 1: 'subject', 2: 'notes', 3: 'qty', 4: 'unitQty', 5: 'freq', 6: 'unitFreq', 7: 'unitPrice' })[colOffset];
+          } else if (hasLeadingNo && scope === 'adjustment') {
+            field = ({ 1: 'subject', 2: 'notes', 3: 'qty', 4: 'freq', 6: 'unitPrice' })[colOffset];
+          } else {
+            field = fields[startField + colOffset];
+          }
+          if (!field || cell === undefined) return;
+          if (scope === 'adjustment' && item.isLockedSource && field === 'subject') return;
+          if (['qty', 'freq', 'unitPrice'].includes(field)) item[field] = spreadsheetNumber(cell);
+          else item[field] = String(cell ?? '').trim();
+          changed++;
+        });
+      });
+      if (!changed) return;
+      if (scope === 'editor') {
+        saveState(); pushHistory(prev); renderCategories(); renderSummary();
+      } else {
+        saveAdjState(); renderAdjWorkspace();
+      }
+      showToast(`${changed} cell berhasil ditempel dari Excel.`);
+    }
+    document.addEventListener('paste', handleSpreadsheetPaste);
 
     // SUGGESTIONS
     let activeSuggestionInput = null;
