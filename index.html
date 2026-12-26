@@ -3933,7 +3933,7 @@ ${rows.join('\n')}`;
           updatedByEmail: fbUser.email || '',
           updatedByUid: fbUser.uid
         };
-        await setDoc(settingsRef, payload);
+        await setDoc(settingsRef, payload, { merge: true });
       } catch (err) {
         console.error('saveSettingsToCloud error:', err);
         showToast('Gagal sinkron pengaturan ke cloud: ' + (err?.message || err));
