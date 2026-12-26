@@ -312,9 +312,7 @@
           <span id="gateLoginLabel">Masuk dengan Google</span>
         </button>
 
-        <p class="text-[11px] text-zinc-400">
-          Butuh ubah konfigurasi Firebase? <button type="button" onclick="openSettingsModal('cloud')" class="text-orange-500 font-semibold hover:underline">Buka Cloud Sync</button>
-        </p>
+
       </div>
     </div>
 
@@ -579,7 +577,6 @@
           <button id="tabBtnUnits" onclick="switchSettingsTab('units')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Satuan</button>
           <button id="tabBtnColors" onclick="switchSettingsTab('colors')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Warna Excel</button>
           <button id="tabBtnAi" onclick="switchSettingsTab('ai')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">AI Import</button>
-          <button id="tabBtnCloud" onclick="switchSettingsTab('cloud')" class="px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Cloud Sync</button>
           <button id="tabBtnCrew" onclick="switchSettingsTab('crew')" class="hidden px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0">Manajemen Crew</button>
         </div>
 
@@ -743,27 +740,6 @@
         </p>
       </div>
       <button type="button" onclick="logoutGoogle()" class="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition">Keluar Akun</button>
-    </div>
-  </div>
-
-  <!-- SHARE TO USER MODAL (PEOPLE ICON) -->
-  <div id="sharePeopleModal" onclick="if (event.target === this) closeSharePeopleModal();" class="fixed inset-0 z-[85] hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
-      <div class="px-5 py-4 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <h3 class="text-base font-bold text-zinc-900 dark:text-white">Share RAB ke User Lain</h3>
-          <p id="sharePeopleRabTitle" class="text-xs text-zinc-500 dark:text-zinc-400 truncate">-</p>
-        </div>
-        <button onclick="closeSharePeopleModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition">✕</button>
-      </div>
-      <div class="p-5 space-y-3 max-h-[60vh] overflow-y-auto">
-        <p class="text-xs text-zinc-500 dark:text-zinc-400">Pilih user yang boleh melihat file RAB ini di dashboard mereka:</p>
-        <div id="sharePeopleUserList" class="space-y-2"></div>
-      </div>
-      <div class="px-5 py-3.5 bg-zinc-50 dark:bg-[#18181b] border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-end gap-2">
-        <button onclick="closeSharePeopleModal()" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 transition">Tutup</button>
-        <button onclick="saveSharePeople()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">Simpan Akses Share</button>
-      </div>
     </div>
   </div>
 
@@ -1042,8 +1018,7 @@
       return getDefaultExcelColors();
     })();
     function saveExcelColors() {
-      try { localStorage.setItem(COLORS_STORAGE_KEY, JSON.stringify(excelColors)); } catch (e) {}
-      if (typeof window.saveSettingsToCloud === 'function') window.saveSettingsToCloud(true);
+      if (typeof window.saveSettingsToCloud === 'function') window.saveSettingsToCloud();
     }
     function hexToArgb(hex, fallback = 'FFFFFFFF') {
       const clean = String(hex || '').replace('#', '').trim();
@@ -1264,8 +1239,7 @@
       return getDefaultMasterData();
     }
     function saveMasterData() {
-      try { localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(masterData)); } catch (e) {}
-      if (typeof window.saveSettingsToCloud === 'function') window.saveSettingsToCloud(true);
+      if (typeof window.saveSettingsToCloud === 'function') window.saveSettingsToCloud();
     }
 
     function autoLearnSuggestion(key, value) {
@@ -1665,6 +1639,11 @@
                 </tbody>
               </table>
             </div>
+            <div class="px-4 py-2.5 bg-zinc-50/60 dark:bg-[#18181b]/60 border-t border-zinc-200 dark:border-zinc-800">
+              <button onclick="addItem('${cat.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 hover:border-orange-500 bg-white dark:bg-[#111113] hover:bg-orange-500/10 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-orange-500 transition">
+                + Tambah Item
+              </button>
+            </div>
           </section>
         `;
       }).join('');
@@ -1779,8 +1758,7 @@
         return `
           <tr style="background:${c.categoryBg}; color:${c.categoryText}; font-weight:700; font-size:10px;">
             <td style="border:1px solid #000; padding:4px 2px; text-align:center;">${ci + 1}</td>
-            <td colspan="2" style="border:1px solid #000; padding:4px 5px;">${escapeAttr(cat.name || '')}</td>
-            <td colspan="9" style="border:1px solid #000; padding:4px;"></td>
+            <td colspan="11" style="border:1px solid #000; padding:4px 5px;">${escapeAttr(cat.name || '')}</td>
             <td style="border:1px solid #000; padding:4px 4px; text-align:right; white-space:nowrap;">${formatRp(t.baseSub)}</td>
             <td style="border:1px solid #000; padding:4px 4px; text-align:right; color:${catColor}; white-space:nowrap;">${formatRp(t.newSub)}</td>
           </tr>
@@ -1949,9 +1927,6 @@
           if (sharedLogoId !== null) {
             ws.addImage(sharedLogoId, { tl: { col: 0.1, row: 0.2 }, ext: { width: 185, height: 68 } });
           }
-          // Sembunyikan row 3 dan 4 agar jarak logo dan judul tidak terlalu jauh
-          ws.getRow(3).hidden = true;
-          ws.getRow(4).hidden = true;
           ws.mergeCells('C6:N6');
           const tc = ws.getCell('C6');
           tc.value = m.title || adjState.fileName || '';
@@ -1982,7 +1957,7 @@
 
           (sh.categories || []).forEach((cat, catIdx) => {
             const catRow = row;
-            ws.mergeCells(`B${catRow}:C${catRow}`);
+            ws.mergeCells(`B${catRow}:L${catRow}`);
             ws.getCell(`A${catRow}`).value = catIdx + 1; ws.getCell(`A${catRow}`).alignment = { horizontal: 'center', vertical: 'middle' };
             ws.getCell(`B${catRow}`).value = cat.name;
             for (let col = 1; col <= 14; col++) {
@@ -2172,31 +2147,12 @@
       state.dbId = entry.id;
       if (entry.fileName) state.fileName = entry.fileName;
 
-      // Simpan jejak asal jika dokumen milik user lain (hasil share) atau salinan editan share
-      const isForeignDoc = typeof fbUser !== 'undefined' && fbUser && entry.ownerId && entry.ownerId !== fbUser.uid;
-      if (isForeignDoc) {
-        state.shareOrigin = {
-          docId: entry.originDocId || entry.id,
-          ownerId: entry.originOwnerId || entry.ownerId,
-          ownerName: entry.originOwnerName || entry.ownerName || '',
-          ownerEmail: entry.originOwnerEmail || entry.ownerEmail || ''
-        };
-      } else if (entry.originDocId && entry.originOwnerId) {
-        state.shareOrigin = {
-          docId: entry.originDocId,
-          ownerId: entry.originOwnerId,
-          ownerName: entry.originOwnerName || '',
-          ownerEmail: entry.originOwnerEmail || ''
-        };
-      } else {
-        state.shareOrigin = null;
-      }
+        saveState();
+  renderSheetTabs(); renderMeta(); renderCategories();
+  switchPage('editor');
+  showToast(`Membuka "${entry.fileName || entry.title}"`);
+}
 
-      saveState();
-      renderSheetTabs(); renderMeta(); renderCategories();
-      switchPage('editor');
-      showToast(`Membuka "${entry.fileName || entry.title}"`);
-    }
 
     function duplicateRabInDatabase(id) {
       const entry = rabDatabase.find(r => r.id === id);
@@ -2220,11 +2176,25 @@
       showToast('RAB berhasil diduplikat.');
     }
 
-    function deleteRabFromDatabase(id) {
+    async function deleteRabFromDatabase(id) {
+      const target = rabDatabase.find(r => r.id === id);
       rabDatabase = rabDatabase.filter(r => r.id !== id);
       saveDatabase();
       renderDashboard();
-      showToast('RAB dihapus dari Database.');
+
+      if (fbDb && fbUser && window._fbModules) {
+        try {
+          const { doc, deleteDoc } = window._fbModules;
+          const ownerId = target?.ownerId || fbUser.uid;
+          await deleteDoc(doc(fbDb, 'artifacts', APP_ID, 'users', ownerId, 'rab_docs', id));
+          showToast('RAB dihapus permanen dari Database & Cloud.');
+        } catch (err) {
+          console.error('Gagal hapus di Firestore:', err);
+          showToast('Terhapus lokal, tapi gagal hapus di Cloud: ' + err.message);
+        }
+      } else {
+        showToast('RAB dihapus dari Database.');
+      }
     }
 
     function renderDashboard() {
@@ -2307,19 +2277,16 @@
                         const crewLabel = rawOwnerName && !rawOwnerName.includes('@')
                           ? rawOwnerName
                           : (r.ownerEmail ? r.ownerEmail.split('@')[0] : '');
-                        const ownerBadge = crewLabel ? `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400 align-middle">👤 ${escapeAttr(crewLabel)}</span>` : '';
-                        const isSharedToMe = fbUser && r.ownerId && r.ownerId !== fbUser.uid && Array.isArray(r.sharedWith) && r.sharedWith.includes(fbUser.uid);
-                        const sharedBadge = isSharedToMe ? `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/15 text-violet-500 align-middle">Shared</span>` : '';
+                        const ownerBadge = (typeof isCurrentUserAdmin === 'function' && isCurrentUserAdmin() && crewLabel)
+                          ? `<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400 align-middle">👤 ${escapeAttr(crewLabel)}</span>`
+                          : '';
                         return `
                         <div class="px-4 py-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200/70 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 hover:border-orange-500/40 transition">
                           <div class="min-w-0 cursor-pointer group" onclick="openRabFromDatabase('${r.id}')" title="Klik untuk membuka file RAB">
-                            <p class="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-orange-500 truncate transition">${escapeAttr(r.fileName || r.title)}${badge}${ownerBadge}${sharedBadge}</p>
+                            <p class="text-sm font-bold text-zinc-900 dark:text-white group-hover:text-orange-500 truncate transition">${escapeAttr(r.fileName || r.title)}${badge}${ownerBadge}</p>
                             <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate"><span class="text-orange-500/90 font-medium">${escapeAttr(r.title || '-')}</span> • ${escapeAttr(r.venue || '-')} • ${(r.sheetCount || 1)} Sheet • Diperbarui ${new Date(r.updatedAt).toLocaleDateString('id-ID')}</p>
                           </div>
                           <div class="flex flex-wrap items-center gap-1.5">
-                            <button onclick="openSharePeopleModal('${r.id}')" title="Share ke user lain" class="p-1.5 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-400 transition">
-                              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                            </button>
                             <button onclick="openShareExportModal('${r.id}')" title="Share / Export (Excel, PDF, WA)" class="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 transition">
                               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
                             </button>
@@ -2351,7 +2318,7 @@
     // CALCULATION & TOAST
     function calcItemSubTotal(item) { return (Number(item.qty) || 0) * (Number(item.freq) || 0) * (Number(item.unitPrice) || 0); }
     function calcCategoryTotal(cat) {
-      return (cat.items || []).reduce((sum, item) => sum + calcItemSubTotal(item) + (item.children || []).reduce((cs, ch) => cs + (ch.isSpecOnly ? 0 : calcItemSubTotal(ch)), 0), 0);
+      return (cat.items || []).reduce((sum, item) => sum + calcItemSubTotal(item) + (item.children || []).reduce((cs, ch) => cs + ((Number(ch.unitPrice) || 0) > 0 ? calcItemSubTotal(ch) : 0), 0), 0);
     }
     let toastTimer = null;
     function showToast(msg) {
@@ -2553,7 +2520,8 @@
         const itemRows = (cat.items || []).map((item, ii) => {
           const itemSub = calcItemSubTotal(item);
           const childRows = (item.children || []).map(ch => {
-            const chSub = ch.isSpecOnly ? 0 : calcItemSubTotal(ch);
+            const chHasPrice = (Number(ch.unitPrice) || 0) > 0;
+            const chSub = chHasPrice ? calcItemSubTotal(ch) : 0;
             return `
               <tr style="font-size:10px; line-height:1.25;">
                 <td style="border:1px solid #000; padding:3px 4px;"></td>
@@ -2562,10 +2530,10 @@
                 <td style="border:1px solid #000; padding:3px 6px;">${escapeAttr(ch.notes || '')}</td>
                 <td style="border:1px solid #000; padding:3px 3px; text-align:center;">${ch.qty !== '' && ch.qty !== undefined ? ch.qty : ''}</td>
                 <td style="border:1px solid #000; padding:3px 4px; text-align:left;">${escapeAttr(ch.unitQty || '')}</td>
-                <td style="border:1px solid #000; padding:3px 3px; text-align:center;">${ch.isSpecOnly ? '' : (ch.freq || '')}</td>
-                <td style="border:1px solid #000; padding:3px 4px; text-align:left;">${ch.isSpecOnly ? '' : escapeAttr(ch.unitFreq || '')}</td>
-                <td style="border:1px solid #000; padding:3px 5px; text-align:right; white-space:nowrap;">${ch.isSpecOnly ? '' : formatRp(ch.unitPrice)}</td>
-                <td style="border:1px solid #000; padding:3px 5px; text-align:right; white-space:nowrap;">${ch.isSpecOnly ? '' : formatRp(chSub)}</td>
+                <td style="border:1px solid #000; padding:3px 3px; text-align:center;">${ch.freq !== '' && ch.freq !== undefined ? ch.freq : ''}</td>
+                <td style="border:1px solid #000; padding:3px 4px; text-align:left;">${escapeAttr(ch.unitFreq || '')}</td>
+                <td style="border:1px solid #000; padding:3px 5px; text-align:right; white-space:nowrap;">${chHasPrice ? formatRp(ch.unitPrice) : ''}</td>
+                <td style="border:1px solid #000; padding:3px 5px; text-align:right; white-space:nowrap;">${chHasPrice ? formatRp(chSub) : ''}</td>
                 <td style="border:1px solid #000; padding:3px 5px;"></td>
               </tr>
             `;
@@ -2591,8 +2559,7 @@
         return `
           <tr style="background:${c.categoryBg}; color:${c.categoryText}; font-weight:700; font-size:11px;">
             <td style="border:1px solid #000; padding:4px; text-align:center;">${ci + 1}</td>
-            <td colspan="2" style="border:1px solid #000; padding:4px 6px;">${escapeAttr(cat.name || '')}</td>
-            <td colspan="7" style="border:1px solid #000; padding:4px;"></td>
+            <td colspan="9" style="border:1px solid #000; padding:4px 6px;">${escapeAttr(cat.name || '')}</td>
             <td style="border:1px solid #000; padding:4px 5px; text-align:right; white-space:nowrap;">${formatRp(catTotal)}</td>
           </tr>
           ${itemRows}
@@ -2734,6 +2701,9 @@
     // EDITOR CATEGORIES
     function renderCategories() {
       const container = document.getElementById('categoriesContainer');
+      const catBg = excelColors?.categoryBg || '#EDEDED';
+      const catText = excelColors?.categoryText || '#000000';
+
       container.innerHTML = state.categories.map((cat, catIdx) => {
         const catTotal = calcCategoryTotal(cat);
         return `
@@ -2742,20 +2712,23 @@
             ondragover="onCatDragOver(event)"
             ondragleave="onCatDragLeave(event)"
             ondrop="onCatDrop(event, '${cat.id}')">
-            <div class="px-4 py-3 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+
+            <!-- HEADER KATEGORI (MENGIKUTI MASTER WARNA EXCEL) -->
+            <div class="px-4 py-3 border-b border-zinc-200/80 dark:border-zinc-800/80 flex flex-wrap items-center justify-between gap-2"
+              style="background:${catBg}; color:${catText};">
               <div class="flex items-center gap-2.5 flex-1 min-w-[200px]">
-                <span draggable="true" ondragstart="onCatDragStart(event, '${cat.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan kategori" class="drag-handle text-zinc-400 hover:text-orange-500 px-1 text-sm leading-none">⋮⋮</span>
-                <span class="w-6 h-6 rounded-lg bg-orange-500/15 border border-orange-500/30 text-orange-500 text-xs font-bold flex items-center justify-center shrink-0">${catIdx + 1}</span>
+                <span draggable="true" ondragstart="onCatDragStart(event, '${cat.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan kategori" class="drag-handle opacity-60 hover:opacity-100 px-1 text-sm leading-none">⋮⋮</span>
+                <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 border border-current/25" style="background:rgba(255,255,255,0.35); color:${catText};">${catIdx + 1}</span>
                 <input type="text" value="${escapeAttr(cat.name)}"
                   onfocus="showCategorySuggestions(this, '${cat.id}')"
                   oninput="updateCatName('${cat.id}', this.value); showCategorySuggestions(this, '${cat.id}')"
                   onchange="autoLearnSuggestion('categorySuggestions', this.value)"
-                  class="bg-transparent border border-transparent hover:border-zinc-300 dark:hover:border-zinc-700 focus:border-orange-500 focus:outline-none rounded-lg px-2 py-1 text-sm font-bold tracking-wide text-zinc-900 dark:text-white uppercase w-full max-w-md" />
+                  style="color:${catText};"
+                  class="bg-transparent border border-transparent hover:border-black/20 focus:border-orange-500 focus:outline-none rounded-lg px-2 py-1 text-sm font-bold tracking-wide uppercase w-full max-w-md" />
               </div>
               <div class="flex items-center gap-3">
-                <span class="text-xs sm:text-sm font-bold text-orange-500" id="catTotal_${cat.id}">${formatRp(catTotal)}</span>
-                <button onclick="addItem('${cat.id}')" class="px-2.5 py-1 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-xs font-medium text-zinc-800 dark:text-zinc-200 transition">+ Item</button>
-                <button onclick="deleteCategory('${cat.id}')" class="p-1.5 rounded-lg text-zinc-400 hover:text-red-500 hover:bg-red-500/10 transition" title="Hapus Kategori">✕</button>
+                <span class="text-xs sm:text-sm font-extrabold" id="catTotal_${cat.id}" style="color:${catText};">${formatRp(catTotal)}</span>
+                <button onclick="deleteCategory('${cat.id}')" class="p-1.5 rounded-lg opacity-70 hover:opacity-100 hover:bg-black/10 transition" title="Hapus Kategori" style="color:${catText};">✕</button>
               </div>
             </div>
 
@@ -2765,14 +2738,14 @@
                   <tr class="text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 bg-zinc-100/70 dark:bg-zinc-900/50 border-b border-zinc-200 dark:border-zinc-800">
                     <th class="px-2 py-2.5 text-center w-14">No</th>
                     <th class="px-2 py-2.5 min-w-[180px]">Subject</th>
-                    <th class="px-2 py-2.5 min-w-[200px]">Notes / Spesifikasi</th>
+                    <th class="px-2 py-2.5 min-w-[230px]">Notes / Spesifikasi</th>
                     <th class="px-1 py-2.5 text-center w-16">Qty</th>
                     <th class="px-1 py-2.5 w-20">Satuan</th>
                     <th class="px-1 py-2.5 text-center w-16">Freq</th>
                     <th class="px-1 py-2.5 w-20">Satuan</th>
                     <th class="px-2 py-2.5 text-right w-32">Unit Price</th>
                     <th class="px-3 py-2.5 text-right w-32">Sub Total</th>
-                    <th class="px-2 py-2.5 text-center w-32">Aksi</th>
+                    <th class="px-2 py-2.5 text-center w-10"></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2788,19 +2761,41 @@
                           <td class="px-2 py-1 text-center text-[10px] text-zinc-400 whitespace-nowrap">
                             <span draggable="true" ondragstart="onChildDragStart(event, '${cat.id}', '${item.id}', '${ch.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan spec" class="drag-handle inline-block mr-0.5 text-zinc-400 hover:text-orange-500">⋮⋮</span>↳
                           </td>
-                          <td class="px-2 py-1">
-                            <button onclick="toggleChildSpec('${cat.id}','${item.id}','${ch.id}')" class="px-2 py-0.5 rounded text-[10px] font-semibold border transition ${ch.isSpecOnly ? 'bg-zinc-200 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300' : 'bg-orange-500/15 border-orange-500/30 text-orange-500'}">
-                              ${ch.isSpecOnly ? 'Spec' : 'Harga'}
-                            </button>
+                          <td class="px-2 py-1 text-[10px] text-zinc-400 italic pl-3">
+                            ${ch.isSpecOnly ? 'Desc' : 'Desc (Harga)'}
                           </td>
-                          <td class="px-2 py-1"><input type="text" value="${escapeAttr(ch.notes)}" onfocus="showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','notes',this.value); showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')" onchange="autoLearnSuggestion('noteSuggestions', this.value)" placeholder="Spesifikasi..." class="cell-input text-xs text-zinc-700 dark:text-zinc-300" /></td>
+                          <td class="px-2 py-1">
+                            <input type="text" value="${escapeAttr(ch.notes)}"
+                              onfocus="showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')"
+                              oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','notes',this.value); showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')"
+                              onkeydown="handleRabEnterKey(event, 'child-notes', '${cat.id}', '${item.id}', '${ch.id}')"
+                              onchange="autoLearnSuggestion('noteSuggestions', this.value)"
+                              placeholder="Spesifikasi / deskripsi..." data-cat="${cat.id}" data-item="${item.id}" data-child="${ch.id}" data-role="child-notes"
+                              class="cell-input text-xs text-zinc-700 dark:text-zinc-300" />
+                          </td>
                           <td class="px-1 py-1"><input type="number" value="${escapeAttr(ch.qty)}" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','qty',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
                           <td class="px-1 py-1"><input type="text" value="${escapeAttr(ch.unitQty)}" onfocus="showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitQty','${ch.id}')" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitQty',this.value); showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitQty','${ch.id}')" onchange="autoLearnSuggestion('unitSuggestions', this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
-                          <td class="px-1 py-1">${ch.isSpecOnly ? `<div class="text-center text-[11px] text-zinc-400">—</div>` : `<input type="number" value="${escapeAttr(ch.freq)}" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','freq',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" />`}</td>
-                          <td class="px-1 py-1">${ch.isSpecOnly ? `<div class="text-center text-[11px] text-zinc-400">—</div>` : `<input type="text" value="${escapeAttr(ch.unitFreq)}" onfocus="showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitFreq',this.value); showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')" onchange="autoLearnSuggestion('unitSuggestions', this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" />`}</td>
-                          <td class="px-2 py-1">${ch.isSpecOnly ? `<div class="text-right text-[11px] text-zinc-400">—</div>` : `<input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(ch.unitPrice))}" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); updateChildField('${cat.id}','${item.id}','${ch.id}','unitPrice',num);" class="cell-input text-xs text-right tabular-nums text-zinc-800 dark:text-zinc-200" />`}</td>
+                          <td class="px-1 py-1">
+                            <input type="number" value="${ch.isSpecOnly ? '' : escapeAttr(ch.freq)}" placeholder="—"
+                              oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','freq',Number(this.value)||0)"
+                              class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" />
+                          </td>
+                          <td class="px-1 py-1">
+                            <input type="text" value="${ch.isSpecOnly ? '' : escapeAttr(ch.unitFreq)}" placeholder="—"
+                              onfocus="showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')"
+                              oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitFreq',this.value); showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')"
+                              onchange="autoLearnSuggestion('unitSuggestions', this.value)"
+                              class="cell-input text-xs text-zinc-500 dark:text-zinc-400" />
+                          </td>
+                          <td class="px-2 py-1">
+                            <input type="text" inputmode="numeric"
+                              value="${ch.isSpecOnly ? '' : escapeAttr(formatThousands(ch.unitPrice))}"
+                              placeholder="0 (Spec)"
+                              oninput="updateChildPriceSmart(this, '${cat.id}', '${item.id}', '${ch.id}')"
+                              class="cell-input text-xs text-right tabular-nums text-zinc-800 dark:text-zinc-200" />
+                          </td>
                           <td class="px-3 py-1 text-right text-xs font-medium ${ch.isSpecOnly ? 'text-zinc-400' : 'text-zinc-700 dark:text-zinc-300'}" id="chSub_${ch.id}">${ch.isSpecOnly ? '—' : formatRp(chSub)}</td>
-                          <td class="px-2 py-1 text-center"><button onclick="deleteChild('${cat.id}','${item.id}','${ch.id}')" class="p-1 text-zinc-400 hover:text-red-500">✕</button></td>
+                          <td class="px-2 py-1 text-center"><button onclick="deleteChild('${cat.id}','${item.id}','${ch.id}')" class="p-1 text-zinc-400 hover:text-red-500" title="Hapus Desc">✕</button></td>
                         </tr>
                       `;
                     }).join('');
@@ -2813,18 +2808,21 @@
                         <td class="px-2 py-2 text-center text-xs font-semibold text-zinc-400 whitespace-nowrap">
                           <span draggable="true" ondragstart="onItemDragStart(event, '${cat.id}', '${item.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan item" class="drag-handle inline-block mr-1 text-zinc-400 hover:text-orange-500">⋮⋮</span>${idx + 1}
                         </td>
-                        <td class="px-2 py-1.5 min-w-[180px]"><input type="text" value="${escapeAttr(item.subject)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" oninput="updateItemField('${cat.id}','${item.id}','subject',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" onchange="autoLearnSuggestion('subjectSuggestions',this.value)" placeholder="Nama item / paket..." class="cell-input text-xs sm:text-sm font-medium text-zinc-900 dark:text-white" /></td>
-                        <td class="px-2 py-1.5 min-w-[200px]"><input type="text" value="${escapeAttr(item.notes)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" oninput="updateItemField('${cat.id}','${item.id}','notes',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" onchange="autoLearnSuggestion('noteSuggestions',this.value)" placeholder="Notes / varian..." class="cell-input text-xs text-zinc-700 dark:text-zinc-300" /></td>
+                        <td class="px-2 py-1.5 min-w-[180px]"><input type="text" value="${escapeAttr(item.subject)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" oninput="updateItemField('${cat.id}','${item.id}','subject',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','subject')" onkeydown="handleRabEnterKey(event, 'subject', '${cat.id}', '${item.id}')" onchange="autoLearnSuggestion('subjectSuggestions',this.value)" placeholder="Nama item / paket..." data-cat="${cat.id}" data-item="${item.id}" data-role="subject" class="cell-input text-xs sm:text-sm font-medium text-zinc-900 dark:text-white" /></td>
+                        <td class="px-2 py-1.5 min-w-[230px]">
+                          <div class="flex items-center gap-1.5">
+                            <input type="text" value="${escapeAttr(item.notes)}" onfocus="showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" oninput="updateItemField('${cat.id}','${item.id}','notes',this.value); showTemplateSuggestions(this,'${cat.id}','${item.id}','notes')" onkeydown="handleRabEnterKey(event, 'item-notes', '${cat.id}', '${item.id}')" onchange="autoLearnSuggestion('noteSuggestions',this.value)" placeholder="Notes / varian..." data-cat="${cat.id}" data-item="${item.id}" data-role="item-notes" class="cell-input text-xs text-zinc-700 dark:text-zinc-300 flex-1 min-w-0" />
+                            <button type="button" onclick="addChild('${cat.id}','${item.id}',true)" title="Tambah Deskripsi / Spec (otomatis berharga jika isi Unit Price > 0)" class="px-2 py-1 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-orange-500/20 hover:text-orange-500 text-[10px] font-semibold text-zinc-700 dark:text-zinc-200 shrink-0 transition">+Desc</button>
+                          </div>
+                        </td>
                         <td class="px-1 py-1.5 w-16"><input type="number" value="${escapeAttr(item.qty)}" oninput="updateItemField('${cat.id}','${item.id}','qty',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
                         <td class="px-1 py-1.5 w-20"><input type="text" value="${escapeAttr(item.unitQty)}" onfocus="showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitQty')" oninput="updateItemField('${cat.id}','${item.id}','unitQty',this.value); showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitQty')" onchange="autoLearnSuggestion('unitSuggestions',this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
                         <td class="px-1 py-1.5 w-16"><input type="number" value="${escapeAttr(item.freq)}" oninput="updateItemField('${cat.id}','${item.id}','freq',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
                         <td class="px-1 py-1.5 w-20"><input type="text" value="${escapeAttr(item.unitFreq)}" onfocus="showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitFreq')" oninput="updateItemField('${cat.id}','${item.id}','unitFreq',this.value); showUnitSuggestions(this,'item','${cat.id}','${item.id}','unitFreq')" onchange="autoLearnSuggestion('unitSuggestions',this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
                         <td class="px-2 py-1.5 w-32"><input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(item.unitPrice))}" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); updateItemField('${cat.id}','${item.id}','unitPrice',num);" class="cell-input text-xs text-right tabular-nums text-zinc-800 dark:text-zinc-200" /></td>
                         <td class="px-3 py-1.5 w-32 text-right text-xs font-semibold text-zinc-900 dark:text-white" id="itemSub_${item.id}">${formatRp(itemSub)}</td>
-                        <td class="px-2 py-1.5 w-32 text-center whitespace-nowrap">
-                          <button onclick="addChild('${cat.id}','${item.id}',true)" title="Tambah Spec (tanpa harga)" class="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-[10px] font-semibold text-zinc-700 dark:text-zinc-200 mr-1">+Spec</button>
-                          <button onclick="addChild('${cat.id}','${item.id}',false)" title="Tambah Sub-item berharga" class="px-1.5 py-0.5 rounded bg-orange-500/15 hover:bg-orange-500/25 text-[10px] font-semibold text-orange-500 mr-1">+Sub</button>
-                          <button onclick="deleteItem('${cat.id}','${item.id}')" title="Hapus Item" class="p-1 text-zinc-400 hover:text-red-500">✕</button>
+                        <td class="px-2 py-1.5 w-10 text-center">
+                          <button onclick="deleteItem('${cat.id}','${item.id}')" title="Hapus Subject" class="p-1 text-zinc-400 hover:text-red-500">✕</button>
                         </td>
                       </tr>
                       ${childrenHtml}
@@ -2833,15 +2831,52 @@
                 </tbody>
               </table>
             </div>
+
+            <!-- TOMBOL + SUBJECT DI PALING BAWAH BOX KATEGORI -->
+            <div class="px-4 py-2.5 bg-zinc-50/80 dark:bg-[#18181b]/70 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-start">
+              <button type="button" onclick="addItem('${cat.id}')" class="px-3 py-1.5 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-orange-500 hover:text-white text-xs font-semibold text-zinc-700 dark:text-zinc-200 transition">
+                + Subject
+              </button>
+            </div>
           </section>
         `;
       }).join('');
     }
 
-    function addCategory() {
+    // Otomatis aktifkan harga jika Unit Price != 0, kembali ke spec jika 0 / kosong
+    function updateChildPriceSmart(inputEl, catId, itemId, childId) {
+      const cat = state.categories.find(c => c.id === catId);
+      const item = cat?.items.find(i => i.id === itemId);
+      const ch = item?.children.find(x => x.id === childId);
+      if (!ch) return;
+
       const prev = snapshotState();
-      state.categories.push({ id: uid(), name: 'KATEGORI BARU', items: [{ id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, children: [] }] });
-      saveState(); pushHistory(prev); renderCategories();
+      const num = parseThousands(inputEl.value);
+      inputEl.value = num === 0 && inputEl.value === '' ? '' : formatThousands(num);
+
+      if (num > 0) {
+        ch.isSpecOnly = false;
+        ch.unitPrice = num;
+        if (!ch.freq || Number(ch.freq) === 0) ch.freq = 1;
+        if (!ch.unitFreq) ch.unitFreq = 'hari';
+      } else {
+        ch.isSpecOnly = true;
+        ch.unitPrice = '';
+        ch.freq = '';
+        ch.unitFreq = '';
+      }
+
+      saveState();
+      pushHistory(prev);
+
+      const subEl = document.getElementById(`chSub_${ch.id}`);
+      if (subEl) {
+        subEl.textContent = ch.isSpecOnly ? '—' : formatRp(calcItemSubTotal(ch));
+        subEl.className = `px-3 py-1 text-right text-xs font-medium ${ch.isSpecOnly ? 'text-zinc-400' : 'text-zinc-700 dark:text-zinc-300'}`;
+      }
+      const catEl = document.getElementById(`catTotal_${cat.id}`);
+      if (catEl) catEl.textContent = formatRp(calcCategoryTotal(cat));
+      renderSummary();
     }
     function updateCatName(catId, val) {
       const cat = state.categories.find(c => c.id === catId); if (!cat) return;
@@ -2853,6 +2888,49 @@
       state.categories = state.categories.filter(c => c.id !== catId);
       saveState(); pushHistory(prev); renderCategories(); renderSummary();
     }
+    // SHORTCUT ENTER: Subject -> +Subject baru | Notes/Desc -> +Desc baru
+    function handleRabEnterKey(e, role, catId, itemId, childId = '') {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      hideSuggestions();
+
+      const cat = state.categories.find(c => c.id === catId);
+      if (!cat) return;
+
+      if (role === 'subject') {
+        autoLearnSuggestion('subjectSuggestions', e.target.value);
+        const prev = snapshotState();
+        const newItem = { id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, children: [] };
+        const idx = cat.items.findIndex(i => i.id === itemId);
+        if (idx >= 0) cat.items.splice(idx + 1, 0, newItem);
+        else cat.items.push(newItem);
+        saveState(); pushHistory(prev); renderCategories();
+        setTimeout(() => {
+          const el = document.querySelector(`input[data-role="subject"][data-item="${newItem.id}"]`);
+          if (el) el.focus();
+        }, 20);
+      } else if (role === 'item-notes' || role === 'child-notes') {
+        autoLearnSuggestion('noteSuggestions', e.target.value);
+        const item = cat.items.find(i => i.id === itemId);
+        if (!item) return;
+        const prev = snapshotState();
+        if (!Array.isArray(item.children)) item.children = [];
+        const newChild = { id: uid(), isSpecOnly: true, notes: '', qty: 1, unitQty: 'unit', freq: '', unitFreq: '', unitPrice: '' };
+        if (role === 'child-notes' && childId) {
+          const cIdx = item.children.findIndex(ch => ch.id === childId);
+          if (cIdx >= 0) item.children.splice(cIdx + 1, 0, newChild);
+          else item.children.push(newChild);
+        } else {
+          item.children.push(newChild);
+        }
+        saveState(); pushHistory(prev); renderCategories();
+        setTimeout(() => {
+          const el = document.querySelector(`input[data-role="child-notes"][data-child="${newChild.id}"]`);
+          if (el) el.focus();
+        }, 20);
+      }
+    }
+
     function addItem(catId) {
       const cat = state.categories.find(c => c.id === catId); if (!cat) return;
       const prev = snapshotState();
@@ -2904,9 +2982,23 @@
       const ch = item?.children.find(x => x.id === childId); if (!ch) return;
       const prev = snapshotState();
       ch[field] = val;
+      if (field === 'unitPrice') {
+        const num = Number(val) || 0;
+        ch.isSpecOnly = !(num > 0);
+        const badgeEl = document.getElementById(`chBadge_${ch.id}`);
+        if (badgeEl) {
+          badgeEl.textContent = ch.isSpecOnly ? 'Spec' : 'Harga';
+          badgeEl.className = `px-2 py-0.5 rounded text-[10px] font-semibold border transition ${!ch.isSpecOnly ? 'bg-orange-500/15 border-orange-500/30 text-orange-500' : 'bg-zinc-200 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300'}`;
+        }
+      }
       saveState(); pushHistory(prev);
-      if (['qty','freq','unitPrice'].includes(field) && !ch.isSpecOnly) {
-        const subEl = document.getElementById(`chSub_${ch.id}`); if (subEl) subEl.textContent = formatRp(calcItemSubTotal(ch));
+      if (['qty','freq','unitPrice'].includes(field)) {
+        const hasPrice = (Number(ch.unitPrice) || 0) > 0;
+        const subEl = document.getElementById(`chSub_${ch.id}`);
+        if (subEl) {
+          subEl.textContent = hasPrice ? formatRp(calcItemSubTotal(ch)) : '—';
+          subEl.className = `px-3 py-1 text-right text-xs font-medium ${hasPrice ? 'text-zinc-700 dark:text-zinc-300' : 'text-zinc-400'}`;
+        }
         const catEl = document.getElementById(`catTotal_${cat.id}`); if (catEl) catEl.textContent = formatRp(calcCategoryTotal(cat));
         renderSummary();
       }
@@ -3109,7 +3201,10 @@
 
     // SETTINGS TABS & MANAGERS
     function switchSettingsTab(tab) {
-      ['categories','templates','subjects','notes','units','colors','ai','cloud','crew'].forEach(k => {
+      if ((tab === 'crew' || tab === 'cloud') && typeof window.isCurrentUserAdmin === 'function' && !window.isCurrentUserAdmin()) {
+        tab = 'categories';
+      }
+      ['categories','templates','subjects','notes','units','colors','ai','crew'].forEach(k => {
         const cap = k.charAt(0).toUpperCase() + k.slice(1);
         document.getElementById('settingsTab' + cap)?.classList.toggle('hidden', k !== tab);
         const btn = document.getElementById('tabBtn' + cap);
@@ -3278,9 +3373,6 @@
               ext: { width: 185, height: 68 }
             });
           }
-          // Sembunyikan row 3 dan 4 agar jarak logo dan judul tidak terlalu jauh
-          ws.getRow(3).hidden = true;
-          ws.getRow(4).hidden = true;
           ws.mergeCells('C6:K6');
           const tc = ws.getCell('C6');
           tc.value = m.title || '';
@@ -3304,7 +3396,7 @@
           let sheetSubTotalVal = 0;
           (sh.categories || []).forEach((cat, catIdx) => {
             const catRow = row;
-            ws.mergeCells(`B${catRow}:C${catRow}`);
+            ws.mergeCells(`B${catRow}:J${catRow}`);
             ws.getCell(`A${catRow}`).value = catIdx + 1; ws.getCell(`A${catRow}`).alignment = { horizontal: 'center', vertical: 'middle' };
             ws.getCell(`B${catRow}`).value = cat.name;
             for (let col = 1; col <= 11; col++) {
@@ -3332,14 +3424,18 @@
               row++;
               (item.children || []).forEach(ch => {
                 const cqVal = Number(ch.qty) || 0;
+                const cfRaw = ch.freq;
+                const cfVal = Number(cfRaw) || 0;
+                const cpVal = Number(ch.unitPrice) || 0;
+                const hasPrice = cpVal > 0;
                 ws.getCell(`D${row}`).value = ch.notes || '';
-                ws.getCell(`E${row}`).value = Number(ch.qty) || ''; ws.getCell(`F${row}`).value = ch.unitQty || '';
-                if (!ch.isSpecOnly) {
-                  const cfVal = Number(ch.freq) || 0;
-                  const cpVal = Number(ch.unitPrice) || 0;
+                ws.getCell(`E${row}`).value = ch.qty !== '' && ch.qty !== undefined ? Number(ch.qty) : '';
+                ws.getCell(`F${row}`).value = ch.unitQty || '';
+                ws.getCell(`G${row}`).value = cfRaw !== '' && cfRaw !== undefined ? Number(cfRaw) : '';
+                ws.getCell(`H${row}`).value = ch.unitFreq || '';
+                if (hasPrice) {
                   const chSubVal = cqVal * cfVal * cpVal;
                   catSumVal += chSubVal;
-                  ws.getCell(`G${row}`).value = cfVal; ws.getCell(`H${row}`).value = ch.unitFreq || '';
                   ws.getCell(`I${row}`).value = cpVal; ws.getCell(`I${row}`).numFmt = rpFmt;
                   ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: chSubVal }; ws.getCell(`J${row}`).numFmt = rpFmt;
                 }
@@ -3516,148 +3612,21 @@
         showAiLoading('Membaca File Excel...', `Sedang menganalisis "${file.name}" dengan Gemini AI...`);
         const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
         if (!wb.worksheets.length) throw new Error('Sheet tidak ditemukan di dalam file.');
-        // Baca SEMUA worksheet dan seluruh area data yang benar-benar terisi.
-        // Tidak ada lagi batas 180 baris / 14 kolom atau ketergantungan pada sheet pertama.
-        const workbookSheets = [];
+        const ws = wb.worksheets[0];
         const rows = [];
-        const columnName = (index) => {
-          let n = index;
-          let name = '';
-          while (n > 0) {
-            const rem = (n - 1) % 26;
-            name = String.fromCharCode(65 + rem) + name;
-            n = Math.floor((n - 1) / 26);
-          }
-          return name;
-        };
-
-        for (const sheet of wb.worksheets) {
-          const sheetRows = [];
-          const lastRow = sheet.actualRowCount || sheet.rowCount || 0;
-          const lastCol = sheet.actualColumnCount || sheet.columnCount || 0;
-
-          for (let r = 1; r <= lastRow; r++) {
-            const cells = [];
-            for (let c = 1; c <= lastCol; c++) {
-              const value = getCellText(sheet.getCell(r, c));
-              if (value !== '') cells.push(`${columnName(c)}=${value}`);
-            }
-            if (cells.length) {
-              const rowText = `R${r}: ${cells.join(' | ')}`;
-              sheetRows.push(rowText);
-              rows.push(`[SHEET: ${sheet.name}] ${rowText}`);
-            }
-          }
-
-          if (sheetRows.length) {
-            workbookSheets.push({ name: sheet.name, rowCount: sheetRows.length });
-          }
+        for (let r = 1; r <= Math.min(ws.rowCount, 180); r++) {
+          const vals = [];
+          for (let c = 1; c <= Math.min(ws.columnCount, 14); c++) vals.push(getCellText(ws.getCell(r, c)));
+          if (vals.some(Boolean)) rows.push(`R${r}: ` + vals.join(' | '));
         }
+        if (!rows.length) throw new Error('Tidak ada data yang terbaca di dalam sheet pertama.');
 
-        if (!rows.length) throw new Error('Tidak ada data yang terbaca di seluruh worksheet file Excel.');
-
-        showAiLoading('Memetakan Data RAB...', `Gemini AI sedang menganalisis ${workbookSheets.length} worksheet dan ${rows.length} baris data...`);
-        const rabSystemPrompt = `Kamu adalah RAB ANALYST, spesialis membaca dan menormalisasi dokumen Rencana Anggaran Biaya (RAB) untuk aplikasi RAB Studio.
-
-TUJUAN UTAMA
-Ubah data workbook menjadi struktur RAB Studio tanpa mengubah makna, urutan, atau nilai sumber.
-
-CARA MENGANALISIS
-1. Analisis seluruh worksheet yang disediakan. Penanda [SHEET: ...] adalah nama sheet dan R<n> adalah nomor baris asli. Huruf A, B, C, dan seterusnya menunjukkan posisi kolom.
-2. Temukan header berdasarkan isi dan konteks, bukan berdasarkan nomor baris tetap. Nama header dapat berupa variasi bahasa Indonesia/Inggris atau singkatan.
-3. Petakan sinonim kolom: nama/uraian/description/item/pekerjaan/subject → subject atau notes; volume/qty/quantity/jumlah → qty; satuan/unit/uom → unitQty; frekuensi/freq/kali/durasi → freq; satuan frekuensi/day/hari → unitFreq; harga satuan/unit price/rate/price → unitPrice.
-4. Bedakan judul dan metadata, kategori, subkategori, item utama, rincian spesifikasi, baris catatan, subtotal, pajak, dan grand total.
-5. Baris yang hanya berisi judul kategori tidak boleh dibuat menjadi item. Baris subtotal/total/pajak tidak boleh dibuat menjadi item pekerjaan.
-6. Jika satu item memiliki beberapa baris rincian, hubungkan sebagai children pada item yang benar. Gunakan isSpecOnly=true untuk rincian spesifikasi yang bukan komponen berharga tersendiri. Gunakan isSpecOnly=false hanya jika rincian benar-benar memiliki kuantitas/frekuensi/harga tersendiri.
-7. Pertahankan urutan kategori, item, dan rincian sesuai urutan kemunculan di workbook.
-8. Jika beberapa sheet merupakan kelanjutan dari satu RAB, gabungkan kategori yang sama secara hati-hati dan pertahankan urutannya. Jangan menghapus item hanya karena namanya mirip. Jika sheet merupakan RAB independen, tetap masukkan seluruh item ke struktur yang sama dan cantumkan nama sheet sumber pada notes bila diperlukan.
-
-ATURAN NILAI
-- Jangan pernah mengarang nama, spesifikasi, volume, satuan, frekuensi, atau harga.
-- Jangan mengubah angka sumber. Nilai numerik harus berupa angka JSON; data yang kosong/tidak ditemukan gunakan null.
-- Jangan menghitung atau memperkirakan nilai yang tidak tersedia.
-- Jangan menukar qty dengan freq. Qty adalah jumlah/volume item; freq adalah jumlah pengulangan/durasi bila memang ada di sumber.
-- Jangan mengasumsikan PPN 11%. Isi ppnPercent hanya jika persentase pajak tertulis jelas di sumber; selain itu gunakan null.
-- Jika satu kolom ambigu, pilih pemetaan paling kuat berdasarkan header dan isi baris. Jangan menebak nilai; gunakan null jika tidak dapat dipastikan.
-
-OUTPUT WAJIB
-Kembalikan hanya JSON sesuai response schema. Setiap kategori harus memiliki name dan items. Setiap item harus memiliki subject, notes, qty, unitQty, freq, unitFreq, unitPrice, dan children. Jangan menambahkan markdown atau penjelasan di luar JSON.`;
-
-        const rabInput = `${rabSystemPrompt}
-
-INFORMASI WORKBOOK:
-${workbookSheets.map(s => `- ${s.name}: ${s.rowCount} baris berisi data`).join('\n')}
-
-DATA WORKBOOK:
-${rows.join('\n')}`;
-        const rabResponseSchema = {
-          type: 'OBJECT',
-          properties: {
-            meta: {
-              type: 'OBJECT',
-              properties: {
-                sheetName: { type: 'STRING', nullable: true },
-                title: { type: 'STRING', nullable: true },
-                venue: { type: 'STRING', nullable: true },
-                date: { type: 'STRING', nullable: true },
-                ppnPercent: { type: 'NUMBER', nullable: true }
-              }
-            },
-            categories: {
-              type: 'ARRAY',
-              items: {
-                type: 'OBJECT',
-                properties: {
-                  name: { type: 'STRING' },
-                  items: {
-                    type: 'ARRAY',
-                    items: {
-                      type: 'OBJECT',
-                      properties: {
-                        subject: { type: 'STRING', nullable: true },
-                        notes: { type: 'STRING', nullable: true },
-                        qty: { type: 'NUMBER', nullable: true },
-                        unitQty: { type: 'STRING', nullable: true },
-                        freq: { type: 'NUMBER', nullable: true },
-                        unitFreq: { type: 'STRING', nullable: true },
-                        unitPrice: { type: 'NUMBER', nullable: true },
-                        children: {
-                          type: 'ARRAY',
-                          items: {
-                            type: 'OBJECT',
-                            properties: {
-                              isSpecOnly: { type: 'BOOLEAN' },
-                              notes: { type: 'STRING', nullable: true },
-                              qty: { type: 'NUMBER', nullable: true },
-                              unitQty: { type: 'STRING', nullable: true },
-                              freq: { type: 'NUMBER', nullable: true },
-                              unitFreq: { type: 'STRING', nullable: true },
-                              unitPrice: { type: 'NUMBER', nullable: true }
-                            },
-                            required: ['isSpecOnly', 'notes', 'qty', 'unitQty', 'freq', 'unitFreq', 'unitPrice']
-                          }
-                        }
-                      },
-                      required: ['subject', 'notes', 'qty', 'unitQty', 'freq', 'unitFreq', 'unitPrice', 'children']
-                    }
-                  }
-                },
-                required: ['name', 'items']
-              }
-            }
-          },
-          required: ['meta', 'categories']
-        };
-
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+        showAiLoading('Memetakan Data RAB...', 'Gemini AI sedang menyusun kategori, item, qty, harga, dan spesifikasi secara otomatis...');
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: rabInput }] }],
-            generationConfig: {
-              responseMimeType: 'application/json',
-              responseSchema: rabResponseSchema,
-              temperature: 0.1
-            }
+            contents: [{ parts: [{ text: `Ekstrak tabel RAB ke JSON (meta: sheetName,title,venue,date,ppnPercent; categories:[{name,items:[{subject,notes,qty,unitQty,freq,unitFreq,unitPrice,children:[{isSpecOnly,notes,qty,unitQty,freq,unitFreq,unitPrice}]}]}]). Data:\n${rows.join('\n')}` }] }],
+            generationConfig: { responseMimeType: 'application/json' }
           })
         });
         if (!res.ok) throw new Error(`Gagal menghubungi Gemini API (Kode status: ${res.status}). Periksa kembali API Key atau kuota Anda.`);
@@ -3667,13 +3636,13 @@ ${rows.join('\n')}`;
         const parsed = JSON.parse(raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
         if (typeof saveCurrentToDatabase === 'function') await saveCurrentToDatabase();
         const newMeta = {
-          sheetName: parsed.meta?.sheetName || workbookSheets.map(s => s.name).join(', ') || 'RAB AI',
-          title: parsed.meta?.title || file.name.replace(/\.xlsx$/i, '') || 'JUDUL RAB',
+          sheetName: parsed.meta?.sheetName || ws.name || 'RAB AI',
+          title: parsed.meta?.title || ws.name || 'JUDUL RAB',
           venue: parsed.meta?.venue || '',
           date: parsed.meta?.date || '',
           folderMonth: currentMonthStr(),
           includePpn: true,
-          ppnPercent: parsed.meta?.ppnPercent != null && Number.isFinite(Number(parsed.meta.ppnPercent)) ? Number(parsed.meta.ppnPercent) : (state.meta.ppnPercent ?? 11)
+          ppnPercent: Number(parsed.meta?.ppnPercent) || 11
         };
         const newCategories = (parsed.categories || []).map(c => ({
           id: uid(), name: (c.name || 'KATEGORI').toUpperCase(),
@@ -3712,14 +3681,13 @@ ${rows.join('\n')}`;
 
     let fbUnsubAuth = null;
     let unsubSnapshot = null;
-    let unsubSettings = null;
     let isAuthBusy = false;
     let currentUserRole = 'crew'; // 'admin' | 'crew' | 'blocked'
     let allUsersCache = [];
     let activeSharePeopleRabId = '';
     let activeShareExportRabId = '';
 
-    function isCurrentUserAdmin() {
+    window.isCurrentUserAdmin = function isCurrentUserAdmin() {
       return currentUserRole === 'admin';
     }
 
@@ -3750,19 +3718,15 @@ ${rows.join('\n')}`;
       if (mobBtn && !fbUser) mobBtn.textContent = busy ? '...' : 'Login';
     }
 
-    function stopSettingsListener() {
-      if (typeof unsubSettings === 'function') {
-        unsubSettings();
-        unsubSettings = null;
-      }
-    }
-
     function stopCloudListener() {
       if (typeof unsubSnapshot === 'function') {
         unsubSnapshot();
         unsubSnapshot = null;
       }
-      stopSettingsListener();
+      if (typeof unsubGlobalSettings === 'function') {
+        unsubGlobalSettings();
+        unsubGlobalSettings = null;
+      }
     }
 
     window.updateCloudStatusUI = function (text, cls) {
@@ -3796,6 +3760,8 @@ ${rows.join('\n')}`;
       if (blockedOverlay) blockedOverlay.classList.add('hidden');
 
       if (tabCrew) tabCrew.classList.toggle('hidden', !isCurrentUserAdmin());
+      const tabCloud = document.getElementById('tabBtnCloud');
+      if (tabCloud) tabCloud.classList.toggle('hidden', !isCurrentUserAdmin());
 
       if (fbUser) {
         if (overlay) overlay.classList.add('hidden');
@@ -3851,157 +3817,192 @@ ${rows.join('\n')}`;
       }
     };
 
-    function mergeUniqueStrings(localArr = [], cloudArr = []) {
+    // --- SHARED SETTINGS (artifacts/rab-studio/shared_settings/app - sama untuk semua user) ---
+    let unsubGlobalSettings = null;
+    let isApplyingSharedSnapshot = false;
+
+    function mergeUniqueStrings(lists) {
+      const seen = new Set();
+      const result = [];
+      lists.forEach(arr => {
+        if (!Array.isArray(arr)) return;
+        arr.forEach(item => {
+          const val = String(item || '').trim();
+          if (!val) return;
+          const key = val.toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            result.push(val);
+          }
+        });
+      });
+      return result;
+    }
+
+    function mergeTemplates(lists) {
       const map = new Map();
-      [...(Array.isArray(cloudArr) ? cloudArr : []), ...(Array.isArray(localArr) ? localArr : [])].forEach(item => {
-        const val = String(item || '').trim();
-        if (!val) return;
-        const key = val.toLowerCase();
-        if (!map.has(key)) map.set(key, val);
+      lists.forEach(arr => {
+        if (!Array.isArray(arr)) return;
+        arr.forEach(t => {
+          if (!t || (!t.subject && !t.notes)) return;
+          const key = `${String(t.subject || '').trim().toLowerCase()}||${String(t.notes || '').trim().toLowerCase()}`;
+          if (!map.has(key)) {
+            map.set(key, t);
+          }
+        });
       });
       return Array.from(map.values());
     }
 
-    function mergeTemplates(localTpls = [], cloudTpls = []) {
-      const map = new Map();
-      [...(Array.isArray(cloudTpls) ? cloudTpls : []), ...(Array.isArray(localTpls) ? localTpls : [])].forEach(t => {
-        if (!t) return;
-        const id = t.id || `${String(t.subject || '').toLowerCase()}_${String(t.notes || '').toLowerCase()}`;
-        map.set(id, { ...t, id });
-      });
-      return Array.from(map.values());
+    function applySettingsToUI() {
+      if (currentPage === 'settings') {
+        renderCategorySuggestionsManager();
+        renderTemplatesManager();
+        renderSimpleSuggestionsManager('subjectSuggestions', 'subjectSuggestionsList');
+        renderSimpleSuggestionsManager('noteSuggestions', 'noteSuggestionsList');
+        renderSimpleSuggestionsManager('unitSuggestions', 'unitSuggestionsList');
+        renderExcelColorsManager();
+        const k = document.getElementById('geminiApiKeyInput');
+        if (k) k.value = window._cloudGeminiKey || '';
+      }
     }
 
-    // --- SHARED CLOUD SETTINGS (milik bersama seluruh admin & crew, realtime sync + debounce) ---
-    let _settingsSaveTimer = null;
-    let _isApplyingCloudSettings = false;
-
-    function normalizeMasterDataForSync(raw = {}) {
-      const def = getDefaultMasterData();
-      const normStrings = (arr) => {
-        const seen = new Set();
-        const out = [];
-        (Array.isArray(arr) ? arr : []).forEach(v => {
-          const s = String(v || '').trim();
-          if (!s) return;
-          const k = s.toLowerCase();
-          if (!seen.has(k)) { seen.add(k); out.push(s); }
-        });
-        return out;
-      };
-      const normTemplates = (arr) => {
-        const seen = new Set();
-        const out = [];
-        (Array.isArray(arr) ? arr : []).forEach(t => {
-          if (!t) return;
-          const id = t.id || uid();
-          if (seen.has(id)) return;
-          seen.add(id);
-          out.push({
-            ...t,
-            id,
-            specs: Array.isArray(t.specs) ? t.specs : []
-          });
-        });
-        return out;
-      };
-      return {
-        categorySuggestions: Array.isArray(raw.categorySuggestions) ? normStrings(raw.categorySuggestions) : def.categorySuggestions,
-        subjectSuggestions: Array.isArray(raw.subjectSuggestions) ? normStrings(raw.subjectSuggestions) : def.subjectSuggestions,
-        noteSuggestions: Array.isArray(raw.noteSuggestions) ? normStrings(raw.noteSuggestions) : def.noteSuggestions,
-        unitSuggestions: Array.isArray(raw.unitSuggestions) ? normStrings(raw.unitSuggestions) : def.unitSuggestions,
-        templates: Array.isArray(raw.templates) ? normTemplates(raw.templates) : def.templates
-      };
-    }
-
-    async function flushSettingsToCloud() {
-      if (!fbDb || !fbUser || currentUserRole === 'blocked' || _isApplyingCloudSettings) return;
+    window.saveSettingsToCloud = async function () {
+      if (!fbDb || !fbUser || isApplyingSharedSnapshot) return;
       try {
-        const settingsRef = doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app');
-        const cleanName = (fbUser.displayName || '').trim() || (fbUser.email ? fbUser.email.split('@')[0] : 'User');
-        const normalizedMaster = normalizeMasterDataForSync(masterData);
-        masterData = normalizedMaster;
-        try { localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(masterData)); } catch (_) {}
-
+        const sharedRef = doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app');
         const payload = {
-          masterData: normalizedMaster,
+          masterData,
           excelColors,
           geminiApiKey: window._cloudGeminiKey || '',
-          logoDataUrl: logoDataUrl || '',
           updatedAt: new Date().toISOString(),
-          updatedBy: cleanName,
-          updatedByEmail: fbUser.email || '',
-          updatedByUid: fbUser.uid
+          updatedBy: fbUser.email || fbUser.uid
         };
-        await setDoc(settingsRef, payload, { merge: true });
+        await setDoc(sharedRef, payload, { merge: true });
       } catch (err) {
         console.error('saveSettingsToCloud error:', err);
-        showToast('Gagal sinkron pengaturan ke cloud: ' + (err?.message || err));
       }
-    }
-
-    window.saveSettingsToCloud = function (immediate = false) {
-      if (!fbDb || !fbUser || currentUserRole === 'blocked' || _isApplyingCloudSettings) return;
-      clearTimeout(_settingsSaveTimer);
-      if (immediate) {
-        return flushSettingsToCloud();
-      }
-      _settingsSaveTimer = setTimeout(() => {
-        flushSettingsToCloud();
-      }, 350);
     };
 
-    function subscribeSharedSettings() {
-      stopSettingsListener();
-      if (!fbDb || !fbUser) return;
-
-      const settingsRef = doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app');
-      unsubSettings = onSnapshot(settingsRef, (snap) => {
-        if (!snap.exists()) {
-          // Jika dokumen shared_settings belum ada di Firestore, otomatis inisialisasi dari data saat ini
-          flushSettingsToCloud();
-          return;
-        }
+    function subscribeGlobalSettings() {
+      if (typeof unsubGlobalSettings === 'function') {
+        unsubGlobalSettings();
+        unsubGlobalSettings = null;
+      }
+      if (!fbDb) return;
+      const sharedRef = doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app');
+      unsubGlobalSettings = onSnapshot(sharedRef, (snap) => {
+        if (!snap.exists()) return;
         const d = snap.data() || {};
-        _isApplyingCloudSettings = true;
+        isApplyingSharedSnapshot = true;
         try {
           if (d.masterData) {
-            masterData = normalizeMasterDataForSync(d.masterData);
-            try { localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(masterData)); } catch (_) {}
+            masterData = { ...getDefaultMasterData(), ...d.masterData };
           }
           if (d.excelColors) {
             excelColors = { ...getDefaultExcelColors(), ...d.excelColors };
-            try { localStorage.setItem(COLORS_STORAGE_KEY, JSON.stringify(excelColors)); } catch (_) {}
-          }
-          if (typeof d.logoDataUrl === 'string' && d.logoDataUrl !== logoDataUrl) {
-            logoDataUrl = d.logoDataUrl;
-            try { localStorage.setItem(LOGO_STORAGE_KEY, logoDataUrl); } catch (_) {}
-            if (typeof renderLogoPreview === 'function') renderLogoPreview();
           }
           if (typeof d.geminiApiKey === 'string') {
             window._cloudGeminiKey = d.geminiApiKey;
           }
+          applySettingsToUI();
         } finally {
-          _isApplyingCloudSettings = false;
+          isApplyingSharedSnapshot = false;
+        }
+      }, (err) => console.error('shared_settings/app snapshot error:', err));
+    }
+
+    async function loadSettingsFromCloud(uid) {
+      if (!fbDb || !uid) return;
+      try {
+        const sharedRef = doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app');
+        const sharedSnap = await getDoc(sharedRef);
+        const userSnap = await getDoc(doc(fbDb, 'artifacts', APP_ID, 'users', uid, 'settings', 'app'));
+
+        const sData = sharedSnap.exists() ? (sharedSnap.data() || {}) : {};
+        const uData = userSnap.exists() ? (userSnap.data() || {}) : {};
+
+        // Gabungkan shared_settings/app + data lama milik user ini (jika ada) agar tidak ada yang hilang
+        const sm = sData.masterData || getDefaultMasterData();
+        const um = uData.masterData || {};
+
+        const mergedMaster = {
+          categorySuggestions: mergeUniqueStrings([sm.categorySuggestions, um.categorySuggestions, masterData.categorySuggestions]),
+          subjectSuggestions: mergeUniqueStrings([sm.subjectSuggestions, um.subjectSuggestions, masterData.subjectSuggestions]),
+          noteSuggestions: mergeUniqueStrings([sm.noteSuggestions, um.noteSuggestions, masterData.noteSuggestions]),
+          unitSuggestions: mergeUniqueStrings([sm.unitSuggestions, um.unitSuggestions, masterData.unitSuggestions]),
+          templates: mergeTemplates([sm.templates, um.templates, masterData.templates])
+        };
+
+        const mergedColors = {
+          ...getDefaultExcelColors(),
+          ...(uData.excelColors || {}),
+          ...(sData.excelColors || {})
+        };
+        const mergedApiKey = sData.geminiApiKey || uData.geminiApiKey || window._cloudGeminiKey || '';
+
+        masterData = mergedMaster;
+        excelColors = mergedColors;
+        window._cloudGeminiKey = mergedApiKey;
+
+        // Seed / migrasi ke shared_settings/app hanya jika belum ada atau ada data lama dari user
+        if (!sharedSnap.exists() || userSnap.exists()) {
+          await setDoc(sharedRef, {
+            masterData: mergedMaster,
+            excelColors: mergedColors,
+            geminiApiKey: mergedApiKey,
+            updatedAt: new Date().toISOString(),
+            updatedBy: fbUser?.email || uid
+          }, { merge: true });
         }
 
-        if (currentPage === 'settings') {
-          const activeTag = document.activeElement?.tagName;
-          const activeInsideTemplates = document.activeElement?.closest('#templatesList');
-          renderCategorySuggestionsManager();
-          if (!(activeTag === 'INPUT' && activeInsideTemplates)) {
-            renderTemplatesManager();
+        // Jika ADMIN, otomatis tarik & gabungkan juga semua settings lama dari seluruh user di users_directory
+        if (isCurrentUserAdmin()) {
+          try {
+            const dirSnap = await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users_directory'));
+            const allMasters = [masterData];
+            let latestColors = { ...excelColors };
+            let latestKey = window._cloudGeminiKey || '';
+            for (const d of dirSnap.docs) {
+              if (d.id === uid) continue;
+              try {
+                const otherSnap = await getDoc(doc(fbDb, 'artifacts', APP_ID, 'users', d.id, 'settings', 'app'));
+                if (otherSnap.exists()) {
+                  const od = otherSnap.data() || {};
+                  if (od.masterData) allMasters.push(od.masterData);
+                  if (!sData.excelColors && od.excelColors) latestColors = { ...latestColors, ...od.excelColors };
+                  if (!latestKey && od.geminiApiKey) latestKey = od.geminiApiKey;
+                }
+              } catch (_) {}
+            }
+            if (allMasters.length > 1) {
+              masterData = {
+                categorySuggestions: mergeUniqueStrings(allMasters.map(x => x.categorySuggestions)),
+                subjectSuggestions: mergeUniqueStrings(allMasters.map(x => x.subjectSuggestions)),
+                noteSuggestions: mergeUniqueStrings(allMasters.map(x => x.noteSuggestions)),
+                unitSuggestions: mergeUniqueStrings(allMasters.map(x => x.unitSuggestions)),
+                templates: mergeTemplates(allMasters.map(x => x.templates))
+              };
+              excelColors = latestColors;
+              window._cloudGeminiKey = latestKey;
+              await setDoc(sharedRef, {
+                masterData,
+                excelColors,
+                geminiApiKey: window._cloudGeminiKey,
+                updatedAt: new Date().toISOString(),
+                updatedBy: 'admin_merge_' + (fbUser?.email || uid)
+              }, { merge: true });
+            }
+          } catch (mergeErr) {
+            console.warn('Merge all users settings skipped:', mergeErr?.message || mergeErr);
           }
-          renderSimpleSuggestionsManager('subjectSuggestions', 'subjectSuggestionsList');
-          renderSimpleSuggestionsManager('noteSuggestions', 'noteSuggestionsList');
-          renderSimpleSuggestionsManager('unitSuggestions', 'unitSuggestionsList');
-          renderExcelColorsManager();
-          const k = document.getElementById('geminiApiKeyInput');
-          if (k && document.activeElement !== k) k.value = window._cloudGeminiKey || '';
         }
-      }, (err) => {
-        console.error('subscribeSharedSettings error:', err);
-      });
+
+        applySettingsToUI();
+        subscribeGlobalSettings();
+      } catch (err) {
+        console.error('loadSettingsFromCloud error:', err);
+      }
     }
 
     // --- REGISTER USER & FIRST-USER-IS-ADMIN LOGIC ---
@@ -4103,63 +4104,6 @@ ${rows.join('\n')}`;
       }
     };
 
-    // --- SHARE TO USER (PEOPLE ICON) ---
-    window.openSharePeopleModal = async function (rabId) {
-      const target = rabDatabase.find(r => r.id === rabId);
-      if (!target || !fbDb || !fbUser) return showToast('Login Google terlebih dahulu.');
-      activeSharePeopleRabId = rabId;
-      document.getElementById('sharePeopleRabTitle').textContent = target.fileName || target.title || 'RAB';
-      const listEl = document.getElementById('sharePeopleUserList');
-      listEl.innerHTML = `<div class="text-xs text-zinc-400">Memuat daftar user...</div>`;
-      document.getElementById('sharePeopleModal')?.classList.remove('hidden');
-
-      try {
-        const snap = await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users_directory'));
-        const sharedSet = new Set(Array.isArray(target.sharedWith) ? target.sharedWith : []);
-        const rows = [];
-        snap.forEach(d => {
-          const u = { uid: d.id, ...d.data() };
-          if (u.uid === fbUser.uid || u.uid === target.ownerId) return;
-          const cleanShareName = (u.displayName || '').trim() && !(u.displayName || '').includes('@')
-            ? u.displayName.trim()
-            : (u.email ? u.email.split('@')[0] : 'User');
-          rows.push(`
-            <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 cursor-pointer hover:border-blue-500/40 transition">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <input type="checkbox" class="share-user-checkbox w-4 h-4 accent-blue-600" value="${u.uid}" ${sharedSet.has(u.uid) ? 'checked' : ''} />
-                <div class="min-w-0">
-                  <p class="text-xs font-semibold text-zinc-900 dark:text-white truncate">${escapeAttr(cleanShareName)}</p>
-                </div>
-              </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${u.role === 'admin' ? 'bg-amber-500/15 text-amber-500' : 'bg-blue-500/15 text-blue-500'}">${escapeAttr(u.role || 'crew')}</span>
-            </label>
-          `);
-        });
-        listEl.innerHTML = rows.length ? rows.join('') : `<div class="text-xs text-zinc-500 text-center py-3">Belum ada user lain terdaftar.</div>`;
-      } catch (err) {
-        listEl.innerHTML = `<div class="text-xs text-red-500">${escapeAttr(err.message)}</div>`;
-      }
-    };
-    window.closeSharePeopleModal = function () {
-      document.getElementById('sharePeopleModal')?.classList.add('hidden');
-      activeSharePeopleRabId = '';
-    };
-    window.saveSharePeople = async function () {
-      const target = rabDatabase.find(r => r.id === activeSharePeopleRabId);
-      if (!target || !fbDb) return;
-      const checked = Array.from(document.querySelectorAll('.share-user-checkbox:checked')).map(el => el.value);
-      const ownerUid = target.ownerId || fbUser.uid;
-      try {
-        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', ownerUid, 'rab_docs', target.id), { sharedWith: checked }, { merge: true });
-        target.sharedWith = checked;
-        showToast(`RAB dibagikan ke ${checked.length} user.`);
-        closeSharePeopleModal();
-        if (currentPage === 'dashboard') renderDashboard();
-      } catch (err) {
-        showToast('Gagal menyimpan share: ' + err.message);
-      }
-    };
-
     // --- SHARE / EXPORT MODAL (EXCEL / PDF / EXCEL BY WA) ---
     window.openShareExportModal = function (rabId) {
       const target = rabDatabase.find(r => r.id === rabId);
@@ -4233,10 +4177,11 @@ ${rows.join('\n')}`;
       if (currentPage === 'dashboard') renderDashboard();
     }
 
-    // --- LOAD RAB DOCS (ADMIN: SEMUA, CREW: MILIK SENDIRI + SHARED) ---
+    // --- LOAD RAB DOCS (ADMIN: SEMUA, CREW: MILIK SENDIRI + SHARED + HASIL EDIT BALIK) ---
     function subscribeRabDocs() {
       stopCloudListener();
       if (!fbDb || !fbUser) return;
+
       if (isCurrentUserAdmin()) {
         const qRef = query(collectionGroup(fbDb, 'rab_docs'));
         unsubSnapshot = onSnapshot(qRef, (snap) => {
@@ -4249,27 +4194,16 @@ ${rows.join('\n')}`;
           if (currentPage === 'dashboard') renderDashboard();
         }, (err) => console.error('Admin snapshot error:', err));
       } else {
-        // Crew: gabungkan RAB milik sendiri + RAB yang di-share ke uid-nya
         const ownRef = collection(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs');
-        const sharedRef = query(collectionGroup(fbDb, 'rab_docs'), where('sharedWith', 'array-contains', fbUser.uid));
-        let ownDocs = [];
-        let sharedDocs = [];
-        const mergeAndRender = () => {
-          const map = new Map();
-          ownDocs.forEach(d => map.set(d.id, d));
-          sharedDocs.forEach(d => map.set(d.id, d));
-          rabDatabase = Array.from(map.values()).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+        unsubSnapshot = onSnapshot(ownRef, (snap) => {
+          const ownDocs = [];
+          snap.forEach(d => ownDocs.push({ id: d.id, ...d.data() }));
+          ownDocs.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+          rabDatabase = ownDocs;
           const badge = document.getElementById('navRabCountBadge');
           if (badge) badge.textContent = rabDatabase.length;
           if (currentPage === 'dashboard') renderDashboard();
-        };
-        const u1 = onSnapshot(ownRef, (snap) => {
-          ownDocs = []; snap.forEach(d => ownDocs.push({ id: d.id, ...d.data() })); mergeAndRender();
-        });
-        const u2 = onSnapshot(sharedRef, (snap) => {
-          sharedDocs = []; snap.forEach(d => sharedDocs.push({ id: d.id, ...d.data() })); mergeAndRender();
-        }, () => {});
-        unsubSnapshot = () => { u1(); u2(); };
+        }, (err) => console.error('Own docs snapshot error:', err));
       }
     }
 
@@ -4312,8 +4246,8 @@ ${rows.join('\n')}`;
           applyAuthGateUI();
           if (currentUserRole === 'blocked') return;
 
+          await loadSettingsFromCloud(fbUser.uid);
           resetMemoryForUserSwitch();
-          subscribeSharedSettings();
           updateCloudStatusUI(`Terhubung (${fbUser.email}) • ${currentUserRole.toUpperCase()}`, 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500');
           subscribeRabDocs();
           if (isCurrentUserAdmin()) refreshCrewList();
@@ -4369,12 +4303,7 @@ ${rows.join('\n')}`;
           localStorage.removeItem(DB_STORAGE_KEY);
           localStorage.removeItem(STORAGE_KEY);
           localStorage.removeItem(ADJ_STORAGE_KEY);
-          localStorage.removeItem(MASTER_STORAGE_KEY);
-          localStorage.removeItem(COLORS_STORAGE_KEY);
         } catch (_) {}
-        masterData = getDefaultMasterData();
-        excelColors = getDefaultExcelColors();
-        window._cloudGeminiKey = '';
         const badge = document.getElementById('navRabCountBadge');
         if (badge) badge.textContent = '0';
         setAuthError('');
@@ -4424,18 +4353,24 @@ ${rows.join('\n')}`;
 
     let isSavingToDb = false;
     const origSaveDb = window.saveCurrentToDatabase;
+
     window.saveCurrentToDatabase = async function () {
-      if (!fbUser || currentUserRole === 'blocked') return showToast('Login Google terlebih dahulu untuk menyimpan.');
+      if (!fbUser || currentUserRole === 'blocked') {
+        return showToast('Login Google terlebih dahulu untuk menyimpan.');
+      }
       if (isSavingToDb) return;
       isSavingToDb = true;
+
       try {
+        const cleanDisplayName = (fbUser.displayName || '').trim() || (fbUser.email ? fbUser.email.split('@')[0] : 'User');
         const prevId = state.dbId;
         const prevEntry = rabDatabase.find(r => r.id === prevId);
+
+        // Deteksi apakah dokumen yang sedang diedit adalah dokumen share milik user lain
         const isSharedForeignEdit = !!(
           prevEntry &&
           prevEntry.ownerId &&
-          prevEntry.ownerId !== fbUser.uid &&
-          !isCurrentUserAdmin()
+          prevEntry.ownerId !== fbUser.uid
         );
 
         const originMeta = isSharedForeignEdit
@@ -4454,39 +4389,45 @@ ${rows.join('\n')}`;
                 }
               : null);
 
-        const cleanDisplayName = (fbUser.displayName || '').trim() || (fbUser.email ? fbUser.email.split('@')[0] : 'User');
-        let targetDocId = prevId;
         let isNewEditCopy = false;
-
-        // Jika mengedit data share milik user lain, buat dokumen baru agar data asal TIDAK terhapus/tertimpa
         if (isSharedForeignEdit) {
           const baseOriginId = prevEntry.originDocId || prevEntry.id;
-          const deterministicCopyId = `edit_${fbUser.uid}_${baseOriginId}`;
           const existingCopy = rabDatabase.find(
-            r => r.id === deterministicCopyId || (r.ownerId === fbUser.uid && r.originDocId === baseOriginId)
+            r => r.ownerId === fbUser.uid && r.originDocId === baseOriginId
           );
           if (existingCopy) {
-            targetDocId = existingCopy.id;
+            state.dbId = existingCopy.id;
           } else {
-            targetDocId = deterministicCopyId;
+            state.dbId = `edit_${fbUser.uid}_${baseOriginId}`;
             isNewEditCopy = true;
-            state.fileName = `${state.fileName || prevEntry.fileName || 'RAB'} (Edit ${cleanDisplayName})`;
+            const baseFileName = (state.fileName || prevEntry.fileName || 'RAB').replace(/\s*\(Edit .*\)$/i, '');
+            state.fileName = `${baseFileName} (Edit ${cleanDisplayName})`;
           }
-          state.dbId = targetDocId;
+          // Pertahankan origin untuk edit-edit berikutnya
+          state.shareOrigin = {
+            docId: originMeta.originDocId,
+            ownerId: originMeta.originOwnerId,
+            ownerName: originMeta.originOwnerName,
+            ownerEmail: originMeta.originOwnerEmail
+          };
         }
 
+        // Simpan ke local state & rabDatabase dengan ID baru (dokumen asal tidak tersentuh)
         await origSaveDb();
 
         if (!fbDb || !fbUser) return;
         const entry = rabDatabase.find(r => r.id === state.dbId);
         if (!entry) return;
 
-        // 1. Simpan dokumen milik user yang sedang mengedit
+        const { doc, setDoc } = window._fbModules;
+
         entry.id = state.dbId;
         entry.data.dbId = state.dbId;
         entry.ownerId = isSharedForeignEdit ? fbUser.uid : (entry.ownerId || fbUser.uid);
         entry.ownerEmail = isSharedForeignEdit ? (fbUser.email || '') : (entry.ownerEmail || fbUser.email || '');
-        entry.ownerName = isSharedForeignEdit ? cleanDisplayName : ((entry.ownerName && !entry.ownerName.includes('@')) ? entry.ownerName : cleanDisplayName);
+        entry.ownerName = isSharedForeignEdit
+          ? cleanDisplayName
+          : ((entry.ownerName && !entry.ownerName.includes('@')) ? entry.ownerName : cleanDisplayName);
 
         if (originMeta) {
           entry.originDocId = originMeta.originDocId;
@@ -4498,66 +4439,67 @@ ${rows.join('\n')}`;
 
         entry.sharedWith = Array.from(new Set([
           ...(Array.isArray(entry.sharedWith) ? entry.sharedWith : []),
-          ...(originMeta?.originOwnerId ? [originMeta.originOwnerId] : [])
+          ...(originMeta?.originOwnerId && originMeta.originOwnerId !== fbUser.uid ? [originMeta.originOwnerId] : [])
         ]));
         entry.updatedAt = new Date().toISOString();
 
-        try {
-          await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', entry.ownerId, 'rab_docs', entry.id), entry, { merge: true });
+        // 1. Simpan salinan milik user yang mengedit
+        await setDoc(
+          doc(fbDb, 'artifacts', APP_ID, 'users', entry.ownerId, 'rab_docs', entry.id),
+          entry,
+          { merge: true }
+        );
 
-          // 2. Auto-share balik ke user asal sebagai dokumen baru terpisah (tidak menimpa data asli)
-          if (originMeta && originMeta.originOwnerId && originMeta.originOwnerId !== fbUser.uid) {
-            const returnDocId = `return_${originMeta.originDocId}_${fbUser.uid}`;
-            const returnEntry = {
-              ...JSON.parse(JSON.stringify(entry)),
-              id: returnDocId,
-              data: { ...JSON.parse(JSON.stringify(entry.data)), dbId: returnDocId },
-              fileName: `${entry.fileName} — dari ${cleanDisplayName}`,
-              ownerId: originMeta.originOwnerId,
-              editorId: fbUser.uid,
-              editorName: cleanDisplayName,
-              editorEmail: fbUser.email || '',
-              isReturnedEdit: true,
-              sourceCopyId: entry.id,
-              sharedWith: [fbUser.uid],
-              updatedAt: new Date().toISOString()
-            };
+        // 2. Auto-share balik ke user asal sebagai dokumen terpisah (tidak menimpa dokumen asli)
+        if (originMeta && originMeta.originOwnerId && originMeta.originOwnerId !== fbUser.uid) {
+          const returnDocId = `return_${originMeta.originDocId}_${fbUser.uid}`;
+          const returnEntry = {
+            ...JSON.parse(JSON.stringify(entry)),
+            id: returnDocId,
+            data: { ...JSON.parse(JSON.stringify(entry.data)), dbId: returnDocId },
+            fileName: `${entry.fileName} — dari ${cleanDisplayName}`,
+            ownerId: originMeta.originOwnerId,
+            editorId: fbUser.uid,
+            editorName: cleanDisplayName,
+            editorEmail: fbUser.email || '',
+            isReturnedEdit: true,
+            isEditedFromShare: true,
+            sourceCopyId: entry.id,
+            sharedWith: [fbUser.uid],
+            updatedAt: new Date().toISOString()
+          };
 
-            await setDoc(
-              doc(fbDb, 'artifacts', APP_ID, 'users', originMeta.originOwnerId, 'rab_docs', returnDocId),
-              returnEntry,
-              { merge: true }
-            );
-            showToast(isNewEditCopy
-              ? 'Disimpan sebagai data baru & otomatis di-share balik ke user asal.'
-              : 'Perubahan tersimpan & otomatis tersinkron ke user asal.');
-          }
-        } catch (err) {
-          console.error('Firestore save error:', err);
-          showToast('Gagal simpan ke Firestore: ' + (err?.message || err));
+          await setDoc(
+            doc(fbDb, 'artifacts', APP_ID, 'users', originMeta.originOwnerId, 'rab_docs', returnDocId),
+            returnEntry,
+            { merge: true }
+          );
+
+          showToast(isNewEditCopy
+            ? 'Disimpan sebagai data baru & otomatis di-share balik ke user asal.'
+            : 'Perubahan tersimpan & otomatis tersinkron ke user asal.');
         }
+
+        if (currentPage === 'dashboard') renderDashboard();
+        renderMeta();
+      } catch (err) {
+        console.error('Firestore save/auto-share error:', err);
+        showToast('Gagal simpan/auto-share: ' + (err?.message || err));
       } finally {
         isSavingToDb = false;
       }
     };
 
-    const origDeleteDb = window.deleteRabFromDatabase;
-    window.deleteRabFromDatabase = async function (id) {
-      const target = rabDatabase.find(r => r.id === id);
-      origDeleteDb(id);
-      if (fbDb && fbUser && target) {
-        const ownerUid = target.ownerId || fbUser.uid;
-        try { await deleteDoc(doc(fbDb, 'artifacts', APP_ID, 'users', ownerUid, 'rab_docs', id)); } catch (err) { console.error(err); }
+    // AUTO-INIT Firebase saat halaman pertama kali dibuka agar sesi login langsung aktif
+    (async () => {
+      try {
+        const saved = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
+        await initFirebase(saved ? JSON.parse(saved) : DEFAULT_FIREBASE_CONFIG);
+      } catch (err) {
+        console.error('Auto initFirebase error:', err);
       }
-    };
+    })();
 
-    applyAuthGateUI();
-    const savedCfg = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
-    if (savedCfg) {
-      try { await initFirebase(JSON.parse(savedCfg)); } catch (_) { await initFirebase(DEFAULT_FIREBASE_CONFIG); }
-    } else {
-      await initFirebase(DEFAULT_FIREBASE_CONFIG);
-    }
   </script>
 </body>
 </html>
