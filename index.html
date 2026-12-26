@@ -1043,7 +1043,7 @@
     })();
     function saveExcelColors() {
       try { localStorage.setItem(COLORS_STORAGE_KEY, JSON.stringify(excelColors)); } catch (e) {}
-      if (typeof window.saveSettingsToCloud === 'function') window.saveSettingsToCloud();
+      if (typeof window.saveSettingsToCloud === 'function') window.saveSettingsToCloud(true);
     }
     function hexToArgb(hex, fallback = 'FFFFFFFF') {
       const clean = String(hex || '').replace('#', '').trim();
@@ -1265,7 +1265,7 @@
     }
     function saveMasterData() {
       try { localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(masterData)); } catch (e) {}
-      if (typeof window.saveSettingsToCloud === 'function') window.saveSettingsToCloud();
+      if (typeof window.saveSettingsToCloud === 'function') window.saveSettingsToCloud(true);
     }
 
     function autoLearnSuggestion(key, value) {
@@ -4223,8 +4223,6 @@ ${rows.join('\n')}`;
     };
 
     function resetMemoryForUserSwitch() {
-      masterData = getDefaultMasterData();
-      excelColors = getDefaultExcelColors();
       undoStack = [];
       redoStack = [];
       updateHistoryButtons();
@@ -4314,8 +4312,8 @@ ${rows.join('\n')}`;
           applyAuthGateUI();
           if (currentUserRole === 'blocked') return;
 
-          subscribeSharedSettings();
           resetMemoryForUserSwitch();
+          subscribeSharedSettings();
           updateCloudStatusUI(`Terhubung (${fbUser.email}) • ${currentUserRole.toUpperCase()}`, 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500');
           subscribeRabDocs();
           if (isCurrentUserAdmin()) refreshCrewList();
