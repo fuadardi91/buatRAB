@@ -2013,6 +2013,17 @@
       document.getElementById('previewModal')?.classList.remove('hidden');
     }
 
+    async function getExcelLogoSize(dataUrl, maxHeight = 100) {
+      const dimensions = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve({ width: img.naturalWidth || img.width, height: img.naturalHeight || img.height });
+        img.onerror = () => reject(new Error('Logo tidak dapat dibaca untuk export Excel.'));
+        img.src = dataUrl;
+      });
+      const scale = Math.min(1, maxHeight / dimensions.height);
+      return { width: dimensions.width * scale, height: dimensions.height * scale };
+    }
+
     async function exportAdjXlsx() {
       const isRap = adjState.mode === 'rap';
       const adjSheets = adjState.sheets || [];
@@ -2020,6 +2031,7 @@
 
       try {
         const wb = new ExcelJS.Workbook();
+        const logoExcelSize = logoDataUrl ? await getExcelLogoSize(logoDataUrl) : null;
         let sharedLogoId = null;
         if (logoDataUrl) {
           const isPng = logoDataUrl.includes('image/png');
@@ -2042,16 +2054,16 @@
             { key: 'M', width: 19 },  { key: 'N', width: 19 }
           ];
           if (sharedLogoId !== null) {
-            ws.addImage(sharedLogoId, { tl: { col: 0.1, row: 0.2 }, ext: { width: 185, height: 68 } });
+            ws.addImage(sharedLogoId, { tl: { col: 0, row: 0 }, ext: logoExcelSize });
           }
-          ws.mergeCells('C6:N6');
-          const tc = ws.getCell('C6');
+          ws.mergeCells('B6:N6');
+          const tc = ws.getCell('B6');
           tc.value = m.title || adjState.fileName || '';
           tc.font = { name: 'Calibri', size: 16, bold: true, color: { argb: hexToArgb(excelColors.titleText, 'FF000000') } };
           tc.alignment = { horizontal: 'left', vertical: 'middle' };
 
-          ws.getCell('C7').value = 'Venue'; ws.getCell('D7').value = ': ' + (m.venue || '');
-          ws.getCell('C8').value = 'Date'; ws.getCell('D8').value = ': ' + (m.date || '');
+          ws.getCell('B7').value = 'Venue'; ws.getCell('C7').value = ': ' + (m.venue || '');
+          ws.getCell('B8').value = 'Date'; ws.getCell('C8').value = ': ' + (m.date || '');
 
           ['A10:A11','B10:C11','D10:D11','E10:F11','G10:H11','I10:I11','J10:J11','K10:K11','L10:L11','M10:M11','N10:N11'].forEach(rg => ws.mergeCells(rg));
           [
@@ -3534,6 +3546,7 @@
     async function exportXlsx() {
       try {
         const wb = new ExcelJS.Workbook();
+        const logoExcelSize = logoDataUrl ? await getExcelLogoSize(logoDataUrl) : null;
         let sharedLogoId = null;
         if (logoDataUrl) {
           const isPng = logoDataUrl.includes('image/png');
@@ -3554,15 +3567,15 @@
             { key: 'I', width: 17 }, { key: 'J', width: 18 }, { key: 'K', width: 20 }
           ];
           if (sharedLogoId !== null) {
-            ws.addImage(sharedLogoId, { tl: { col: 0.1, row: 0.2 }, ext: { width: 185, height: 68 } });
+            ws.addImage(sharedLogoId, { tl: { col: 0, row: 0 }, ext: logoExcelSize });
           }
-          ws.mergeCells('C6:K6');
-          const tc = ws.getCell('C6'); tc.value = m.title || '';
+          ws.mergeCells('B6:K6');
+          const tc = ws.getCell('B6'); tc.value = m.title || '';
           tc.font = { name: 'Calibri', size: 16, bold: true, color: { argb: hexToArgb(excelColors.titleText, 'FF000000') } };
           tc.alignment = { horizontal: 'left', vertical: 'middle' };
 
-          ws.getCell('C7').value = 'Venue'; ws.getCell('D7').value = ': ' + (m.venue || '');
-          ws.getCell('C8').value = 'Date'; ws.getCell('D8').value = ': ' + (m.date || '');
+          ws.getCell('B7').value = 'Venue'; ws.getCell('C7').value = ': ' + (m.venue || '');
+          ws.getCell('B8').value = 'Date'; ws.getCell('C8').value = ': ' + (m.date || '');
 
           ['A10:A11','B10:C11','D10:D11','E10:F11','G10:H11','I10:I11','J10:J11','K10:K11'].forEach(rg => ws.mergeCells(rg));
           [['A10','No'],['B10','Subject'],['D10','Notes'],['E10','Qty'],['G10','Freq'],['I10','Unit'],['J10','Sub Total'],['K10','Total']].forEach(([coord, text]) => {
@@ -4625,6 +4638,7 @@ Data Excel: ${JSON.stringify(serializedSheets).slice(0, 120000)}`;
       }
 
       const wb = new ExcelJS.Workbook();
+      const logoExcelSize = logoDataUrl ? await getExcelLogoSize(logoDataUrl) : null;
       let sharedLogoId = null;
       if (logoDataUrl) {
         const isPng = logoDataUrl.includes('image/png');
@@ -4646,13 +4660,13 @@ Data Excel: ${JSON.stringify(serializedSheets).slice(0, 120000)}`;
           { key: 'I', width: 17 }, { key: 'J', width: 18 }, { key: 'K', width: 20 }
         ];
         if (sharedLogoId !== null) {
-          ws.addImage(sharedLogoId, { tl: { col: 0.1, row: 0.2 }, ext: { width: 185, height: 68 } });
+          ws.addImage(sharedLogoId, { tl: { col: 0, row: 0 }, ext: logoExcelSize });
         }
-        ws.mergeCells('C6:K6');
-        const tc = ws.getCell('C6'); tc.value = m.title || '';
+        ws.mergeCells('B6:K6');
+        const tc = ws.getCell('B6'); tc.value = m.title || '';
         tc.font = { name: 'Calibri', size: 16, bold: true, color: { argb: hexToArgb(excelColors.titleText, 'FF000000') } };
-        ws.getCell('C7').value = 'Venue'; ws.getCell('D7').value = ': ' + (m.venue || '');
-        ws.getCell('C8').value = 'Date'; ws.getCell('D8').value = ': ' + (m.date || '');
+        ws.getCell('B7').value = 'Venue'; ws.getCell('C7').value = ': ' + (m.venue || '');
+        ws.getCell('B8').value = 'Date'; ws.getCell('C8').value = ': ' + (m.date || '');
         ['A10:A11','B10:C11','D10:D11','E10:F11','G10:H11','I10:I11','J10:J11','K10:K11'].forEach(rg => ws.mergeCells(rg));
         [['A10','No'],['B10','Subject'],['D10','Notes'],['E10','Qty'],['G10','Freq'],['I10','Unit'],['J10','Sub Total'],['K10','Total']].forEach(([coord, text]) => {
           const c = ws.getCell(coord); c.value = text;
