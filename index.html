@@ -161,7 +161,7 @@
         </div>
         <div class="sb-brand-text min-w-0">
           <h1 class="text-sm font-bold tracking-tight text-zinc-900 dark:text-white leading-tight truncate">RAB Studio</h1>
-          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">XLSX Presisi & Auto-Spec</p>
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">Simplemice EO</p>
         </div>
       </div>
 
@@ -2150,8 +2150,8 @@
             catNewCells.push(`N${catRow}`);
             totalOldVal += catOldSum;
             totalNewVal += catNewSum;
+            ws.getRow(row).height = 7.5; // kecilkan baris kosong separator tepat setelah item kategori
             row++;
-            ws.getRow(row).height = 7.5; // separator antar kategori: 50% dari default 15pt
           });
 
           const usePpn = m.includePpn !== false;
@@ -3633,8 +3633,8 @@
             totalCell.value = endItemRow >= startItemRow ? { formula: `SUM(J${startItemRow}:J${endItemRow})`, result: calcCategoryTotal(cat) } : 0;
             totalCell.numFmt = rpFmt;
             catCells.push(`K${catRow}`);
+            ws.getRow(row).height = 7.5; // kecilkan baris kosong separator tepat setelah item kategori
             row++;
-            ws.getRow(row).height = 7.5; // separator antar kategori: 50% dari default 15pt
           });
 
           const usePpn = m.includePpn !== false;
@@ -4712,8 +4712,8 @@ Data Excel: ${JSON.stringify(serializedSheets).slice(0, 120000)}`;
           totalCell.value = endItemRow >= startItemRow ? { formula: `SUM(J${startItemRow}:J${endItemRow})`, result: calcCategoryTotal(cat) } : 0;
           totalCell.numFmt = rpFmt;
           catCells.push(`K${catRow}`);
+          ws.getRow(row).height = 7.5; // kecilkan baris kosong separator tepat setelah item kategori
           row++;
-          ws.getRow(row).height = 7.5; // separator antar kategori: 50% dari default 15pt
         });
         const usePpn = m.includePpn !== false;
         const ppnRate = (Number(m.ppnPercent) || 0) / 100;
