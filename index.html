@@ -3046,6 +3046,59 @@
       state.categories = state.categories.filter(c => c.id !== catId);
       saveState(); pushHistory(prev); renderCategories(); renderSummary();
     }
+
+    // Navigasi antar kolom dengan panah kiri/kanan:
+    // kanan berpindah saat caret berada di akhir teks, kiri saat di awal teks.
+    // Fokus tujuan selalu ditempatkan di akhir (kanan) atau awal (kiri).
+    document.addEventListener('keydown', function(e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+
+      const current = e.target;
+      if (!(current instanceof HTMLInputElement)) return;
+      if (!current.closest('#editor') && !current.closest('#rabEditor') &&
+          !current.closest('[data-editor]') && !current.closest('tbody')) return;
+      if (current.disabled || current.readOnly) return;
+
+      const row = current.closest('tr');
+      if (!row) return;
+
+      const fields = Array.from(row.querySelectorAll('input:not([type="hidden"]):not(:disabled)'))
+        .filter(el => el.offsetParent !== null);
+      const currentIndex = fields.indexOf(current);
+      if (currentIndex < 0) return;
+
+      let atBoundary = false;
+      try {
+        const start = current.selectionStart;
+        const end = current.selectionEnd;
+        if (e.key === 'ArrowRight') {
+          atBoundary = start === end && end === current.value.length;
+        } else {
+          atBoundary = start === end && start === 0;
+        }
+      } catch (_) {
+        // Input number tidak menyediakan selectionStart; perlakukan panah
+        // sebagai perpindahan kolom agar navigasi tabel tetap konsisten.
+        atBoundary = true;
+      }
+      if (!atBoundary) return;
+
+      const nextIndex = currentIndex + (e.key === 'ArrowRight' ? 1 : -1);
+      const destination = fields[nextIndex];
+      if (!destination) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+      destination.focus();
+      try {
+        const endPos = e.key === 'ArrowRight' ? destination.value.length : 0;
+        destination.setSelectionRange(endPos, endPos);
+      } catch (_) {
+        // Selection range tidak berlaku untuk input number.
+      }
+    }, true);
+
     function handleRabEnterKey(e, role, catId, itemId, childId = '') {
       if (e.key !== 'Enter') return;
       e.preventDefault();
