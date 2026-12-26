@@ -403,7 +403,7 @@
               <img id="logoPreviewImg" src="" alt="Logo" class="hidden w-full h-full object-contain p-1" />
             </div>
             <div class="space-y-1">
-              <p class="text-xs font-semibold text-zinc-900 dark:text-white">Logo (A1:D4)</p>
+              <p class="text-xs font-semibold text-zinc-900 dark:text-white">Insert Logo</p>
               <div class="flex items-center gap-1.5">
                 <input type="file" id="logoInput" accept="image/png,image/jpeg" class="hidden" onchange="handleLogoUpload(event)" />
                 <button onclick="document.getElementById('logoInput').click()" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 transition">Upload</button>
@@ -418,7 +418,7 @@
               <input id="metaFileName" type="text" oninput="updateFileName(this.value)" placeholder="Contoh: RAB_Migas_2027" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-orange-500 focus:outline-none focus:border-orange-500" />
             </div>
             <div>
-              <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Nama Event (Row 6)</label>
+              <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Nama Event</label>
               <input id="metaTitle" type="text" oninput="updateMeta('title', this.value)" placeholder="Contoh: ADDITIONAL LEISURE & OUTBOUND" class="w-full px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-zinc-900 dark:text-white focus:outline-none focus:border-orange-500" />
             </div>
             <div>
@@ -772,7 +772,7 @@
     </div>
   </div>
 
-  <!-- SHARE EXPORT MODAL (EXCEL / PDF / EXCEL BY WA) -->
+  <!-- SHARE EXPORT MODAL (EXCEL / PDF) -->
   <div id="shareExportModal" onclick="if (event.target === this) closeShareExportModal();" class="fixed inset-0 z-[85] hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl">
       <div class="px-5 py-4 bg-zinc-50 dark:bg-[#18181b] border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
@@ -789,11 +789,6 @@
         <button onclick="doShareExport('pdf')" class="w-full py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
           <span>📄</span> Export PDF (.pdf)
         </button>
-        <button onclick="doShareExport('wa_excel')" class="w-full py-2.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1fb858] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0012.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.16 1.6 5.97L0 24l6.28-1.64a11.9 11.9 0 005.76 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.47-8.41zM12.04 21.8h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.73.98 1-3.64-.23-.37a9.86 9.86 0 01-1.51-5.24c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 012.89 6.99c0 5.45-4.44 9.85-9.9 9.85zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>
-          Share Excel by WA
-        </button>
-        <p class="text-[11px] text-zinc-400 text-center pt-1">Pada HP/browser yang mendukung Web Share API, file .xlsx langsung terlampir ke WA. Di desktop, file .xlsx otomatis diunduh & WhatsApp dibuka.</p>
       </div>
     </div>
   </div>
@@ -2408,7 +2403,7 @@
                             <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate"><span class="text-orange-500/90 font-medium">${escapeAttr(r.title || '-')}</span> • ${escapeAttr(r.venue || '-')} • ${(r.sheetCount || 1)} Sheet • Diperbarui ${new Date(r.updatedAt).toLocaleDateString('id-ID')}</p>
                           </div>
                           <div class="flex flex-wrap items-center gap-1.5">
-                            <button onclick="openShareExportModal('${r.id}')" title="Share / Export (Excel, PDF, WA)" class="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 transition">
+                            <button onclick="openShareExportModal('${r.id}')" title="Share / Export (Excel, PDF)" class="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 transition">
                               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
                             </button>
                             <button onclick="openRabFromDatabase('${r.id}')" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold transition">Buka</button>
@@ -3374,7 +3369,7 @@
               <label class="block"><span class="block text-[10px] text-zinc-500 mb-1">Harga (Rp)</span><input type="text" inputmode="numeric" value="${(Number(t.unitPrice)||0).toLocaleString('id-ID')}" placeholder="0" oninput="formatTemplatePriceInput(this,${ti})" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-right text-zinc-900 dark:text-white" /></label>
             </div>
             <div class="space-y-1.5 pl-3 border-l border-zinc-300 dark:border-zinc-700">
-              ${(t.specs || []).map((sp, si) => `<div class="grid grid-cols-12 gap-2"><input type="text" value="${escapeAttr(sp.notes)}" oninput="masterData.templates[${ti}].specs[${si}].notes=this.value; saveMasterData();" class="col-span-6 px-2.5 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" /><input type="number" value="${sp.qty}" oninput="masterData.templates[${ti}].specs[${si}].qty=Number(this.value)||1; saveMasterData();" class="col-span-2 px-2 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-center text-zinc-900 dark:text-white" /><input type="text" value="${escapeAttr(sp.unitQty)}" oninput="masterData.templates[${ti}].specs[${si}].unitQty=this.value; saveMasterData();" class="col-span-3 px-2 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" /><button onclick="removeTemplateSpec(${ti},${si})" class="col-span-1 text-red-500 text-xs">✕</button></div>`).join('')}
+              ${(t.specs || []).map((sp, si) => `<div class="grid grid-cols-12 gap-2"><input type="text" data-template-spec-notes="${ti}-${si}" value="${escapeAttr(sp.notes)}" onkeydown="if(event.key==='Enter'){addTemplateSpecAfter(event,${ti},${si});}" oninput="masterData.templates[${ti}].specs[${si}].notes=this.value; saveMasterData();" class="col-span-6 px-2.5 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" /><input type="number" value="${sp.qty}" onkeydown="if(event.key==='Enter'){addTemplateSpecAfter(event,${ti},${si});}" oninput="masterData.templates[${ti}].specs[${si}].qty=Number(this.value)||1; saveMasterData();" class="col-span-2 px-2 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-center text-zinc-900 dark:text-white" /><input type="text" value="${escapeAttr(sp.unitQty)}" onkeydown="if(event.key==='Enter'){addTemplateSpecAfter(event,${ti},${si});}" oninput="masterData.templates[${ti}].specs[${si}].unitQty=this.value; saveMasterData();" class="col-span-3 px-2 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" /><button onclick="removeTemplateSpec(${ti},${si})" class="col-span-1 text-red-500 text-xs">✕</button></div>`).join('')}
               <button onclick="addTemplateSpec(${ti})" class="text-[11px] text-orange-500 hover:underline">+ Tambah Baris Spec</button>
             </div>
           </div>
@@ -3412,6 +3407,16 @@
     function addNewTemplate() { masterData.templates.unshift({ id: uid(), subject: 'Paket Baru', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, specs: [] }); saveMasterData(); renderTemplatesManager(); }
     function deleteTemplate(ti) { masterData.templates.splice(ti, 1); saveMasterData(); renderTemplatesManager(); }
     function addTemplateSpec(ti) { masterData.templates[ti].specs.push({ notes: '', qty: 1, unitQty: 'unit' }); saveMasterData(); renderTemplatesManager(); }
+    function addTemplateSpecAfter(event, ti, si) {
+      event.preventDefault();
+      const specs = masterData.templates[ti]?.specs;
+      if (!specs) return;
+      specs.splice(si + 1, 0, { notes: '', qty: 1, unitQty: 'unit' });
+      saveMasterData();
+      renderTemplatesManager();
+      const nextInput = document.querySelector(`[data-template-spec-notes=\"${ti}-${si + 1}\"]`);
+      nextInput?.focus();
+    }
     function removeTemplateSpec(ti, si) { masterData.templates[ti].specs.splice(si, 1); saveMasterData(); renderTemplatesManager(); }
     function renderExcelColorsManager() {
       const el = document.getElementById('excelColorsForm'); if (!el) return;
