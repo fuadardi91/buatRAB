@@ -613,7 +613,7 @@
               <p class="text-xs text-zinc-500 dark:text-zinc-400">Saat dipilih di kolom Subject/Notes, harga & semua baris spesifikasi otomatis terisi.</p>
               <button onclick="addNewTemplate()" class="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs font-semibold text-white transition">+ Template Baru</button>
             </div>
-            <div id="templatesList" class="space-y-3"></div>
+            <div id="templatesList" class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start"></div>
           </div>
 
           <div id="settingsTabSubjects" class="hidden space-y-3">
@@ -3511,15 +3511,15 @@
             </div>
           </div>
           <div class="template-accordion-content ${isOpen ? '' : 'hidden'} border-t border-zinc-200 dark:border-zinc-800 p-4 space-y-3">
-            <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
-              <input type="text" value="${escapeAttr(t.subject)}" placeholder="Subject" oninput="updateTemplateDraft(${ti},'subject',this.value,this)" class="sm:col-span-2 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
-              <input type="text" value="${escapeAttr(t.notes)}" placeholder="Notes" oninput="updateTemplateDraft(${ti},'notes',this.value,this)" class="sm:col-span-2 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
-              <label class="block"><span class="block text-[10px] text-zinc-500 mb-1">Qty Item</span><input type="number" min="0" step="any" value="${t.qty ?? 1}" placeholder="1" oninput="updateTemplateDraft(${ti},'qty',this.value === '' ? '' : Number(this.value),this)" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-center text-zinc-900 dark:text-white" /></label>
-              <label class="block"><span class="block text-[10px] text-zinc-500 mb-1">Satuan Qty</span><input type="text" value="${escapeAttr(t.unitQty || 'paket')}" placeholder="paket" oninput="updateTemplateDraft(${ti},'unitQty',this.value,this)" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" /></label>
-              <label class="block"><span class="block text-[10px] text-zinc-500 mb-1">Harga (Rp)</span><input type="text" inputmode="numeric" value="${(Number(t.unitPrice)||0).toLocaleString('id-ID')}" placeholder="0" oninput="formatTemplatePriceInput(this,${ti})" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-right text-zinc-900 dark:text-white" /></label>
+            <div class="grid grid-cols-12 gap-2 items-end">
+              <input type="text" value="${escapeAttr(t.subject)}" placeholder="Subject" oninput="updateTemplateDraft(${ti},'subject',this.value,this)" class="col-span-3 min-w-0 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
+              <input type="text" value="${escapeAttr(t.notes)}" placeholder="Notes" oninput="updateTemplateDraft(${ti},'notes',this.value,this)" class="col-span-3 min-w-0 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
+              <label class="block col-span-1"><span class="block text-[10px] text-zinc-500 mb-1">Qty Item</span><input type="number" min="0" step="any" value="${t.qty ?? 1}" placeholder="1" oninput="updateTemplateDraft(${ti},'qty',this.value === '' ? '' : Number(this.value),this)" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-center text-zinc-900 dark:text-white" /></label>
+              <label class="block col-span-2"><span class="block text-[10px] text-zinc-500 mb-1">Satuan Qty</span><input type="text" value="${escapeAttr(t.unitQty || 'paket')}" placeholder="paket" oninput="updateTemplateDraft(${ti},'unitQty',this.value,this)" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" /></label>
+              <label class="block col-span-3"><span class="block text-[10px] text-zinc-500 mb-1">Harga (Rp)</span><input type="text" inputmode="numeric" value="${(Number(t.unitPrice)||0).toLocaleString('id-ID')}" placeholder="0" oninput="formatTemplatePriceInput(this,${ti})" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-right text-zinc-900 dark:text-white" /></label>
             </div>
-            <div class="space-y-1.5 pl-3 border-l border-zinc-300 dark:border-zinc-700">
-              ${(t.specs || []).map((sp, si) => `<div class="grid grid-cols-12 gap-2"><input type="text" data-template-spec-notes="${ti}-${si}" value="${escapeAttr(sp.notes)}" onkeydown="if(event.key==='Enter'){addTemplateSpecAfter(event,${ti},${si});}" oninput="updateTemplateDraftSpec(${ti},${si},'notes',this.value)" class="col-span-6 px-2.5 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" /><input type="number" value="${sp.qty}" onkeydown="if(event.key==='Enter'){addTemplateSpecAfter(event,${ti},${si});}" oninput="updateTemplateDraftSpec(${ti},${si},'qty',Number(this.value)||1)" class="col-span-2 px-2 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-center text-zinc-900 dark:text-white" /><input type="text" value="${escapeAttr(sp.unitQty)}" onkeydown="if(event.key==='Enter'){addTemplateSpecAfter(event,${ti},${si});}" oninput="updateTemplateDraftSpec(${ti},${si},'unitQty',this.value)" class="col-span-3 px-2 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" /><button onclick="removeTemplateSpec(${ti},${si})" class="col-span-1 text-red-500 text-xs">✕</button></div>`).join('')}
+            <div class="space-y-1.5 pl-2 border-l border-zinc-300 dark:border-zinc-700">
+              ${(t.specs || []).map((sp, si) => `<div class="template-spec-row grid items-center gap-1.5 rounded-lg px-1 py-1 hover:bg-zinc-100 dark:hover:bg-zinc-800/60" data-template-spec-row="${ti}-${si}" ondragover="onTemplateSpecDragOver(event)" ondragleave="this.classList.remove('drag-over-top')" ondrop="onTemplateSpecDrop(event,${ti},${si})" style="grid-template-columns:18px minmax(0,1fr) 46px minmax(62px,82px) 26px 26px"><span draggable="true" ondragstart="onTemplateSpecDragStart(event,${ti},${si})" ondragend="clearTemplateSpecDrag()" title="Tarik untuk urutkan spec" class="drag-handle text-center text-zinc-400 hover:text-orange-500">⋮⋮</span><input type="text" data-template-spec-notes="${ti}-${si}" value="${escapeAttr(sp.notes)}" onkeydown="if(event.key==='Enter'){addTemplateSpecAfter(event,${ti},${si});}" oninput="updateTemplateDraftSpec(${ti},${si},'notes',this.value)" placeholder="Spec / Notes" class="min-w-0 w-full px-2 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" /><input type="number" value="${sp.qty}" onkeydown="if(event.key==='Enter'){addTemplateSpecAfter(event,${ti},${si});}" oninput="updateTemplateDraftSpec(${ti},${si},'qty',Number(this.value)||1)" class="w-full min-w-0 px-1 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-center text-zinc-900 dark:text-white" /><input type="text" value="${escapeAttr(sp.unitQty)}" onkeydown="if(event.key==='Enter'){addTemplateSpecAfter(event,${ti},${si});}" oninput="updateTemplateDraftSpec(${ti},${si},'unitQty',this.value)" class="w-full min-w-0 px-1 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" /><button type="button" onclick="addTemplateSpecAfter(event,${ti},${si})" title="Tambah spec tepat di bawah" class="w-6 h-6 rounded text-orange-500 hover:bg-orange-500/10 font-bold">+</button><button type="button" onclick="removeTemplateSpec(${ti},${si})" title="Hapus spec" class="w-6 h-6 rounded text-red-500 hover:bg-red-500/10 text-xs">✕</button></div>`).join('')}
               <button onclick="addTemplateSpec(${ti})" class="text-[11px] text-orange-500 hover:underline">+ Tambah Baris Spec</button>
             </div>
           </div>
@@ -3603,6 +3603,39 @@
       saveMasterData();
       renderTemplatesManager();
       showToast('Template dihapus.');
+    }
+    let templateSpecDragPayload = null;
+    function onTemplateSpecDragStart(event, ti, si) {
+      templateSpecDragPayload = { ti, si };
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', `${ti}:${si}`);
+      event.currentTarget.closest('[data-template-spec-row]')?.classList.add('dragging');
+    }
+    function onTemplateSpecDragOver(event) {
+      if (!templateSpecDragPayload) return;
+      event.preventDefault();
+      event.currentTarget.classList.add('drag-over-top');
+    }
+    function onTemplateSpecDrop(event, ti, si) {
+      event.preventDefault();
+      const p = templateSpecDragPayload;
+      document.querySelectorAll('.template-spec-row').forEach(row => row.classList.remove('drag-over-top','dragging'));
+      templateSpecDragPayload = null;
+      if (!p || p.ti !== ti || p.si === si) return;
+      const specs = ensureTemplateEditorData()[ti]?.specs;
+      if (!specs) return;
+      const [moved] = specs.splice(p.si, 1);
+      const targetIndex = p.si < si ? si - 1 : si;
+      specs.splice(targetIndex, 0, moved);
+      markTemplateDraftDirty(ti);
+      renderTemplatesManager();
+      const card = document.getElementById('templatesList')?.children[ti];
+      const toggle = card?.querySelector('button[aria-expanded]');
+      if (toggle && toggle.getAttribute('aria-expanded') !== 'true') toggleTemplateAccordion(toggle);
+    }
+    function clearTemplateSpecDrag() {
+      templateSpecDragPayload = null;
+      document.querySelectorAll('.template-spec-row').forEach(row => row.classList.remove('drag-over-top','dragging'));
     }
     function addTemplateSpec(ti) {
       const t = ensureTemplateEditorData()[ti]; if (!t) return;
