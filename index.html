@@ -610,7 +610,7 @@
               <p class="text-xs text-zinc-500 dark:text-zinc-400">Saat dipilih di kolom Subject/Notes, harga & semua baris spesifikasi otomatis terisi.</p>
               <button onclick="addNewTemplate()" class="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-xs font-semibold text-white transition">+ Template Baru</button>
             </div>
-            <div id="templatesList" class="space-y-2.5"></div>
+            <div id="templatesList" class="space-y-3"></div>
           </div>
 
           <div id="settingsTabSubjects" class="hidden space-y-3">
@@ -790,7 +790,7 @@
           <span>📄</span> Export PDF (.pdf)
         </button>
         <button onclick="doShareExport('wa_excel')" class="w-full py-2.5 px-4 rounded-xl bg-[#25D366] hover:bg-[#1fb858] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0012.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.16 1.6 5.97L0 24l6.28-1.64a11.9 11.9 0 005.76 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.47-8.41zM12.04 21.8h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.73.98 1-3.64-.23-.37a9.86 9.86 0 01-1.51-5.24c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 012.89 6.99c0 5.45-4.44 9.85-9.9 9.85zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0012.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.16 1.6 5.97L0 24l6.28-1.64a11.9 11.9 0 005.76 1.47h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.47-8.41zM12.04 21.8h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.73.98 1-3.64-.23-.37a9.86 9.86 0 01-1.51-5.24c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 012.89 6.99c0 5.45-4.44 9.85-9.9 9.85zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>
           Share Excel by WA
         </button>
         <p class="text-[11px] text-zinc-400 text-center pt-1">Pada HP/browser yang mendukung Web Share API, file .xlsx langsung terlampir ke WA. Di desktop, file .xlsx otomatis diunduh & WhatsApp dibuka.</p>
@@ -3128,28 +3128,26 @@
       });
     }
     function onCatDragStart(e, catId) {
-      e.stopPropagation();
       dragPayload = { type: 'category', catId };
       e.dataTransfer.effectAllowed = 'move';
-      e.currentTarget.closest('section')?.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', catId);
+      const sec = e.target.closest('section[data-cat-id]');
+      if (sec) sec.classList.add('dragging');
     }
     function onCatDragOver(e) {
       if (!dragPayload || dragPayload.type !== 'category') return;
       e.preventDefault();
-      e.currentTarget.classList.add('drag-over-card');
+      const sec = e.currentTarget;
+      if (sec.dataset.catId !== dragPayload.catId) sec.classList.add('drag-over-card');
     }
-    function onCatDragLeave(e) {
-      e.currentTarget.classList.remove('drag-over-card');
-    }
+    function onCatDragLeave(e) { e.currentTarget.classList.remove('drag-over-card'); }
     function onCatDrop(e, targetCatId) {
-      if (!dragPayload || dragPayload.type !== 'category') return;
       e.preventDefault();
-      const fromId = dragPayload.catId;
-      clearDragStyles();
-      if (fromId === targetCatId) return;
-      const fromIdx = state.categories.findIndex(c => c.id === fromId);
+      if (!dragPayload || dragPayload.type !== 'category') return;
+      const fromIdx = state.categories.findIndex(c => c.id === dragPayload.catId);
       const toIdx = state.categories.findIndex(c => c.id === targetCatId);
-      if (fromIdx < 0 || toIdx < 0) return;
+      clearDragStyles();
+      if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return;
       const prev = snapshotState();
       const [moved] = state.categories.splice(fromIdx, 1);
       state.categories.splice(toIdx, 0, moved);
@@ -3157,365 +3155,248 @@
     }
 
     function onItemDragStart(e, catId, itemId) {
-      e.stopPropagation();
       dragPayload = { type: 'item', catId, itemId };
       e.dataTransfer.effectAllowed = 'move';
-      e.currentTarget.closest('tr')?.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', itemId);
+      const tr = e.target.closest('tr');
+      if (tr) tr.classList.add('dragging');
     }
     function onItemDragOver(e) {
-      if (!dragPayload || dragPayload.type !== 'item') return;
+      if (!dragPayload || (dragPayload.type !== 'item' && dragPayload.type !== 'child')) return;
       e.preventDefault();
-      e.stopPropagation();
       e.currentTarget.classList.add('drag-over-top');
     }
-    function onRowDragLeave(e) {
-      e.currentTarget.classList.remove('drag-over-top');
-    }
+    function onRowDragLeave(e) { e.currentTarget.classList.remove('drag-over-top'); }
     function onItemDrop(e, targetCatId, targetItemId) {
-      if (!dragPayload || dragPayload.type !== 'item') return;
       e.preventDefault();
-      e.stopPropagation();
-      const { catId: fromCatId, itemId: fromItemId } = dragPayload;
+      if (!dragPayload) return;
+      const payload = { ...dragPayload };
       clearDragStyles();
-      if (fromCatId === targetCatId && fromItemId === targetItemId) return;
-      const fromCat = state.categories.find(c => c.id === fromCatId);
-      const toCat = state.categories.find(c => c.id === targetCatId);
-      if (!fromCat || !toCat) return;
-      const fromIdx = fromCat.items.findIndex(i => i.id === fromItemId);
-      const toIdx = toCat.items.findIndex(i => i.id === targetItemId);
-      if (fromIdx < 0 || toIdx < 0) return;
-      const prev = snapshotState();
-      const [moved] = fromCat.items.splice(fromIdx, 1);
-      toCat.items.splice(toIdx, 0, moved);
-      saveState(); pushHistory(prev); renderCategories(); renderSummary();
+
+      const targetCat = state.categories.find(c => c.id === targetCatId);
+      if (!targetCat) return;
+      const toIdx = targetCat.items.findIndex(i => i.id === targetItemId);
+      if (toIdx < 0) return;
+
+      if (payload.type === 'item') {
+        const srcCat = state.categories.find(c => c.id === payload.catId);
+        if (!srcCat) return;
+        const fromIdx = srcCat.items.findIndex(i => i.id === payload.itemId);
+        if (fromIdx < 0 || (payload.catId === targetCatId && fromIdx === toIdx)) return;
+        const prev = snapshotState();
+        const [moved] = srcCat.items.splice(fromIdx, 1);
+        targetCat.items.splice(toIdx, 0, moved);
+        saveState(); pushHistory(prev); renderCategories(); renderSummary();
+      } else if (payload.type === 'child') {
+        const srcCat = state.categories.find(c => c.id === payload.catId);
+        const srcItem = srcCat?.items.find(i => i.id === payload.itemId);
+        if (!srcItem) return;
+        const cIdx = (srcItem.children || []).findIndex(ch => ch.id === payload.childId);
+        if (cIdx < 0) return;
+        const prev = snapshotState();
+        const [movedChild] = srcItem.children.splice(cIdx, 1);
+        targetCat.items[toIdx].children = targetCat.items[toIdx].children || [];
+        targetCat.items[toIdx].children.push(movedChild);
+        saveState(); pushHistory(prev); renderCategories(); renderSummary();
+      }
     }
 
     function onChildDragStart(e, catId, itemId, childId) {
-      e.stopPropagation();
       dragPayload = { type: 'child', catId, itemId, childId };
       e.dataTransfer.effectAllowed = 'move';
-      e.currentTarget.closest('tr')?.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', childId);
+      const tr = e.target.closest('tr');
+      if (tr) tr.classList.add('dragging');
     }
     function onChildDragOver(e) {
       if (!dragPayload || dragPayload.type !== 'child') return;
       e.preventDefault();
-      e.stopPropagation();
       e.currentTarget.classList.add('drag-over-top');
     }
     function onChildDrop(e, targetCatId, targetItemId, targetChildId) {
-      if (!dragPayload || dragPayload.type !== 'child') return;
       e.preventDefault();
-      e.stopPropagation();
-      const { catId: fromCatId, itemId: fromItemId, childId: fromChildId } = dragPayload;
+      if (!dragPayload || dragPayload.type !== 'child') return;
+      const payload = { ...dragPayload };
       clearDragStyles();
-      if (fromCatId !== targetCatId || fromItemId !== targetItemId || fromChildId === targetChildId) return;
-      const item = state.categories.find(c => c.id === targetCatId)?.items.find(i => i.id === targetItemId);
-      if (!item || !Array.isArray(item.children)) return;
-      const fromIdx = item.children.findIndex(ch => ch.id === fromChildId);
-      const toIdx = item.children.findIndex(ch => ch.id === targetChildId);
+
+      const srcCat = state.categories.find(c => c.id === payload.catId);
+      const srcItem = srcCat?.items.find(i => i.id === payload.itemId);
+      const targetCat = state.categories.find(c => c.id === targetCatId);
+      const targetItem = targetCat?.items.find(i => i.id === targetItemId);
+      if (!srcItem || !targetItem) return;
+
+      const fromIdx = (srcItem.children || []).findIndex(ch => ch.id === payload.childId);
+      const toIdx = (targetItem.children || []).findIndex(ch => ch.id === targetChildId);
       if (fromIdx < 0 || toIdx < 0) return;
+      if (payload.catId === targetCatId && payload.itemId === targetItemId && fromIdx === toIdx) return;
+
       const prev = snapshotState();
-      const [moved] = item.children.splice(fromIdx, 1);
-      item.children.splice(toIdx, 0, moved);
+      const [moved] = srcItem.children.splice(fromIdx, 1);
+      targetItem.children = targetItem.children || [];
+      targetItem.children.splice(toIdx, 0, moved);
       saveState(); pushHistory(prev); renderCategories(); renderSummary();
     }
 
-    function addCategory() {
-      const prev = snapshotState();
-      state.categories.push({ id: uid(), name: `KATEGORI ${state.categories.length + 1}`, items: [{ id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, children: [] }] });
-      saveState(); pushHistory(prev); renderCategories();
+    // SUGGESTIONS
+    let activeSuggestionInput = null;
+    function positionDropdown(inputEl, html) {
+      const dd = document.getElementById('suggestionDropdown');
+      if (!dd || !html) { hideSuggestions(); return; }
+      const rect = inputEl.getBoundingClientRect();
+      dd.innerHTML = html;
+      dd.classList.remove('hidden');
+      const width = Math.max(rect.width, 260);
+      dd.style.width = `${width}px`;
+      dd.style.maxHeight = '230px';
+      dd.style.left = `${Math.min(window.innerWidth - width - 12, Math.max(12, rect.left))}px`;
+      dd.style.top = `${Math.min(window.innerHeight - 245, rect.bottom + 4)}px`;
+      activeSuggestionInput = inputEl;
     }
-
-    // SUGGESTIONS DROPDOWN
-    let activeSuggestInput = null;
-    function positionDropdown(inputEl) {
-      const dd = document.getElementById('suggestionDropdown'), r = inputEl.getBoundingClientRect();
-      dd.style.left = Math.max(8, Math.min(window.innerWidth - 360, r.left)) + 'px';
-      dd.style.top = Math.min(window.innerHeight - 250, r.bottom + 4) + 'px';
-      dd.style.width = Math.max(240, Math.min(380, r.width)) + 'px';
-      dd.style.maxHeight = '240px';
-    }
-    function hideSuggestions() { document.getElementById('suggestionDropdown')?.classList.add('hidden'); activeSuggestInput = null; }
+    function hideSuggestions() { document.getElementById('suggestionDropdown')?.classList.add('hidden'); activeSuggestionInput = null; }
     document.addEventListener('click', (e) => {
       const dd = document.getElementById('suggestionDropdown');
-      if (dd && !dd.classList.contains('hidden') && !dd.contains(e.target) && e.target !== activeSuggestInput) hideSuggestions();
+      if (!dd || dd.classList.contains('hidden')) return;
+      if (!dd.contains(e.target) && e.target !== activeSuggestionInput) hideSuggestions();
     });
-
     function showCategorySuggestions(inputEl, catId) {
-      activeSuggestInput = inputEl;
-      const q = (inputEl.value || '').toLowerCase();
+      const q = (inputEl.value || '').trim().toLowerCase();
       const list = (masterData.categorySuggestions || []).filter(s => !q || s.toLowerCase().includes(q));
-      const dd = document.getElementById('suggestionDropdown');
       if (!list.length) return hideSuggestions();
-      dd.innerHTML = `<div class="px-3 py-1.5 text-[10px] font-semibold uppercase text-zinc-400 border-b border-zinc-200 dark:border-zinc-800">Pilih Kategori</div>` +
-        list.map(s => `<button type="button" onmousedown="event.preventDefault(); applyCategorySuggestion('${catId}', '${escapeAttr(s)}')" class="w-full text-left px-3 py-2 text-xs text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 font-medium">${escapeAttr(s)}</button>`).join('');
-      positionDropdown(inputEl); dd.classList.remove('hidden');
+      positionDropdown(inputEl, list.map(s => `<button type="button" onmousedown="event.preventDefault(); applyCategorySuggestion('${catId}','${escapeAttr(s)}')" class="w-full text-left px-3 py-2 text-xs text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-200/60 dark:border-zinc-800/60 last:border-b-0">${escapeAttr(s)}</button>`).join(''));
     }
-    function applyCategorySuggestion(catId, val) { updateCatName(catId, val); hideSuggestions(); renderCategories(); }
-
+    function applyCategorySuggestion(catId, name) { updateCatName(catId, name); hideSuggestions(); renderCategories(); }
     function showTemplateSuggestions(inputEl, catId, itemId, field) {
-      activeSuggestInput = inputEl;
-      const q = (inputEl.value || '').toLowerCase();
-      const tpls = (masterData.templates || []).filter(t => !q || t.subject.toLowerCase().includes(q) || t.notes.toLowerCase().includes(q));
-      const extraList = (field === 'subject' ? masterData.subjectSuggestions : masterData.noteSuggestions) || [];
-      const extra = extraList.filter(s => !q || s.toLowerCase().includes(q)).filter(s => !tpls.some(t => t[field]?.toLowerCase() === s.toLowerCase())).slice(0, 12);
-      const dd = document.getElementById('suggestionDropdown');
-      if (!tpls.length && !extra.length) return hideSuggestions();
-      let html = '';
-      if (tpls.length) {
-        html += `<div class="px-3 py-1.5 text-[10px] font-semibold uppercase text-orange-500 border-b border-zinc-200 dark:border-zinc-800">⚡ Template Auto-Spec</div>`;
-        html += tpls.map(t => `<button type="button" onmousedown="event.preventDefault(); applyTemplateToItem('${catId}', '${itemId}', '${t.id}')" class="w-full text-left px-3 py-2 hover:bg-orange-500/15 border-b border-zinc-100 dark:border-zinc-800/60"><div class="flex justify-between"><span class="text-xs font-semibold text-zinc-900 dark:text-white">${escapeAttr(t.subject)}</span><span class="text-[11px] font-bold text-orange-500">${formatRp(t.unitPrice)}</span></div><div class="text-[11px] text-zinc-500">${escapeAttr(t.notes || '-')} • ${(t.specs || []).length} spec</div></button>`).join('');
-      }
-      if (extra.length) {
-        html += `<div class="px-3 py-1.5 text-[10px] font-semibold uppercase text-zinc-400 border-b border-zinc-200 dark:border-zinc-800">Riwayat & Suggestion</div>`;
-        html += extra.map(s => `<button type="button" onmousedown="event.preventDefault(); applySimpleTextToItem('${catId}', '${itemId}', '${field}', '${escapeAttr(s)}')" class="w-full text-left px-3 py-1.5 text-xs text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800">${escapeAttr(s)}</button>`).join('');
-      }
-      dd.innerHTML = html; positionDropdown(inputEl); dd.classList.remove('hidden');
+      const q = (inputEl.value || '').trim().toLowerCase();
+      const tplMatches = (masterData.templates || []).filter(t => !q || (t.subject || '').toLowerCase().includes(q) || (t.notes || '').toLowerCase().includes(q));
+      const poolKey = field === 'subject' ? 'subjectSuggestions' : 'noteSuggestions';
+      const simpleMatches = (masterData[poolKey] || []).filter(s => !q || s.toLowerCase().includes(q)).filter(s => !tplMatches.some(t => (field === 'subject' ? t.subject : t.notes).toLowerCase() === s.toLowerCase()));
+      const tplHtml = tplMatches.map(t => `<button type="button" onmousedown="event.preventDefault(); applyTemplateToItem('${catId}','${itemId}','${t.id}')" class="w-full text-left px-3 py-2 hover:bg-orange-500/15 border-b border-zinc-200/60 dark:border-zinc-800/60 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-semibold text-orange-500 truncate">⚡ ${escapeAttr(t.subject)}</p><p class="text-[11px] text-zinc-500 truncate">${escapeAttr(t.notes || '')} • ${(t.specs || []).length} spec</p></div><span class="text-[11px] font-bold text-zinc-700 dark:text-zinc-300 shrink-0">${formatRp(t.unitPrice)}</span></button>`).join('');
+      const simpleHtml = simpleMatches.map(s => `<button type="button" onmousedown="event.preventDefault(); applySimpleFieldSuggestion('${catId}','${itemId}','${field}','${escapeAttr(s)}')" class="w-full text-left px-3 py-2 text-xs text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 border-b border-zinc-200/60 dark:border-zinc-800/60 last:border-b-0">${escapeAttr(s)}</button>`).join('');
+      positionDropdown(inputEl, tplHtml + simpleHtml);
     }
-    function applySimpleTextToItem(catId, itemId, field, val) { updateItemField(catId, itemId, field, val); hideSuggestions(); renderCategories(); }
+    function applySimpleFieldSuggestion(catId, itemId, field, val) { updateItemField(catId, itemId, field, val); hideSuggestions(); renderCategories(); }
     function applyTemplateToItem(catId, itemId, tplId) {
-      const item = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId);
       const tpl = (masterData.templates || []).find(t => t.id === tplId);
-      if (!item || !tpl) return;
+      const item = state.categories.find(c => c.id === catId)?.items.find(i => i.id === itemId);
+      if (!tpl || !item) return;
       const prev = snapshotState();
-      item.subject = tpl.subject; item.notes = tpl.notes; item.qty = Number(tpl.qty) || 1; item.unitQty = tpl.unitQty || 'paket';
+      item.subject = tpl.subject; item.notes = tpl.notes || ''; item.qty = Number(tpl.qty) || 1; item.unitQty = tpl.unitQty || 'paket';
       item.freq = Number(tpl.freq) || 1; item.unitFreq = tpl.unitFreq || 'hari'; item.unitPrice = Number(tpl.unitPrice) || 0;
-      item.children = (tpl.specs || []).map(sp => ({ id: uid(), isSpecOnly: true, notes: sp.notes || '', qty: sp.qty ?? 1, unitQty: sp.unitQty || 'unit', freq: '', unitFreq: '', unitPrice: '' }));
-      saveState(); pushHistory(prev); hideSuggestions(); renderCategories(); renderSummary();
-      showToast(`Template "${tpl.subject}" diterapkan!`);
+      item.children = (tpl.specs || []).map(sp => ({ id: uid(), isSpecOnly: true, notes: sp.notes || '', qty: Number(sp.qty) || 1, unitQty: sp.unitQty || 'unit', freq: '', unitFreq: '', unitPrice: '' }));
+      saveState(); pushHistory(prev); hideSuggestions(); renderCategories(); renderSummary(); showToast(`Template "${tpl.subject}" diterapkan!`);
     }
-
-    function showNoteSuggestions(inputEl, targetType, catId, itemId, childId) {
-      activeSuggestInput = inputEl;
-      const q = (inputEl.value || '').toLowerCase();
-      const list = (masterData.noteSuggestions || []).filter(s => !q || s.toLowerCase().includes(q)).slice(0, 15);
-      const dd = document.getElementById('suggestionDropdown');
+    function showNoteSuggestions(inputEl, target, catId, itemId, childId = '') {
+      const q = (inputEl.value || '').trim().toLowerCase();
+      const list = (masterData.noteSuggestions || []).filter(s => !q || s.toLowerCase().includes(q));
       if (!list.length) return hideSuggestions();
-      dd.innerHTML = `<div class="px-3 py-1.5 text-[10px] font-semibold uppercase text-zinc-400 border-b border-zinc-200 dark:border-zinc-800">Pilih Notes / Spec</div>` +
-        list.map(s => `<button type="button" onmousedown="event.preventDefault(); applyNoteSuggestion('${targetType}','${catId}','${itemId}','${childId}','${escapeAttr(s)}')" class="w-full text-left px-3 py-1.5 text-xs text-zinc-700 dark:text-zinc-200 hover:bg-orange-500/15">${escapeAttr(s)}</button>`).join('');
-      positionDropdown(inputEl); dd.classList.remove('hidden');
+      positionDropdown(inputEl, list.map(s => `<button type="button" onmousedown="event.preventDefault(); applyNoteSuggestion('${target}','${catId}','${itemId}','${childId}','${escapeAttr(s)}')" class="w-full text-left px-3 py-2 text-xs text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-200/60 dark:border-zinc-800/60 last:border-b-0">${escapeAttr(s)}</button>`).join(''));
     }
-    function applyNoteSuggestion(targetType, catId, itemId, childId, val) {
-      if (targetType === 'child') updateChildField(catId, itemId, childId, 'notes', val);
+    function applyNoteSuggestion(target, catId, itemId, childId, val) {
+      if (target === 'child') updateChildField(catId, itemId, childId, 'notes', val);
       else updateItemField(catId, itemId, 'notes', val);
       hideSuggestions(); renderCategories();
     }
-
-    function showUnitSuggestions(inputEl, targetType, catId, itemId, field, childId = '') {
-      activeSuggestInput = inputEl;
-      const q = (inputEl.value || '').toLowerCase();
+    function showUnitSuggestions(inputEl, target, catId, itemId, field, childId = '') {
+      const q = (inputEl.value || '').trim().toLowerCase();
       const list = (masterData.unitSuggestions || []).filter(s => !q || s.toLowerCase().includes(q));
-      const dd = document.getElementById('suggestionDropdown');
       if (!list.length) return hideSuggestions();
-      dd.innerHTML = `<div class="px-3 py-1.5 text-[10px] font-semibold uppercase text-zinc-400 border-b border-zinc-200 dark:border-zinc-800">Pilih Satuan</div>` +
-        list.map(s => `<button type="button" onmousedown="event.preventDefault(); applyUnitSuggestion('${targetType}','${catId}','${itemId}','${field}','${childId}','${escapeAttr(s)}')" class="w-full text-left px-3 py-1.5 text-xs text-zinc-700 dark:text-zinc-200 hover:bg-orange-500/15">${escapeAttr(s)}</button>`).join('');
-      positionDropdown(inputEl); dd.classList.remove('hidden');
+      positionDropdown(inputEl, list.map(s => `<button type="button" onmousedown="event.preventDefault(); applyUnitSuggestion('${target}','${catId}','${itemId}','${field}','${childId}','${escapeAttr(s)}')" class="w-full text-left px-3 py-2 text-xs text-zinc-800 dark:text-zinc-200 hover:bg-orange-500/15 hover:text-orange-500 border-b border-zinc-200/60 dark:border-zinc-800/60 last:border-b-0">${escapeAttr(s)}</button>`).join(''));
     }
-    function applyUnitSuggestion(targetType, catId, itemId, field, childId, val) {
-      if (targetType === 'child') updateChildField(catId, itemId, childId, field, val);
+    function applyUnitSuggestion(target, catId, itemId, field, childId, val) {
+      if (target === 'child') updateChildField(catId, itemId, childId, field, val);
       else updateItemField(catId, itemId, field, val);
       hideSuggestions(); renderCategories();
     }
 
-    // SETTINGS PAGE TABS
+    // SETTINGS & MASTER DATA UI
     function switchSettingsTab(tab) {
-      const tabs = ['categories', 'templates', 'subjects', 'notes', 'units', 'colors', 'ai', 'crew'];
+      const tabs = ['categories','templates','subjects','notes','units','colors','ai','crew'];
       tabs.forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
-        document.getElementById('settingsTab' + cap)?.classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById('tabBtn' + cap);
+        document.getElementById(`settingsTab${cap}`)?.classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tabBtn${cap}`);
         if (btn) btn.className = t === tab
           ? 'px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-orange-500 text-orange-500 transition shrink-0'
           : 'px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition shrink-0';
       });
       if (tab === 'crew' && typeof refreshCrewList === 'function') refreshCrewList();
     }
-
-    function renderExcelColorsManager() {
-      const fields = [
-        { key: 'titleBg', label: 'Background Judul Event (C6:K6)' },
-        { key: 'titleText', label: 'Warna Teks Judul Event' },
-        { key: 'headerBg', label: 'Background Header Tabel (Row 10-11)' },
-        { key: 'headerText', label: 'Warna Teks Header Tabel' },
-        { key: 'categoryBg', label: 'Background Baris Kategori' },
-        { key: 'categoryText', label: 'Warna Teks Baris Kategori' },
-        { key: 'subTotalBg', label: 'Background Sub Total & PPN' },
-        { key: 'subTotalText', label: 'Warna Teks Sub Total & PPN' },
-        { key: 'grandTotalBg', label: 'Background Grand Total' },
-        { key: 'grandTotalText', label: 'Warna Teks Grand Total' }
-      ];
-      const container = document.getElementById('excelColorsForm');
-      if (!container) return;
-      container.innerHTML = fields.map(f => `
-        <div class="bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-xl p-3 flex items-center justify-between gap-3">
-          <div>
-            <p class="text-xs font-medium text-zinc-800 dark:text-zinc-200">${f.label}</p>
-            <p class="text-[11px] font-mono text-zinc-400 uppercase mt-0.5">${excelColors[f.key]}</p>
-          </div>
-          <input type="color" value="${excelColors[f.key]}" oninput="updateExcelColor('${f.key}', this.value)" class="w-10 h-9 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent cursor-pointer" />
-        </div>
-      `).join('');
-    }
-    function updateExcelColor(key, hex) {
-      excelColors[key] = hex.toUpperCase();
-      saveExcelColors();
-      renderExcelColorsManager();
-      renderCategories();
-    }
-    function resetExcelColors() { excelColors = getDefaultExcelColors(); saveExcelColors(); renderExcelColorsManager(); renderCategories(); showToast('Warna Excel direset ke default.'); }
-
     function renderCategorySuggestionsManager() {
-      const listEl = document.getElementById('catSuggestionsList');
-      if (!listEl) return;
-      listEl.innerHTML = (masterData.categorySuggestions || []).map((s, idx) => `
-        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800">
-          <input type="text" value="${escapeAttr(s)}" onchange="masterData.categorySuggestions[${idx}]=this.value; saveMasterData();" class="bg-transparent text-xs font-medium text-zinc-800 dark:text-zinc-200 flex-1 focus:outline-none focus:text-orange-500" />
-          <button onclick="masterData.categorySuggestions.splice(${idx},1); saveMasterData(); renderCategorySuggestionsManager();" class="text-zinc-400 hover:text-red-500 text-xs">✕</button>
-        </div>
-      `).join('');
+      const el = document.getElementById('catSuggestionsList'); if (!el) return;
+      el.innerHTML = (masterData.categorySuggestions || []).map((s, i) => `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-800 dark:text-zinc-200"><span class="truncate">${escapeAttr(s)}</span><button onclick="removeSuggestion('categorySuggestions',${i})" class="text-red-500 hover:text-red-400">✕</button></div>`).join('');
     }
     function addCategorySuggestion() {
-      const inp = document.getElementById('newCatSuggestionInput'); const v = (inp.value || '').trim();
-      if (!v) return; masterData.categorySuggestions.push(v); saveMasterData(); inp.value = ''; renderCategorySuggestionsManager();
+      const inp = document.getElementById('newCatSuggestionInput'); const val = (inp?.value || '').trim(); if (!val) return;
+      masterData.categorySuggestions.push(val); inp.value = ''; saveMasterData(); renderCategorySuggestionsManager();
     }
-
-    function renderSimpleSuggestionsManager(key, listElementId) {
-      const list = masterData[key] || [];
-      const el = document.getElementById(listElementId);
-      if (!el) return;
-      el.innerHTML = list.map((s, idx) => `
-        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800">
-          <input type="text" value="${escapeAttr(s)}" onchange="masterData['${key}'][${idx}]=this.value; saveMasterData();" class="bg-transparent text-xs font-medium text-zinc-800 dark:text-zinc-200 flex-1 focus:outline-none focus:text-orange-500" />
-          <button onclick="masterData['${key}'].splice(${idx},1); saveMasterData(); renderSimpleSuggestionsManager('${key}','${listElementId}');" class="text-zinc-400 hover:text-red-500 text-xs">✕</button>
-        </div>
-      `).join('');
+    function renderSimpleSuggestionsManager(key, containerId) {
+      const el = document.getElementById(containerId); if (!el) return;
+      el.innerHTML = (masterData[key] || []).map((s, i) => `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-800 dark:text-zinc-200"><span class="truncate">${escapeAttr(s)}</span><button onclick="removeSuggestion('${key}',${i})" class="text-red-500 hover:text-red-400">✕</button></div>`).join('');
     }
     function addSimpleSuggestion(key, inputId) {
-      const inp = document.getElementById(inputId); const v = (inp.value || '').trim();
-      if (!v) return; if (!Array.isArray(masterData[key])) masterData[key] = [];
-      masterData[key].push(v); saveMasterData(); inp.value = '';
-      const map = { subjectSuggestions: 'subjectSuggestionsList', noteSuggestions: 'noteSuggestionsList', unitSuggestions: 'unitSuggestionsList' };
-      renderSimpleSuggestionsManager(key, map[key]);
-    }
-
-    // ACCORDION STATE FOR TEMPLATE AUTO-SPEC (DEFAULT CLOSED)
-    let openTemplateIds = new Set();
-
-    function toggleTemplateAccordion(tplId) {
-      if (openTemplateIds.has(tplId)) {
-        openTemplateIds.delete(tplId);
-      } else {
-        openTemplateIds.add(tplId);
-      }
-      renderTemplatesManager();
-    }
-
-    function renderTemplatesManager() {
-      const el = document.getElementById('templatesList');
-      if (!el) return;
-      const tpls = masterData.templates || [];
-      if (!tpls.length) {
-        el.innerHTML = `<div class="bg-zinc-50 dark:bg-[#18181b] border border-dashed border-zinc-300 dark:border-zinc-700 rounded-xl p-6 text-center text-xs text-zinc-500">Belum ada template auto-spec. Klik <strong>+ Template Baru</strong> untuk menambahkan.</div>`;
-        return;
-      }
-      el.innerHTML = tpls.map((t, ti) => {
-        const isOpen = openTemplateIds.has(t.id);
-        const specCount = (t.specs || []).length;
-        return `
-        <div class="bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden transition">
-          <!-- ACCORDION HEADER (STANDAR TERTUTUP) -->
-          <div onclick="toggleTemplateAccordion('${t.id}')" class="px-4 py-3 flex items-center justify-between gap-3 cursor-pointer hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60 select-none transition">
-            <div class="flex items-center gap-2.5 min-w-0 flex-1">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-zinc-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-orange-500' : ''}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
-              <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white truncate">${escapeAttr(t.subject || 'Template Tanpa Nama')}</span>
-                  ${t.notes ? `<span class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">• ${escapeAttr(t.notes)}</span>` : ''}
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-orange-500/15 text-orange-500 shrink-0">${specCount} Spec</span>
-                </div>
-              </div>
-            </div>
-            <div class="flex items-center gap-3 shrink-0">
-              <span class="text-xs font-bold text-orange-500 tabular-nums">${formatRp(t.unitPrice)}</span>
-              <button type="button" onclick="event.stopPropagation(); openTemplateIds.delete('${t.id}'); masterData.templates.splice(${ti},1); saveMasterData(); renderTemplatesManager();" title="Hapus Template" class="p-1 rounded-lg text-zinc-400 hover:text-red-500 hover:bg-red-500/10 text-xs transition">✕</button>
-            </div>
-          </div>
-
-          <!-- ACCORDION BODY (EXPANDABLE) -->
-          <div class="${isOpen ? '' : 'hidden'} p-4 pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-3 bg-white/60 dark:bg-[#111113]/60">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-orange-500">Detail Template #${ti + 1}</span>
-              <button type="button" onclick="openTemplateIds.delete('${t.id}'); masterData.templates.splice(${ti},1); saveMasterData(); renderTemplatesManager();" class="text-xs text-red-500 hover:underline">Hapus Template</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
-              <input type="text" value="${escapeAttr(t.subject)}" placeholder="Subject" oninput="masterData.templates[${ti}].subject=this.value; saveMasterData();" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
-              <input type="text" value="${escapeAttr(t.notes)}" placeholder="Notes utama" oninput="masterData.templates[${ti}].notes=this.value; saveMasterData();" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
-              <input type="text" inputmode="numeric" value="${escapeAttr(formatThousands(t.unitPrice))}" placeholder="Unit Price" oninput="const num = parseThousands(this.value); this.value = num === 0 && this.value === '' ? '' : formatThousands(num); masterData.templates[${ti}].unitPrice=num; saveMasterData();" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-right tabular-nums text-zinc-900 dark:text-white" />
-            </div>
-            <div class="space-y-1.5 pl-3 border-l-2 border-orange-500/40">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-semibold text-zinc-500">Baris Spesifikasi Otomatis</span>
-                <button type="button" onclick="masterData.templates[${ti}].specs.push({notes:'',qty:1,unitQty:'unit'}); saveMasterData(); renderTemplatesManager();" class="text-[11px] text-orange-500 font-semibold">+ Tambah Spec</button>
-              </div>
-              ${(t.specs || []).map((sp, si) => `
-                <div class="flex items-center gap-2">
-                  <input type="text" value="${escapeAttr(sp.notes)}" placeholder="Nama spec" oninput="masterData.templates[${ti}].specs[${si}].notes=this.value; saveMasterData();" class="flex-1 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-800 dark:text-zinc-200" />
-                  <input type="number" value="${escapeAttr(sp.qty)}" oninput="masterData.templates[${ti}].specs[${si}].qty=Number(this.value); saveMasterData();" class="w-16 px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-center text-zinc-800 dark:text-zinc-200" />
-                  <input type="text" value="${escapeAttr(sp.unitQty)}" oninput="masterData.templates[${ti}].specs[${si}].unitQty=this.value; saveMasterData();" class="w-20 px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-800 dark:text-zinc-200" />
-                  <button type="button" onclick="masterData.templates[${ti}].specs.splice(${si},1); saveMasterData(); renderTemplatesManager();" class="text-zinc-400 hover:text-red-500 text-xs">✕</button>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-      `;
-      }).join('');
-    }
-    function addNewTemplate() {
-      const newId = uid();
-      masterData.templates.push({ id: newId, subject: 'Item Baru', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, specs: [{ notes: 'Spesifikasi 1', qty: 1, unitQty: 'unit' }] });
-      openTemplateIds.add(newId);
-      saveMasterData(); renderTemplatesManager();
-    }
-    function resetMasterData() {
-      masterData = getDefaultMasterData();
-      openTemplateIds.clear();
-      saveMasterData();
-      renderCategorySuggestionsManager(); renderTemplatesManager();
+      const inp = document.getElementById(inputId); const val = (inp?.value || '').trim(); if (!val) return;
+      masterData[key].push(val); inp.value = ''; saveMasterData();
       renderSimpleSuggestionsManager('subjectSuggestions', 'subjectSuggestionsList');
       renderSimpleSuggestionsManager('noteSuggestions', 'noteSuggestionsList');
       renderSimpleSuggestionsManager('unitSuggestions', 'unitSuggestionsList');
-      showToast('Master data dikembalikan ke default.');
     }
+    function removeSuggestion(key, idx) {
+      masterData[key].splice(idx, 1); saveMasterData();
+      renderCategorySuggestionsManager();
+      renderSimpleSuggestionsManager('subjectSuggestions', 'subjectSuggestionsList');
+      renderSimpleSuggestionsManager('noteSuggestions', 'noteSuggestionsList');
+      renderSimpleSuggestionsManager('unitSuggestions', 'unitSuggestionsList');
+    }
+    function renderTemplatesManager() {
+      const el = document.getElementById('templatesList'); if (!el) return;
+      el.innerHTML = (masterData.templates || []).map((t, ti) => `
+        <div class="bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-6 gap-2">
+            <input type="text" value="${escapeAttr(t.subject)}" placeholder="Subject" oninput="masterData.templates[${ti}].subject=this.value; saveMasterData();" class="sm:col-span-2 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
+            <input type="text" value="${escapeAttr(t.notes)}" placeholder="Notes" oninput="masterData.templates[${ti}].notes=this.value; saveMasterData();" class="sm:col-span-2 px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" />
+            <input type="number" value="${t.unitPrice}" placeholder="Harga" oninput="masterData.templates[${ti}].unitPrice=Number(this.value)||0; saveMasterData();" class="px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-right text-zinc-900 dark:text-white" />
+            <button onclick="deleteTemplate(${ti})" class="px-2 py-1.5 rounded-lg bg-red-500/15 text-red-500 text-xs font-medium">Hapus</button>
+          </div>
+          <div class="space-y-1.5 pl-3 border-l border-zinc-300 dark:border-zinc-700">
+            ${(t.specs || []).map((sp, si) => `<div class="grid grid-cols-12 gap-2"><input type="text" value="${escapeAttr(sp.notes)}" oninput="masterData.templates[${ti}].specs[${si}].notes=this.value; saveMasterData();" class="col-span-6 px-2.5 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" /><input type="number" value="${sp.qty}" oninput="masterData.templates[${ti}].specs[${si}].qty=Number(this.value)||1; saveMasterData();" class="col-span-2 px-2 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-center text-zinc-900 dark:text-white" /><input type="text" value="${escapeAttr(sp.unitQty)}" oninput="masterData.templates[${ti}].specs[${si}].unitQty=this.value; saveMasterData();" class="col-span-3 px-2 py-1 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs text-zinc-900 dark:text-white" /><button onclick="removeTemplateSpec(${ti},${si})" class="col-span-1 text-red-500 text-xs">✕</button></div>`).join('')}
+            <button onclick="addTemplateSpec(${ti})" class="text-[11px] text-orange-500 hover:underline">+ Tambah Baris Spec</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function addNewTemplate() { masterData.templates.unshift({ id: uid(), subject: 'Paket Baru', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, specs: [] }); saveMasterData(); renderTemplatesManager(); }
+    function deleteTemplate(ti) { masterData.templates.splice(ti, 1); saveMasterData(); renderTemplatesManager(); }
+    function addTemplateSpec(ti) { masterData.templates[ti].specs.push({ notes: '', qty: 1, unitQty: 'unit' }); saveMasterData(); renderTemplatesManager(); }
+    function removeTemplateSpec(ti, si) { masterData.templates[ti].specs.splice(si, 1); saveMasterData(); renderTemplatesManager(); }
+    function renderExcelColorsManager() {
+      const el = document.getElementById('excelColorsForm'); if (!el) return;
+      const fields = [
+        ['titleBg','Background Judul'],['titleText','Teks Judul'],['headerBg','Background Header'],['headerText','Teks Header'],
+        ['categoryBg','Background Kategori'],['categoryText','Teks Kategori'],['subTotalBg','Background Sub Total'],['subTotalText','Teks Sub Total'],
+        ['grandTotalBg','Background Grand Total'],['grandTotalText','Teks Grand Total']
+      ];
+      el.innerHTML = fields.map(([k, lbl]) => `<label class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-800 dark:text-zinc-200"><span>${lbl}</span><input type="color" value="${escapeAttr(excelColors[k])}" oninput="excelColors['${k}']=this.value; saveExcelColors(); renderCategories();" class="w-9 h-7 rounded cursor-pointer bg-transparent border-0" /></label>`).join('');
+    }
+    function resetExcelColors() { excelColors = getDefaultExcelColors(); saveExcelColors(); renderExcelColorsManager(); renderCategories(); showToast('Warna Excel direset ke default.'); }
+    function resetMasterData() { masterData = getDefaultMasterData(); saveMasterData(); initSettingsPage('categories'); showToast('Master data direset.'); }
 
-    // EXCEL EXPORT
-    function getDataUrlDimensions(dataUrl) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => resolve({ w: img.naturalWidth || 300, h: img.naturalHeight || 110 });
-        img.onerror = () => resolve({ w: 300, h: 110 });
-        img.src = dataUrl;
-      });
+    // ADD CATEGORY & EXPORT / IMPORT XLSX
+    function addCategory() {
+      const prev = snapshotState();
+      state.categories.push({ id: uid(), name: `KATEGORI ${state.categories.length + 1}`, items: [{ id: uid(), subject: '', notes: '', qty: 1, unitQty: 'paket', freq: 1, unitFreq: 'hari', unitPrice: 0, children: [] }] });
+      saveState(); pushHistory(prev); renderCategories();
     }
 
     async function exportXlsx() {
       try {
         const wb = new ExcelJS.Workbook();
         let sharedLogoId = null;
-        let logoFitW = 185, logoFitH = 68;
         if (logoDataUrl) {
           const isPng = logoDataUrl.includes('image/png');
           const ext = isPng ? 'png' : 'jpeg';
           const base64Clean = String(logoDataUrl).replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
           sharedLogoId = wb.addImage({ base64: base64Clean, extension: ext });
-          const dims = await getDataUrlDimensions(logoDataUrl);
-          const scale = Math.min(200 / dims.w, 68 / dims.h);
-          logoFitW = Math.round(dims.w * scale);
-          logoFitH = Math.round(dims.h * scale);
         }
-
         const thinBorder = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
         const rpFmt = '_("Rp"* #,##0_);_("Rp"* \\(#,##0\\);_("Rp"* "-"_);_(@_)';
 
@@ -3524,14 +3405,13 @@
           const rawName = (m.sheetName || `RAB_${shIdx + 1}`).replace(/[:\\\/\?\*\[\]]/g, '').slice(0, 31);
           const ws = wb.addWorksheet(rawName || `Sheet_${shIdx + 1}`);
           ws.columns = [
-            { key: 'A', width: 5.5 }, { key: 'B', width: 5.5 }, { key: 'C', width: 34 }, { key: 'D', width: 38 },
-            { key: 'E', width: 6 },   { key: 'F', width: 8 },   { key: 'G', width: 6 },  { key: 'H', width: 8 },
-            { key: 'I', width: 17 },  { key: 'J', width: 17 },  { key: 'K', width: 19 }
+            { key: 'A', width: 5 }, { key: 'B', width: 5 }, { key: 'C', width: 34 }, { key: 'D', width: 42 },
+            { key: 'E', width: 6 }, { key: 'F', width: 8 }, { key: 'G', width: 6 }, { key: 'H', width: 8 },
+            { key: 'I', width: 17 }, { key: 'J', width: 18 }, { key: 'K', width: 20 }
           ];
           if (sharedLogoId !== null) {
-            ws.addImage(sharedLogoId, { tl: { col: 0.1, row: 0.2 }, ext: { width: logoFitW, height: logoFitH } });
+            ws.addImage(sharedLogoId, { tl: { col: 0.1, row: 0.2 }, ext: { width: 185, height: 68 } });
           }
-
           ws.mergeCells('C6:K6');
           const tc = ws.getCell('C6'); tc.value = m.title || '';
           tc.font = { name: 'Calibri', size: 16, bold: true, color: { argb: hexToArgb(excelColors.titleText, 'FF000000') } };
@@ -3543,13 +3423,13 @@
           ['A10:A11','B10:C11','D10:D11','E10:F11','G10:H11','I10:I11','J10:J11','K10:K11'].forEach(rg => ws.mergeCells(rg));
           [['A10','No'],['B10','Subject'],['D10','Notes'],['E10','Qty'],['G10','Freq'],['I10','Unit'],['J10','Sub Total'],['K10','Total']].forEach(([coord, text]) => {
             const c = ws.getCell(coord); c.value = text;
-            c.font = { name: 'Calibri', size: 12, bold: true, color: { argb: hexToArgb(excelColors.headerText, 'FF000000') } };
-            c.alignment = { horizontal: 'center', vertical: 'middle' };
+            c.font = { name: 'Calibri', size: 11, bold: true, color: { argb: hexToArgb(excelColors.headerText, 'FF000000') } };
+            c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
             c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(excelColors.headerBg, 'FFD9E1F2') } };
           });
           for (let r = 10; r <= 11; r++) for (let col = 1; col <= 11; col++) ws.getCell(r, col).border = thinBorder;
 
-          let row = 12; const catTotalCells = []; let sheetSubTotal = 0;
+          let row = 12; const catCells = [];
           (sh.categories || []).forEach((cat, catIdx) => {
             const catRow = row;
             ws.mergeCells(`B${catRow}:J${catRow}`);
@@ -3561,29 +3441,25 @@
               cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(excelColors.categoryBg, 'FFEDEDED') } };
               cell.border = thinBorder;
             }
-            row++; const startItemRow = row; let catSum = 0;
+            row++; const startItemRow = row;
             (cat.items || []).forEach((item, itemIdx) => {
-              const qVal = Number(item.qty) || 0, fVal = Number(item.freq) || 0, pVal = Number(item.unitPrice) || 0;
-              const subVal = qVal * fVal * pVal; catSum += subVal;
               ws.getCell(`B${row}`).value = itemIdx + 1; ws.getCell(`B${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
-              ws.getCell(`C${row}`).value = item.subject; ws.getCell(`D${row}`).value = item.notes;
-              ws.getCell(`E${row}`).value = qVal; ws.getCell(`F${row}`).value = item.unitQty;
-              ws.getCell(`G${row}`).value = fVal; ws.getCell(`H${row}`).value = item.unitFreq;
-              ws.getCell(`I${row}`).value = pVal; ws.getCell(`I${row}`).numFmt = rpFmt;
-              ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: subVal }; ws.getCell(`J${row}`).numFmt = rpFmt;
+              ws.getCell(`C${row}`).value = item.subject || '';
+              ws.getCell(`D${row}`).value = item.notes || '';
+              ws.getCell(`E${row}`).value = Number(item.qty) || 0; ws.getCell(`F${row}`).value = item.unitQty || '';
+              ws.getCell(`G${row}`).value = Number(item.freq) || 0; ws.getCell(`H${row}`).value = item.unitFreq || '';
+              ws.getCell(`I${row}`).value = Number(item.unitPrice) || 0; ws.getCell(`I${row}`).numFmt = rpFmt;
+              ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}` }; ws.getCell(`J${row}`).numFmt = rpFmt;
               for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
               row++;
               (item.children || []).forEach(ch => {
-                ws.getCell(`D${row}`).value = ch.notes;
-                ws.getCell(`E${row}`).value = ch.qty !== '' ? Number(ch.qty) : null;
+                ws.getCell(`D${row}`).value = ch.notes || '';
+                ws.getCell(`E${row}`).value = ch.qty !== '' ? Number(ch.qty) || 0 : '';
                 ws.getCell(`F${row}`).value = ch.unitQty || '';
-                const chHasPrice = (Number(ch.unitPrice) || 0) > 0;
-                if (chHasPrice) {
-                  const cq = Number(ch.qty) || 0, cf = Number(ch.freq) || 0, cp = Number(ch.unitPrice) || 0;
-                  const cSub = cq * cf * cp; catSum += cSub;
-                  ws.getCell(`G${row}`).value = cf; ws.getCell(`H${row}`).value = ch.unitFreq || '';
-                  ws.getCell(`I${row}`).value = cp; ws.getCell(`I${row}`).numFmt = rpFmt;
-                  ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: cSub }; ws.getCell(`J${row}`).numFmt = rpFmt;
+                if (!ch.isSpecOnly) {
+                  ws.getCell(`G${row}`).value = Number(ch.freq) || 0; ws.getCell(`H${row}`).value = ch.unitFreq || '';
+                  ws.getCell(`I${row}`).value = Number(ch.unitPrice) || 0; ws.getCell(`I${row}`).numFmt = rpFmt;
+                  ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}` }; ws.getCell(`J${row}`).numFmt = rpFmt;
                 }
                 for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
                 row++;
@@ -3591,37 +3467,35 @@
             });
             const endItemRow = row - 1;
             const totalCell = ws.getCell(`K${catRow}`);
-            totalCell.value = endItemRow >= startItemRow ? { formula: `SUM(J${startItemRow}:J${endItemRow})`, result: catSum } : 0;
-            totalCell.numFmt = rpFmt; catTotalCells.push(`K${catRow}`); sheetSubTotal += catSum;
+            totalCell.value = endItemRow >= startItemRow ? { formula: `SUM(J${startItemRow}:J${endItemRow})` } : 0;
+            totalCell.numFmt = rpFmt;
+            catCells.push(`K${catRow}`);
             row++;
           });
 
           const usePpn = m.includePpn !== false;
           const ppnRate = (Number(m.ppnPercent) || 0) / 100;
-          const ppnVal = usePpn ? Math.round(sheetSubTotal * ppnRate) : 0;
-          const grandVal = sheetSubTotal + ppnVal;
-
           const subRow = row;
           const ppnRow = usePpn ? row + 1 : null;
           const grandRow = usePpn ? row + 2 : row + 1;
 
           ws.mergeCells(`I${subRow}:J${subRow}`); ws.getCell(`I${subRow}`).value = 'SUB TOTAL';
-          ws.getCell(`K${subRow}`).value = { formula: catTotalCells.length ? catTotalCells.join('+') : '0', result: sheetSubTotal };
+          ws.getCell(`K${subRow}`).value = { formula: catCells.length ? catCells.join('+') : '0' };
 
           if (usePpn) {
             ws.mergeCells(`I${ppnRow}:J${ppnRow}`); ws.getCell(`I${ppnRow}`).value = `PPN (${m.ppnPercent ?? 11}%)`;
-            ws.getCell(`K${ppnRow}`).value = { formula: `K${subRow}*${ppnRate}`, result: ppnVal };
+            ws.getCell(`K${ppnRow}`).value = { formula: `K${subRow}*${ppnRate}` };
           }
 
           ws.mergeCells(`I${grandRow}:J${grandRow}`); ws.getCell(`I${grandRow}`).value = 'TOTAL';
-          ws.getCell(`K${grandRow}`).value = { formula: usePpn ? `K${subRow}+K${ppnRow}` : `K${subRow}`, result: grandVal };
+          ws.getCell(`K${grandRow}`).value = { formula: usePpn ? `K${subRow}+K${ppnRow}` : `K${subRow}` };
 
           const rowsToStyle = usePpn ? [subRow, ppnRow, grandRow] : [subRow, grandRow];
           rowsToStyle.forEach(r => {
             for (let col = 9; col <= 11; col++) {
               const c = ws.getCell(r, col);
               const isGrand = r === grandRow;
-              c.font = { name: 'Calibri', size: isGrand ? 14 : 13, bold: true, color: { argb: hexToArgb(isGrand ? excelColors.grandTotalText : excelColors.subTotalText, 'FF000000') } };
+              c.font = { name: 'Calibri', size: isGrand ? 13 : 12, bold: true, color: { argb: hexToArgb(isGrand ? excelColors.grandTotalText : excelColors.subTotalText, 'FF000000') } };
               c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(isGrand ? excelColors.grandTotalBg : excelColors.subTotalBg, isGrand ? 'FFFFE699' : 'FFD9E1F2') } };
               c.border = thinBorder;
               if (col === 9) c.alignment = { horizontal: 'center', vertical: 'middle' };
@@ -3632,245 +3506,289 @@
 
         const buf = await wb.xlsx.writeBuffer();
         const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-        const a = document.createElement('a'); a.href = blobUrl;
-        const exportBase = (state.fileName || state.meta.sheetName || 'RAB').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
-        a.download = `${exportBase}.xlsx`; a.click();
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        const exportBase = (state.fileName || state.sheets[0]?.meta?.sheetName || 'RAB_Export').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
+        a.download = `${exportBase}.xlsx`;
+        a.click();
         setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
-        showToast(`Berhasil export ${exportBase}.xlsx!`);
+        showToast(`Berhasil export ${exportBase}.xlsx (${state.sheets.length} sheet)!`);
       } catch (err) { console.error(err); showToast('Gagal export XLSX: ' + err.message); }
     }
 
-    // POPUP ERROR IMPORT
-    function showImportErrorModal(title, message) {
-      const modal = document.getElementById('importErrorModal');
-      const titleEl = document.getElementById('importErrorTitle');
-      const msgEl = document.getElementById('importErrorMessage');
-      if (titleEl) titleEl.textContent = title || 'Gagal Import File';
-      if (msgEl) msgEl.textContent = message || 'Terjadi kesalahan saat memproses file.';
-      if (modal) modal.classList.remove('hidden');
-      else showToast(message || title);
+    function openImportErrorModal(title, message) {
+      const t = document.getElementById('importErrorTitle');
+      const m = document.getElementById('importErrorMessage');
+      if (t) t.textContent = title || 'Gagal Import File';
+      if (m) m.textContent = message || 'Terjadi kesalahan saat membaca file Excel.';
+      document.getElementById('importErrorModal')?.classList.remove('hidden');
     }
     function closeImportErrorModal() {
       document.getElementById('importErrorModal')?.classList.add('hidden');
     }
-
-    // NORMAL IMPORT XLSX (MULTI-SHEET)
-    function cellStr(val) {
-      if (val === null || val === undefined) return '';
-      if (typeof val === 'object') {
-        if (val.text) return String(val.text).trim();
-        if (Array.isArray(val.richText)) return val.richText.map(r => r.text || '').join('').trim();
-        if (val.result !== undefined) return String(val.result).trim();
-      }
-      return String(val).trim();
-    }
-    function cellNum(val) {
-      if (val === null || val === undefined || val === '') return 0;
-      if (typeof val === 'object' && val.result !== undefined) val = val.result;
-      if (typeof val === 'number') return val;
-      const cleaned = String(val).replace(/[^0-9.,-]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
-      return Number(cleaned) || 0;
+    function setAiLoading(visible, title = 'Memproses Import AI...', desc = '') {
+      const el = document.getElementById('aiLoadingOverlay');
+      if (!el) return;
+      const t = document.getElementById('aiLoadingTitle');
+      const d = document.getElementById('aiLoadingDesc');
+      if (t) t.textContent = title;
+      if (d && desc) d.textContent = desc;
+      el.classList.toggle('hidden', !visible);
     }
 
-    function parseWorksheetStandard(ws) {
-      const meta = {
-        sheetName: ws.name || 'RAB IMPORT',
-        title: cellStr(ws.getCell('C6').value) || cellStr(ws.getCell('B6').value) || ws.name || 'RAB IMPORT',
-        venue: cellStr(ws.getCell('D7').value).replace(/^:\s*/, ''),
-        date: cellStr(ws.getCell('D8').value).replace(/^:\s*/, ''),
-        folderMonth: currentMonthStr(),
-        includePpn: true,
-        ppnPercent: 11
-      };
-
-      const categories = [];
-      let currentCat = null;
-      let lastItem = null;
-
-      for (let r = 1; r <= ws.rowCount; r++) {
-        const a = cellStr(ws.getCell(r, 1).value);
-        const b = cellStr(ws.getCell(r, 2).value);
-        const c = cellStr(ws.getCell(r, 3).value);
-        const d = cellStr(ws.getCell(r, 4).value);
-        const eVal = ws.getCell(r, 5).value;
-        const f = cellStr(ws.getCell(r, 6).value);
-        const gVal = ws.getCell(r, 7).value;
-        const h = cellStr(ws.getCell(r, 8).value);
-        const iVal = ws.getCell(r, 9).value;
-        const jVal = ws.getCell(r, 10).value;
-
-        const upperRow = [a, b, c, d, cellStr(iVal), cellStr(jVal)].join(' ').toUpperCase();
-        if (upperRow.includes('SUB TOTAL') || upperRow.includes('GRAND TOTAL') || /^TOTAL\b/.test(cellStr(iVal).toUpperCase())) {
-          break;
-        }
-        if (/^PPN/i.test(cellStr(iVal))) {
-          const mPct = cellStr(iVal).match(/(\d+(?:[.,]\d+)?)\s*%/);
-          if (mPct) meta.ppnPercent = Number(mPct[1].replace(',', '.')) || 11;
-          meta.includePpn = true;
-          continue;
-        }
-
-        if (r <= 11) continue;
-
-        if (/^\d+$/.test(a) && b && !c && !d) {
-          currentCat = { id: uid(), name: b.toUpperCase(), items: [] };
-          categories.push(currentCat);
-          lastItem = null;
-          continue;
-        }
-
-        if (!a && /^\d+$/.test(b) && (c || d)) {
-          if (!currentCat) {
-            currentCat = { id: uid(), name: 'UMUM', items: [] };
-            categories.push(currentCat);
-          }
-          const item = {
-            id: uid(),
-            subject: c,
-            notes: d,
-            qty: cellNum(eVal) || 1,
-            unitQty: f || 'paket',
-            freq: cellNum(gVal) || 1,
-            unitFreq: h || 'hari',
-            unitPrice: cellNum(iVal),
-            children: []
-          };
-          currentCat.items.push(item);
-          lastItem = item;
-          continue;
-        }
-
-        if (!a && !b && !c && d && lastItem) {
-          const p = cellNum(iVal);
-          const hasPrice = p > 0;
-          lastItem.children.push({
-            id: uid(),
-            isSpecOnly: !hasPrice,
-            notes: d,
-            qty: eVal !== null && eVal !== undefined && eVal !== '' ? cellNum(eVal) : 1,
-            unitQty: f || 'unit',
-            freq: hasPrice ? (cellNum(gVal) || 1) : '',
-            unitFreq: hasPrice ? (h || 'hari') : '',
-            unitPrice: hasPrice ? p : ''
-          });
-        }
+    function getCellText(cellVal) {
+      if (cellVal === null || cellVal === undefined) return '';
+      if (typeof cellVal === 'object') {
+        if (cellVal.result !== undefined && cellVal.result !== null) return String(cellVal.result).trim();
+        if (Array.isArray(cellVal.richText)) return cellVal.richText.map(r => r.text || '').join('').trim();
+        if (cellVal.text) return String(cellVal.text).trim();
       }
-
-      return { id: uid(), meta, categories };
+      return String(cellVal).trim();
+    }
+    function getCellNumber(cellVal) {
+      if (cellVal === null || cellVal === undefined || cellVal === '') return 0;
+      if (typeof cellVal === 'number') return Number.isFinite(cellVal) ? cellVal : 0;
+      if (typeof cellVal === 'object') {
+        if (cellVal.result !== undefined && cellVal.result !== null) return getCellNumber(cellVal.result);
+        if (cellVal.text) return getCellNumber(cellVal.text);
+      }
+      const cleaned = String(cellVal).replace(/rp/gi, '').replace(/[^0-9.,-]/g, '').trim();
+      if (!cleaned) return 0;
+      const n = Number(cleaned.replace(/\./g, '').replace(',', '.'));
+      return Number.isFinite(n) ? n : 0;
     }
 
     async function handleImportXlsx(e) {
       const file = e.target.files?.[0];
       if (!file) return;
-      if (!file.name.toLowerCase().endsWith('.xlsx')) {
-        e.target.value = '';
-        showImportErrorModal('Format File Tidak Didukung', `File "${file.name}" bukan file Excel (.xlsx).\nSilakan pilih file dengan ekstensi .xlsx.`);
-        return;
-      }
       try {
         const buf = await file.arrayBuffer();
         const wb = new ExcelJS.Workbook();
         await wb.xlsx.load(buf);
-        if (!wb.worksheets || wb.worksheets.length === 0) {
-          throw new Error('File Excel kosong dan tidak memiliki worksheet.');
+
+        const extractedMedia = wb.getImages ? wb.getImages() : [];
+        if (extractedMedia.length > 0 && wb.model?.media) {
+          const firstMedia = wb.model.media[extractedMedia[0].imageId];
+          if (firstMedia?.buffer) {
+            const mime = firstMedia.extension === 'png' ? 'image/png' : 'image/jpeg';
+            const b64 = btoa(new Uint8Array(firstMedia.buffer).reduce((acc, b) => acc + String.fromCharCode(b), ''));
+            logoDataUrl = `data:${mime};base64,${b64}`;
+            try { localStorage.setItem(LOGO_STORAGE_KEY, logoDataUrl); } catch (err) {}
+            renderLogoPreview();
+          }
         }
 
-        const importedSheets = wb.worksheets.map(ws => parseWorksheetStandard(ws));
-        const hasAnyItems = importedSheets.some(sh => (sh.categories || []).some(c => (c.items || []).length > 0));
-        if (!hasAnyItems) {
-          throw new Error('Tidak ditemukan baris kategori atau item RAB pada file ini.\nStruktur kolom tidak sesuai template standar.');
-        }
+        const importedSheets = [];
+        let detectedPpnPct = 11;
+        let detectedIncludePpn = false;
 
-        const prev = snapshotState();
-        const importedFileName = file.name.replace(/\.xlsx$/i, '');
-        state = normalizeState({
-          dbId: uid(),
-          fileName: importedFileName,
-          activeSheetIndex: 0,
-          sheets: importedSheets
+        wb.eachSheet((ws) => {
+          let title = '', venue = '', date = '';
+          const categories = [];
+          let currentCat = null, lastItem = null;
+          const totalRows = ws.rowCount || 0;
+
+          for (let r = 1; r <= totalRows; r++) {
+            const row = ws.getRow(r);
+            const a = getCellText(row.getCell(1).value);
+            const b = getCellText(row.getCell(2).value);
+            const c = getCellText(row.getCell(3).value);
+            const d = getCellText(row.getCell(4).value);
+            const eVal = row.getCell(5).value;
+            const fVal = getCellText(row.getCell(6).value);
+            const gVal = row.getCell(7).value;
+            const hVal = getCellText(row.getCell(8).value);
+            const iVal = row.getCell(9).value;
+            const jVal = row.getCell(10).value;
+
+            const rowJoined = [a, b, c, d, getCellText(eVal), fVal, getCellText(gVal), hVal, getCellText(iVal), getCellText(jVal)].join(' ').toUpperCase();
+            if (r <= 9) {
+              const metaCandidate = (c || d || b || a);
+              if (!title && metaCandidate && !/^(VENUE|DATE|NO|SUBJECT)$/i.test(metaCandidate) && !metaCandidate.startsWith(':')) title = metaCandidate;
+              if (/^VENUE$/i.test(c) || /^VENUE$/i.test(b)) venue = (d || c).replace(/^:\s*/, '');
+              if (/^DATE$/i.test(c) || /^DATE$/i.test(b)) date = (d || c).replace(/^:\s*/, '');
+              continue;
+            }
+            if (/^NO$/i.test(a) && /^SUBJECT$/i.test(b)) continue;
+            if (rowJoined.includes('SUB TOTAL') || rowJoined.includes('GRAND TOTAL') || rowJoined.includes('TOTAL')) {
+              const ppnMatch = rowJoined.match(/PPN\s*\(?(\d+(?:[.,]\d+)?)\s*%?\)?/i);
+              if (ppnMatch) {
+                detectedPpnPct = Number(ppnMatch[1].replace(',', '.')) || 11;
+                detectedIncludePpn = true;
+              }
+              continue;
+            }
+
+            if (/^\d+$/.test(a) && (b || c)) {
+              currentCat = { id: uid(), name: (b || c).trim(), items: [] };
+              categories.push(currentCat);
+              lastItem = null;
+              continue;
+            }
+
+            const hasItemNo = /^\d+$/.test(b);
+            const unitPrice = getCellNumber(iVal);
+            const subTotalCell = getCellNumber(jVal);
+
+            if (hasItemNo && (c || d)) {
+              if (!currentCat) { currentCat = { id: uid(), name: 'KATEGORI 1', items: [] }; categories.push(currentCat); }
+              const newItem = {
+                id: uid(), subject: c || d, notes: c ? d : '',
+                qty: getCellNumber(eVal) || 1, unitQty: fVal || 'paket',
+                freq: getCellNumber(gVal) || 1, unitFreq: hVal || 'hari',
+                unitPrice, children: []
+              };
+              currentCat.items.push(newItem);
+              lastItem = newItem;
+              autoLearnSuggestion('subjectSuggestions', newItem.subject);
+              if (newItem.notes) autoLearnSuggestion('noteSuggestions', newItem.notes);
+              continue;
+            }
+
+            const specText = d || c || b;
+            if (lastItem && specText) {
+              const isSpecOnly = unitPrice === 0 && subTotalCell === 0 && !getCellNumber(gVal);
+              lastItem.children.push({
+                id: uid(), isSpecOnly, notes: specText,
+                qty: getCellNumber(eVal) || 1, unitQty: fVal || 'unit',
+                freq: isSpecOnly ? '' : (getCellNumber(gVal) || 1), unitFreq: isSpecOnly ? '' : (hVal || 'hari'),
+                unitPrice: isSpecOnly ? '' : unitPrice
+              });
+              autoLearnSuggestion('noteSuggestions', specText);
+            }
+          }
+
+          if (categories.length > 0) {
+            importedSheets.push({
+              id: uid(),
+              meta: {
+                sheetName: ws.name || `Sheet ${importedSheets.length + 1}`,
+                title: title || ws.name || file.name.replace(/\.xlsx$/i, ''),
+                venue, date, folderMonth: state.meta.folderMonth || currentMonthStr(),
+                includePpn: detectedIncludePpn, ppnPercent: detectedPpnPct
+              },
+              categories
+            });
+          }
         });
-        saveState();
-        pushHistory(prev);
-        renderSheetTabs();
-        renderMeta();
-        renderCategories();
-        switchPage('editor');
-        showToast(`Berhasil import "${file.name}" (${importedSheets.length} sheet)!`);
+
+        if (!importedSheets.length) {
+          openImportErrorModal('Format Excel Tidak Terbaca', `Tidak ditemukan kategori atau item RAB yang valid di dalam file "${file.name}". Coba gunakan Import AI (Gemini) untuk membaca struktur tabel yang berbeda.`);
+          return;
+        }
+        const prev = snapshotState();
+        const baseFileName = file.name.replace(/\.xlsx$/i, '').trim() || 'RAB_Import';
+        state = normalizeState({ dbId: state.dbId || uid(), fileName: baseFileName, activeSheetIndex: 0, sheets: importedSheets });
+        saveState(); pushHistory(prev);
+        renderSheetTabs(); renderMeta(); renderCategories();
+        showToast(`Berhasil import ${importedSheets.length} sheet dari ${file.name}!`);
       } catch (err) {
         console.error(err);
-        showImportErrorModal('Gagal Import XLSX', err.message || 'File rusak atau struktur tabel tidak sesuai.');
+        openImportErrorModal('Gagal Membaca File .xlsx', `File "${file.name}" tidak dapat diproses.\nDetail: ${err.message || 'Format file rusak atau tidak didukung.'}`);
+      } finally {
+        e.target.value = '';
       }
-      e.target.value = '';
     }
 
-    // AI IMPORT OVERLAY HELPERS
-    function showAiLoadingOverlay(title, desc) {
-      const el = document.getElementById('aiLoadingOverlay');
-      const tEl = document.getElementById('aiLoadingTitle');
-      const dEl = document.getElementById('aiLoadingDesc');
-      if (tEl && title) tEl.textContent = title;
-      if (dEl && desc) dEl.textContent = desc;
-      if (el) el.classList.remove('hidden');
-    }
-    function hideAiLoadingOverlay() {
-      document.getElementById('aiLoadingOverlay')?.classList.add('hidden');
+    async function serializeWorkbookForGemini(wb) {
+      const sheetPayloads = [];
+      wb.eachSheet((ws) => {
+        const rows = [];
+        const maxR = Math.min(ws.rowCount || 0, 250);
+        const maxC = Math.min(ws.columnCount || 0, 14);
+        for (let r = 1; r <= maxR; r++) {
+          const rowVals = [];
+          let hasAny = false;
+          for (let c = 1; c <= maxC; c++) {
+            const raw = ws.getRow(r).getCell(c).value;
+            const txt = getCellText(raw);
+            if (txt !== '') hasAny = true;
+            rowVals.push(txt);
+          }
+          if (hasAny) rows.push({ r, values: rowVals });
+        }
+        sheetPayloads.push({ sheetName: ws.name, rows });
+      });
+      return sheetPayloads;
     }
 
-    // AI IMPORT XLSX (GEMINI API)
+    function validateImportedItems(sheets) {
+      const warnings = [];
+      let totalItems = 0;
+      (sheets || []).forEach((sh) => {
+        (sh.categories || []).forEach((cat) => {
+          (cat.items || []).forEach((it) => {
+            totalItems++;
+            const qty = Number(it.qty) || 0;
+            const freq = Number(it.freq) || 0;
+            const price = Number(it.unitPrice) || 0;
+            if (!it.subject || String(it.subject).trim().length < 2) {
+              warnings.push(`Sheet "${sh.meta.sheetName}" / ${cat.name}: ada item tanpa nama Subject.`);
+            }
+            if (qty <= 0 || freq <= 0) {
+              warnings.push(`"${it.subject || 'Item'}": Qty (${qty}) atau Freq (${freq}) bernilai 0.`);
+            }
+            if (price <= 0 && (!it.children || it.children.length === 0)) {
+              warnings.push(`"${it.subject || 'Item'}": Unit Price masih 0 tanpa rincian spec.`);
+            }
+          });
+        });
+      });
+      return { totalItems, warnings };
+    }
+
     async function handleImportXlsxWithAI(e) {
       const file = e.target.files?.[0];
       if (!file) return;
-      if (!file.name.toLowerCase().endsWith('.xlsx')) {
-        e.target.value = '';
-        showImportErrorModal('Format File Tidak Didukung', `File "${file.name}" bukan file Excel (.xlsx).\nSilakan pilih file dengan ekstensi .xlsx.`);
-        return;
-      }
       const apiKey = getGeminiApiKey();
       if (!apiKey) {
         e.target.value = '';
-        showImportErrorModal('Gemini API Key Belum Diisi', 'Masukkan Gemini API Key terlebih dahulu di menu Pengaturan > AI Import sebelum menggunakan fitur Import AI.');
+        openImportErrorModal('Gemini API Key Belum Diatur', 'Silakan masukkan Gemini API Key di menu Pengaturan → tab AI Import terlebih dahulu.');
         openSettingsModal('ai');
         return;
       }
 
+      setAiLoading(true, 'Membaca Excel dengan Gemini AI...', `Menganalisis struktur sheet pada "${file.name}"...`);
       try {
-        showAiLoadingOverlay('Membaca File Excel...', `Mengekstrak data dari "${file.name}"`);
         const buf = await file.arrayBuffer();
         const wb = new ExcelJS.Workbook();
         await wb.xlsx.load(buf);
+        const serializedSheets = await serializeWorkbookForGemini(wb);
 
-        const sheetsDump = wb.worksheets.map(ws => {
-          const rows = [];
-          for (let r = 1; r <= Math.min(ws.rowCount, 120); r++) {
-            const vals = [];
-            for (let c = 1; c <= Math.min(ws.columnCount, 14); c++) {
-              vals.push(cellStr(ws.getCell(r, c).value));
-            }
-            if (vals.some(v => v !== '')) rows.push(`Row ${r}: ${vals.join(' | ')}`);
-          }
-          return `=== SHEET: ${ws.name} ===\n${rows.join('\n')}`;
-        }).join('\n\n');
-
-        const prompt = `Kamu adalah parser RAB (Rencana Anggaran Biaya) profesional. Ekstrak data Excel berikut menjadi JSON murni tanpa markdown codeblock.
-Format JSON wajib:
+        const prompt = `Kamu adalah parser data RAB (Rencana Anggaran Biaya) event production.
+Analisis data sheet Excel berikut dan kembalikan HANYA JSON valid (tanpa markdown code fence).
+Struktur JSON yang diharapkan:
 {
+  "includePpn": boolean,
+  "ppnPercent": number,
   "sheets": [
     {
-      "meta": { "sheetName": "...", "title": "...", "venue": "...", "date": "...", "includePpn": true, "ppnPercent": 11 },
+      "sheetName": "string",
+      "title": "string",
+      "venue": "string",
+      "date": "string",
       "categories": [
         {
-          "name": "NAMA KATEGORI",
+          "name": "string",
           "items": [
             {
-              "subject": "Nama Item",
-              "notes": "Deskripsi utama",
-              "qty": 1,
-              "unitQty": "paket",
-              "freq": 1,
-              "unitFreq": "hari",
-              "unitPrice": 1000000,
+              "subject": "string",
+              "notes": "string",
+              "qty": number,
+              "unitQty": "string",
+              "freq": number,
+              "unitFreq": "string",
+              "unitPrice": number,
               "children": [
-                { "isSpecOnly": true, "notes": "Detail spec", "qty": 1, "unitQty": "unit", "freq": "", "unitFreq": "", "unitPrice": "" }
+                {
+                  "isSpecOnly": boolean,
+                  "notes": "string",
+                  "qty": number,
+                  "unitQty": "string",
+                  "freq": number,
+                  "unitFreq": "string",
+                  "unitPrice": number
+                }
               ]
             }
           ]
@@ -3879,43 +3797,41 @@ Format JSON wajib:
     }
   ]
 }
-Pastikan angka qty, freq, unitPrice berupa number murni (tanpa Rp/titik). Data Excel:\n\n${sheetsDump}`;
-
-        showAiLoadingOverlay('AI Sedang Menganalisis RAB...', 'Gemini memetakan kategori, item, harga, dan spesifikasi secara otomatis...');
+Aturan:
+- Abaikan baris SUB TOTAL, PPN, TOTAL/GRAND TOTAL sebagai item.
+- Jika ada rincian spesifikasi di bawah item tanpa harga, masukkan ke children dengan isSpecOnly: true.
+- Angka qty, freq, unitPrice harus numerik murni (tanpa "Rp" atau titik ribuan).
+Data Excel: ${JSON.stringify(serializedSheets).slice(0, 120000)}`;
 
         const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json' }
-          })
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
         });
-
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${await resp.text()}`);
-        const json = await resp.json();
-        const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-        const parsed = JSON.parse(rawText.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim());
-
-        if (!Array.isArray(parsed.sheets) || !parsed.sheets.length) {
-          throw new Error('AI tidak menemukan struktur sheet RAB yang valid pada file ini.');
+        if (!resp.ok) {
+          const errText = await resp.text();
+          throw new Error(`Gemini API Error (${resp.status}): ${errText.slice(0, 240)}`);
         }
+        const data = await resp.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error('Respons Gemini tidak memuat JSON yang valid.');
+        const parsed = JSON.parse(jsonMatch[0]);
 
-        const prev = snapshotState();
-        const cleanSheets = parsed.sheets.map((sh, idx) => ({
+        const aiSheets = (parsed.sheets || []).map((sh, i) => ({
           id: uid(),
           meta: {
-            sheetName: sh.meta?.sheetName || `SHEET ${idx + 1}`,
-            title: sh.meta?.title || file.name.replace(/\.xlsx$/i, ''),
-            venue: sh.meta?.venue || '',
-            date: sh.meta?.date || '',
-            folderMonth: currentMonthStr(),
-            includePpn: sh.meta?.includePpn !== false,
-            ppnPercent: Number(sh.meta?.ppnPercent) || 11
+            sheetName: sh.sheetName || `AI Sheet ${i + 1}`,
+            title: sh.title || file.name.replace(/\.xlsx$/i, ''),
+            venue: sh.venue || '',
+            date: sh.date || '',
+            folderMonth: state.meta.folderMonth || currentMonthStr(),
+            includePpn: Boolean(parsed.includePpn),
+            ppnPercent: Number(parsed.ppnPercent) || 11
           },
-          categories: (sh.categories || []).map(cat => ({
+          categories: (sh.categories || []).map((cat, ci) => ({
             id: uid(),
-            name: String(cat.name || 'KATEGORI').toUpperCase(),
+            name: cat.name || `KATEGORI ${ci + 1}`,
             items: (cat.items || []).map(it => ({
               id: uid(),
               subject: it.subject || '',
@@ -3929,270 +3845,89 @@ Pastikan angka qty, freq, unitPrice berupa number murni (tanpa Rp/titik). Data E
                 id: uid(),
                 isSpecOnly: ch.isSpecOnly !== false && !(Number(ch.unitPrice) > 0),
                 notes: ch.notes || '',
-                qty: ch.qty !== '' && ch.qty !== undefined ? Number(ch.qty) : 1,
+                qty: Number(ch.qty) || 1,
                 unitQty: ch.unitQty || 'unit',
-                freq: Number(ch.unitPrice) > 0 ? (Number(ch.freq) || 1) : '',
-                unitFreq: Number(ch.unitPrice) > 0 ? (ch.unitFreq || 'hari') : '',
-                unitPrice: Number(ch.unitPrice) > 0 ? Number(ch.unitPrice) : ''
+                freq: ch.isSpecOnly ? '' : (Number(ch.freq) || 1),
+                unitFreq: ch.isSpecOnly ? '' : (ch.unitFreq || 'hari'),
+                unitPrice: ch.isSpecOnly ? '' : (Number(ch.unitPrice) || 0)
               }))
             }))
           }))
         }));
 
-        const aiImportedFileName = file.name.replace(/\.xlsx$/i, '');
-        state = normalizeState({
-          dbId: uid(),
-          fileName: aiImportedFileName,
-          activeSheetIndex: 0,
-          sheets: cleanSheets
-        });
-        saveState();
-        pushHistory(prev);
-        renderSheetTabs();
-        renderMeta();
-        renderCategories();
-        switchPage('editor');
-        showToast(`Import AI selesai! ${cleanSheets.length} sheet dipetakan.`);
+        if (!aiSheets.length) throw new Error('AI tidak menemukan sheet/kategori yang dapat diimport.');
+
+        const check = validateImportedItems(aiSheets);
+        const prev = snapshotState();
+        const baseFileName = file.name.replace(/\.xlsx$/i, '').trim() || 'RAB_AI_Import';
+        state = normalizeState({ dbId: state.dbId || uid(), fileName: baseFileName, activeSheetIndex: 0, sheets: aiSheets });
+        saveState(); pushHistory(prev);
+        renderSheetTabs(); renderMeta(); renderCategories();
+        if (check.warnings.length > 0) {
+          showToast(`Import AI selesai (${check.totalItems} item) dengan ${check.warnings.length} catatan validasi.`);
+        } else {
+          showToast(`Import AI berhasil (${check.totalItems} item tervalidasi)!`);
+        }
       } catch (err) {
         console.error(err);
-        showImportErrorModal('Gagal Import AI', err.message || 'Terjadi kesalahan saat menganalisis file dengan Gemini AI.');
+        openImportErrorModal('Gagal Import AI (Gemini)', `Proses Import AI untuk "${file.name}" gagal.\nDetail: ${err.message || err}`);
       } finally {
-        hideAiLoadingOverlay();
-      }
-      e.target.value = '';
-    }
-
-    // SHARE / EXPORT MODAL (EXCEL / PDF / EXCEL BY WA)
-    let shareTargetRabId = '';
-
-    function openShareExportModal(rabId) {
-      const entry = rabDatabase.find(r => r.id === rabId);
-      if (!entry) return showToast('File RAB tidak ditemukan.');
-      shareTargetRabId = rabId;
-      const titleEl = document.getElementById('shareExportRabTitle');
-      if (titleEl) titleEl.textContent = entry.fileName || entry.title || 'RAB';
-      document.getElementById('shareExportModal')?.classList.remove('hidden');
-    }
-
-    function closeShareExportModal() {
-      document.getElementById('shareExportModal')?.classList.add('hidden');
-    }
-
-    async function buildXlsxBufferFromRabData(rabData, fallbackName) {
-      const norm = normalizeState(JSON.parse(JSON.stringify(rabData)));
-      const wb = new ExcelJS.Workbook();
-      let sharedLogoId = null;
-      let logoFitW = 185, logoFitH = 68;
-      if (logoDataUrl) {
-        const isPng = logoDataUrl.includes('image/png');
-        const ext = isPng ? 'png' : 'jpeg';
-        const base64Clean = String(logoDataUrl).replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
-        sharedLogoId = wb.addImage({ base64: base64Clean, extension: ext });
-        const dims = await getDataUrlDimensions(logoDataUrl);
-        const scale = Math.min(200 / dims.w, 68 / dims.h);
-        logoFitW = Math.round(dims.w * scale);
-        logoFitH = Math.round(dims.h * scale);
-      }
-
-      const thinBorder = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
-      const rpFmt = '_("Rp"* #,##0_);_("Rp"* \\(#,##0\\);_("Rp"* "-"_);_(@_)';
-
-      norm.sheets.forEach((sh, shIdx) => {
-        const m = sh.meta || {};
-        const rawName = (m.sheetName || `RAB_${shIdx + 1}`).replace(/[:\\\/\?\*\[\]]/g, '').slice(0, 31);
-        const ws = wb.addWorksheet(rawName || `Sheet_${shIdx + 1}`);
-        ws.columns = [
-          { key: 'A', width: 5.5 }, { key: 'B', width: 5.5 }, { key: 'C', width: 34 }, { key: 'D', width: 38 },
-          { key: 'E', width: 6 },   { key: 'F', width: 8 },   { key: 'G', width: 6 },  { key: 'H', width: 8 },
-          { key: 'I', width: 17 },  { key: 'J', width: 17 },  { key: 'K', width: 19 }
-        ];
-        if (sharedLogoId !== null) {
-          ws.addImage(sharedLogoId, { tl: { col: 0.1, row: 0.2 }, ext: { width: logoFitW, height: logoFitH } });
-        }
-
-        ws.mergeCells('C6:K6');
-        const tc = ws.getCell('C6'); tc.value = m.title || '';
-        tc.font = { name: 'Calibri', size: 16, bold: true, color: { argb: hexToArgb(excelColors.titleText, 'FF000000') } };
-        tc.alignment = { horizontal: 'left', vertical: 'middle' };
-
-        ws.getCell('C7').value = 'Venue'; ws.getCell('D7').value = ': ' + (m.venue || '');
-        ws.getCell('C8').value = 'Date'; ws.getCell('D8').value = ': ' + (m.date || '');
-
-        ['A10:A11','B10:C11','D10:D11','E10:F11','G10:H11','I10:I11','J10:J11','K10:K11'].forEach(rg => ws.mergeCells(rg));
-        [['A10','No'],['B10','Subject'],['D10','Notes'],['E10','Qty'],['G10','Freq'],['I10','Unit'],['J10','Sub Total'],['K10','Total']].forEach(([coord, text]) => {
-          const c = ws.getCell(coord); c.value = text;
-          c.font = { name: 'Calibri', size: 12, bold: true, color: { argb: hexToArgb(excelColors.headerText, 'FF000000') } };
-          c.alignment = { horizontal: 'center', vertical: 'middle' };
-          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(excelColors.headerBg, 'FFD9E1F2') } };
-        });
-        for (let r = 10; r <= 11; r++) for (let col = 1; col <= 11; col++) ws.getCell(r, col).border = thinBorder;
-
-        let row = 12; const catTotalCells = []; let sheetSubTotal = 0;
-        (sh.categories || []).forEach((cat, catIdx) => {
-          const catRow = row;
-          ws.mergeCells(`B${catRow}:J${catRow}`);
-          ws.getCell(`A${catRow}`).value = catIdx + 1; ws.getCell(`A${catRow}`).alignment = { horizontal: 'center', vertical: 'middle' };
-          ws.getCell(`B${catRow}`).value = cat.name;
-          for (let col = 1; col <= 11; col++) {
-            const cell = ws.getCell(catRow, col);
-            cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: hexToArgb(excelColors.categoryText, 'FF000000') } };
-            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(excelColors.categoryBg, 'FFEDEDED') } };
-            cell.border = thinBorder;
-          }
-          row++; const startItemRow = row; let catSum = 0;
-          (cat.items || []).forEach((item, itemIdx) => {
-            const qVal = Number(item.qty) || 0, fVal = Number(item.freq) || 0, pVal = Number(item.unitPrice) || 0;
-            const subVal = qVal * fVal * pVal; catSum += subVal;
-            ws.getCell(`B${row}`).value = itemIdx + 1; ws.getCell(`B${row}`).alignment = { horizontal: 'center', vertical: 'middle' };
-            ws.getCell(`C${row}`).value = item.subject; ws.getCell(`D${row}`).value = item.notes;
-            ws.getCell(`E${row}`).value = qVal; ws.getCell(`F${row}`).value = item.unitQty;
-            ws.getCell(`G${row}`).value = fVal; ws.getCell(`H${row}`).value = item.unitFreq;
-            ws.getCell(`I${row}`).value = pVal; ws.getCell(`I${row}`).numFmt = rpFmt;
-            ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: subVal }; ws.getCell(`J${row}`).numFmt = rpFmt;
-            for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
-            row++;
-            (item.children || []).forEach(ch => {
-              ws.getCell(`D${row}`).value = ch.notes;
-              ws.getCell(`E${row}`).value = ch.qty !== '' ? Number(ch.qty) : null;
-              ws.getCell(`F${row}`).value = ch.unitQty || '';
-              const chHasPrice = (Number(ch.unitPrice) || 0) > 0;
-              if (chHasPrice) {
-                const cq = Number(ch.qty) || 0, cf = Number(ch.freq) || 0, cp = Number(ch.unitPrice) || 0;
-                const cSub = cq * cf * cp; catSum += cSub;
-                ws.getCell(`G${row}`).value = cf; ws.getCell(`H${row}`).value = ch.unitFreq || '';
-                ws.getCell(`I${row}`).value = cp; ws.getCell(`I${row}`).numFmt = rpFmt;
-                ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}`, result: cSub }; ws.getCell(`J${row}`).numFmt = rpFmt;
-              }
-              for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
-              row++;
-            });
-          });
-          const endItemRow = row - 1;
-          const totalCell = ws.getCell(`K${catRow}`);
-          totalCell.value = endItemRow >= startItemRow ? { formula: `SUM(J${startItemRow}:J${endItemRow})`, result: catSum } : 0;
-          totalCell.numFmt = rpFmt; catTotalCells.push(`K${catRow}`); sheetSubTotal += catSum;
-          row++;
-        });
-
-        const usePpn = m.includePpn !== false;
-        const ppnRate = (Number(m.ppnPercent) || 0) / 100;
-        const ppnVal = usePpn ? Math.round(sheetSubTotal * ppnRate) : 0;
-        const grandVal = sheetSubTotal + ppnVal;
-
-        const subRow = row;
-        const ppnRow = usePpn ? row + 1 : null;
-        const grandRow = usePpn ? row + 2 : row + 1;
-
-        ws.mergeCells(`I${subRow}:J${subRow}`); ws.getCell(`I${subRow}`).value = 'SUB TOTAL';
-        ws.getCell(`K${subRow}`).value = { formula: catTotalCells.length ? catTotalCells.join('+') : '0', result: sheetSubTotal };
-
-        if (usePpn) {
-          ws.mergeCells(`I${ppnRow}:J${ppnRow}`); ws.getCell(`I${ppnRow}`).value = `PPN (${m.ppnPercent ?? 11}%)`;
-          ws.getCell(`K${ppnRow}`).value = { formula: `K${subRow}*${ppnRate}`, result: ppnVal };
-        }
-
-        ws.mergeCells(`I${grandRow}:J${grandRow}`); ws.getCell(`I${grandRow}`).value = 'TOTAL';
-        ws.getCell(`K${grandRow}`).value = { formula: usePpn ? `K${subRow}+K${ppnRow}` : `K${subRow}`, result: grandVal };
-
-        const rowsToStyle = usePpn ? [subRow, ppnRow, grandRow] : [subRow, grandRow];
-        rowsToStyle.forEach(r => {
-          for (let col = 9; col <= 11; col++) {
-            const c = ws.getCell(r, col);
-            const isGrand = r === grandRow;
-            c.font = { name: 'Calibri', size: isGrand ? 14 : 13, bold: true, color: { argb: hexToArgb(isGrand ? excelColors.grandTotalText : excelColors.subTotalText, 'FF000000') } };
-            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(isGrand ? excelColors.grandTotalBg : excelColors.subTotalBg, isGrand ? 'FFFFE699' : 'FFD9E1F2') } };
-            c.border = thinBorder;
-            if (col === 9) c.alignment = { horizontal: 'center', vertical: 'middle' };
-            if (col === 11) c.numFmt = rpFmt;
-          }
-        });
-      });
-
-      const buf = await wb.xlsx.writeBuffer();
-      const exportBase = (norm.fileName || fallbackName || 'RAB').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
-      return { buf, fileName: `${exportBase}.xlsx`, norm };
-    }
-
-    async function doShareExport(action) {
-      const entry = rabDatabase.find(r => r.id === shareTargetRabId);
-      closeShareExportModal();
-      if (!entry) return showToast('File RAB tidak ditemukan.');
-
-      try {
-        if (action === 'pdf') {
-          openRabFromDatabase(entry.id);
-          setTimeout(() => exportPdf(), 200);
-          return;
-        }
-
-        const { buf, fileName } = await buildXlsxBufferFromRabData(entry.data, entry.fileName || entry.title);
-        const mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-        const blob = new Blob([buf], { type: mime });
-
-        if (action === 'excel') {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = fileName;
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 1500);
-          showToast(`Berhasil export ${fileName}!`);
-          return;
-        }
-
-        if (action === 'wa_excel') {
-          const fileObj = new File([blob], fileName, { type: mime });
-          if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
-            await navigator.share({
-              files: [fileObj],
-              title: entry.fileName || entry.title || 'File RAB',
-              text: `Berikut file Excel RAB: ${entry.fileName || entry.title}`
-            });
-            showToast('File Excel dibagikan!');
-            return;
-          }
-          // Fallback desktop: download file xlsx + buka WhatsApp Web
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = fileName;
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 1500);
-
-          const waText = encodeURIComponent(`Halo, berikut saya lampirkan file Excel RAB: *${entry.fileName || entry.title}* (${fileName}).`);
-          window.open(`https://wa.me/?text=${waText}`, '_blank', 'noopener');
-          showToast(`File ${fileName} diunduh! Silakan lampirkan ke chat WhatsApp yang terbuka.`);
-        }
-      } catch (err) {
-        if (err?.name === 'AbortError') return;
-        console.error(err);
-        showToast('Gagal memproses share/export: ' + err.message);
+        setAiLoading(false);
+        e.target.value = '';
       }
     }
 
     // INIT
-    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
-    setTheme(savedTheme);
-    renderSheetTabs();
-    renderMeta();
-    renderCategories();
-    saveDatabase();
+    setTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'dark');
+    renderSheetTabs(); renderMeta(); renderCategories(); updateHistoryButtons();
+    const badge = document.getElementById('navRabCountBadge');
+    if (badge) badge.textContent = rabDatabase.length;
     switchPage('editor');
   </script>
 
-  <!-- FIREBASE CLOUD SYNC & GOOGLE AUTH MODULE -->
+  <!-- FIREBASE GOOGLE AUTH + CLOUD SYNC + ROLE & CREW MANAGEMENT -->
   <script type="module">
-    import { initializeApp, getApps, deleteApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-    import { getFirestore, collection, collectionGroup, doc, getDoc, setDoc, getDocs, deleteDoc } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+    import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { getFirestore, doc, getDoc, setDoc, collection, collectionGroup, query, where, onSnapshot, getDocs, updateDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-    window._fbModules = { doc, setDoc, deleteDoc };
-    const ADMIN_EMAIL = 'eventjogjastudio@gmail.com';
+    window._fbModules = { doc, getDoc, setDoc, collection, collectionGroup, query, where, onSnapshot, getDocs, updateDoc };
+
     let currentUserRole = 'crew';
+    let currentUserStatus = 'active';
+    let unsubRabDocs = null;
+    let unsubSharedRabDocs = null;
+    let unsubSharedSettings = null;
+    let unsubUserProfile = null;
+    let isLoggingIn = false;
+    let sharedDocsCache = [];
+    let ownedDocsCache = [];
 
     window.isCurrentUserAdmin = function () {
-      return !!(fbUser && (fbUser.email?.toLowerCase() === ADMIN_EMAIL || currentUserRole === 'admin'));
+      return currentUserRole === 'admin';
     };
+
+    function getActiveFirebaseConfig() {
+      return DEFAULT_FIREBASE_CONFIG;
+    }
+
+    function setAuthButtonsBusy(busy) {
+      isLoggingIn = busy;
+      const gateBtn = document.getElementById('gateLoginBtn');
+      const gateLbl = document.getElementById('gateLoginLabel');
+      const sideBtn = document.getElementById('sidebarLoginBtn');
+      const mobBtn = document.getElementById('mobileAuthBtn');
+      if (gateBtn) gateBtn.disabled = busy;
+      if (gateLbl) gateLbl.textContent = busy ? 'Membuka Google Login...' : 'Masuk dengan Google';
+      if (sideBtn) {
+        sideBtn.disabled = busy;
+        sideBtn.textContent = busy ? 'Login...' : 'Login Google';
+      }
+      if (mobBtn) {
+        mobBtn.disabled = busy;
+        mobBtn.textContent = busy ? '...' : 'Login';
+      }
+    }
 
     function showAuthError(msg) {
       const box = document.getElementById('authErrorBox');
@@ -4201,411 +3936,694 @@ Pastikan angka qty, freq, unitPrice berupa number murni (tanpa Rp/titik). Data E
         box.classList.add('hidden');
         box.textContent = '';
       } else {
-        box.textContent = msg;
         box.classList.remove('hidden');
+        box.textContent = msg;
       }
     }
 
-    function setLoginButtonsLoading(isLoading) {
-      const gateBtn = document.getElementById('gateLoginBtn');
-      const gateLabel = document.getElementById('gateLoginLabel');
-      const sbBtn = document.getElementById('sidebarLoginBtn');
-      if (gateBtn) gateBtn.disabled = isLoading;
-      if (sbBtn) sbBtn.disabled = isLoading;
-      if (gateLabel) gateLabel.textContent = isLoading ? 'Menghubungkan ke Google...' : 'Masuk dengan Google';
-      if (sbBtn) sbBtn.textContent = isLoading ? 'Memproses...' : 'Login Google';
-    }
-
-    function updateCloudStatusUI() {
+    function updateCloudStatusUI(text, isConnected = false) {
       const badge = document.getElementById('cloudStatusBadge');
-      if (badge) {
-        if (fbDb && fbUser) {
-          badge.textContent = 'Terhubung • ' + (fbUser.email || 'Google');
-          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500';
-        } else if (fbDb) {
-          badge.textContent = 'Firebase Siap (Belum Login)';
-          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-500';
-        } else {
-          badge.textContent = 'Belum Terhubung';
-          badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300';
-        }
-      }
-      const nameEl = document.getElementById('sidebarUserName');
-      const emailEl = document.getElementById('sidebarUserEmail');
-      const avatarEl = document.getElementById('sidebarUserAvatar');
+      if (!badge) return;
+      badge.textContent = text || (isConnected ? 'Terhubung (Cloud)' : 'Belum Login');
+      badge.className = isConnected
+        ? 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500'
+        : 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300';
+    }
+
+    function applyRoleUI() {
+      const isAdmin = currentUserRole === 'admin';
+      const isBlocked = currentUserStatus === 'blocked';
+      const crewTabBtn = document.getElementById('tabBtnCrew');
+      if (crewTabBtn) crewTabBtn.classList.toggle('hidden', !isAdmin);
+
       const roleBadge = document.getElementById('sidebarUserRoleBadge');
+      if (roleBadge && fbUser) {
+        roleBadge.classList.remove('hidden');
+        roleBadge.textContent = isBlocked ? 'BLOCKED' : (isAdmin ? 'ADMIN' : 'CREW');
+        roleBadge.className = isBlocked
+          ? 'inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-red-500/20 text-red-500'
+          : (isAdmin
+            ? 'inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-orange-500/20 text-orange-500'
+            : 'inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-blue-500/20 text-blue-500');
+      }
+
+      document.getElementById('blockedUserOverlay')?.classList.toggle('hidden', !(fbUser && isBlocked));
+    }
+
+    function updateAuthUI(user) {
+      const gate = document.getElementById('authGateOverlay');
+      const dash = document.getElementById('page-dashboard');
+      const editor = document.getElementById('page-editor');
+      const adj = document.getElementById('page-adj');
+      const settings = document.getElementById('page-settings');
       const loginBtn = document.getElementById('sidebarLoginBtn');
       const logoutBtn = document.getElementById('sidebarLogoutBtn');
       const mobBtn = document.getElementById('mobileAuthBtn');
-      const gate = document.getElementById('authGateOverlay');
-      const blockedOverlay = document.getElementById('blockedUserOverlay');
-      const crewTabBtn = document.getElementById('tabBtnCrew');
+      const nameEl = document.getElementById('sidebarUserName');
+      const emailEl = document.getElementById('sidebarUserEmail');
+      const avEl = document.getElementById('sidebarUserAvatar');
+      const roleBadge = document.getElementById('sidebarUserRoleBadge');
 
-      if (fbUser) {
-        const isBlocked = currentUserRole === 'block';
-        const isAdmin = window.isCurrentUserAdmin();
-
-        if (nameEl) nameEl.textContent = fbUser.displayName || 'User Google';
-        if (emailEl) emailEl.textContent = fbUser.email || '';
-        if (avatarEl) {
-          if (fbUser.photoURL) {
-            avatarEl.innerHTML = `<img src="${fbUser.photoURL}" alt="Avatar" class="w-full h-full object-cover" />`;
-          } else {
-            avatarEl.textContent = (fbUser.displayName || fbUser.email || 'U').slice(0, 2).toUpperCase();
-          }
-        }
-        if (roleBadge) {
-          roleBadge.classList.remove('hidden');
-          roleBadge.textContent = isAdmin ? 'ADMIN' : (isBlocked ? 'BLOCKED' : 'CREW');
-          roleBadge.className = `inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
-            isAdmin ? 'bg-orange-500/15 text-orange-500' : (isBlocked ? 'bg-red-500/15 text-red-500' : 'bg-blue-500/15 text-blue-500')
-          }`;
-        }
-        if (crewTabBtn) crewTabBtn.classList.toggle('hidden', !isAdmin);
-
+      if (user) {
+        gate?.classList.add('hidden');
         loginBtn?.classList.add('hidden');
         logoutBtn?.classList.remove('hidden');
-        if (mobBtn) {
-          mobBtn.textContent = 'Keluar';
-          mobBtn.onclick = () => window.logoutGoogle();
+        if (mobBtn) mobBtn.textContent = 'Akun';
+        if (nameEl) nameEl.textContent = user.displayName || 'User Google';
+        if (emailEl) emailEl.textContent = user.email || '';
+        if (avEl) {
+          if (user.photoURL) {
+            avEl.innerHTML = `<img src="${escapeAttr(user.photoURL)}" alt="Avatar" class="w-full h-full object-cover" referrerpolicy="no-referrer" />`;
+          } else {
+            avEl.textContent = (user.displayName || user.email || 'U').slice(0, 2).toUpperCase();
+          }
         }
-        gate?.classList.add('hidden');
-        if (blockedOverlay) blockedOverlay.classList.toggle('hidden', !isBlocked);
-        if (!isBlocked) {
-          switchPage(currentPage || 'editor');
-        } else {
-          ['page-dashboard', 'page-editor', 'page-adj', 'page-settings'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
-        }
+        applyRoleUI();
+        switchPage(currentPage || 'editor');
+        if (currentPage === 'dashboard') dash?.classList.remove('hidden');
+        if (currentPage === 'editor') editor?.classList.remove('hidden');
+        if (currentPage === 'markup' || currentPage === 'rap') adj?.classList.remove('hidden');
+        if (currentPage === 'settings') settings?.classList.remove('hidden');
       } else {
-        if (nameEl) nameEl.textContent = 'Belum Login';
-        if (emailEl) emailEl.textContent = 'Masuk dengan Google';
-        if (avatarEl) avatarEl.textContent = 'RS';
+        currentUserRole = 'crew';
+        currentUserStatus = 'active';
+        document.getElementById('blockedUserOverlay')?.classList.add('hidden');
         roleBadge?.classList.add('hidden');
-        crewTabBtn?.classList.add('hidden');
+        gate?.classList.remove('hidden');
+        dash?.classList.add('hidden');
+        editor?.classList.add('hidden');
+        adj?.classList.add('hidden');
+        settings?.classList.add('hidden');
         loginBtn?.classList.remove('hidden');
         logoutBtn?.classList.add('hidden');
-        if (mobBtn) {
-          mobBtn.textContent = 'Login';
-          mobBtn.onclick = () => window.loginWithGoogle();
-        }
-        blockedOverlay?.classList.add('hidden');
-        gate?.classList.remove('hidden');
-        ['page-dashboard', 'page-editor', 'page-adj', 'page-settings'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+        if (mobBtn) mobBtn.textContent = 'Login';
+        if (nameEl) nameEl.textContent = 'Belum Login';
+        if (emailEl) emailEl.textContent = 'Masuk dengan Google';
+        if (avEl) avEl.textContent = 'RS';
+        updateCloudStatusUI('Belum Login', false);
       }
     }
-    window.updateCloudStatusUI = updateCloudStatusUI;
 
-    async function ensureUserProfileAndRole(user) {
-      if (!fbDb || !user) return 'crew';
-      const isPrimaryAdmin = (user.email || '').toLowerCase() === ADMIN_EMAIL;
-      const userRef = doc(fbDb, 'artifacts', APP_ID, 'users', user.uid);
-      let role = isPrimaryAdmin ? 'admin' : 'crew';
+    async function ensureUserProfile(user) {
+      if (!fbDb || !user) return;
+      const profileRef = doc(fbDb, 'artifacts', APP_ID, 'users', user.uid, 'profile', 'info');
+      const snap = await getDoc(profileRef);
+      let role = 'crew';
+      let status = 'active';
 
-      try {
-        const snap = await getDoc(userRef);
-        if (snap.exists()) {
-          const data = snap.data() || {};
-          role = isPrimaryAdmin ? 'admin' : (data.role || 'crew');
+      if (snap.exists()) {
+        const d = snap.data();
+        role = d.role || 'crew';
+        status = d.status || 'active';
+      } else {
+        const anyUsersSnap = await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users_directory'));
+        if (anyUsersSnap.empty) role = 'admin';
+      }
+
+      const payload = {
+        uid: user.uid,
+        displayName: user.displayName || '',
+        email: user.email || '',
+        photoURL: user.photoURL || '',
+        role,
+        status,
+        updatedAt: new Date().toISOString()
+      };
+
+      await setDoc(profileRef, payload, { merge: true });
+      await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users_directory', user.uid), payload, { merge: true });
+
+      currentUserRole = role;
+      currentUserStatus = status;
+      applyRoleUI();
+
+      if (unsubUserProfile) { unsubUserProfile(); unsubUserProfile = null; }
+      unsubUserProfile = onSnapshot(profileRef, (docSnap) => {
+        if (!docSnap.exists()) return;
+        const d = docSnap.data();
+        const roleChanged = d.role && d.role !== currentUserRole;
+        const statusChanged = d.status && d.status !== currentUserStatus;
+        currentUserRole = d.role || 'crew';
+        currentUserStatus = d.status || 'active';
+        applyRoleUI();
+        if (roleChanged || statusChanged) {
+          subscribeRabDocs(user.uid);
+          if (currentPage === 'dashboard') renderDashboard();
+          if (currentPage === 'settings') initSettingsPage('categories');
         }
-        await setDoc(userRef, {
-          uid: user.uid,
-          email: user.email || '',
-          displayName: user.displayName || user.email?.split('@')[0] || 'Crew',
-          photoURL: user.photoURL || '',
-          role,
-          lastLoginAt: new Date().toISOString()
+      });
+    }
+
+    function normalizeMasterDataForSync(raw) {
+      const def = getDefaultMasterData();
+      const src = raw && typeof raw === 'object' ? raw : {};
+      const pickArr = (key) => Array.isArray(src[key]) && src[key].length > 0 ? src[key] : def[key];
+      return {
+        categorySuggestions: pickArr('categorySuggestions'),
+        subjectSuggestions: pickArr('subjectSuggestions'),
+        noteSuggestions: pickArr('noteSuggestions'),
+        unitSuggestions: pickArr('unitSuggestions'),
+        templates: Array.isArray(src.templates) ? src.templates : def.templates
+      };
+    }
+
+    let isApplyingSharedSettings = false;
+
+    async function flushSettingsToCloud() {
+      if (!fbDb || !fbUser || currentUserStatus === 'blocked') return;
+      if (isApplyingSharedSettings) return;
+      try {
+        const sharedRef = doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app');
+        await setDoc(sharedRef, {
+          masterData: normalizeMasterDataForSync(masterData),
+          excelColors: { ...getDefaultExcelColors(), ...excelColors },
+          geminiApiKey: window._cloudGeminiKey || '',
+          updatedAt: new Date().toISOString(),
+          updatedBy: fbUser.uid
         }, { merge: true });
       } catch (err) {
-        console.error('Gagal membaca/menyimpan profil crew:', err);
+        console.error('Gagal sync shared_settings:', err);
       }
-      currentUserRole = role;
-      return role;
     }
 
-    async function initFirebase(cfg) {
-      if (!cfg || !cfg.apiKey || !cfg.projectId) return false;
-      for (const app of getApps()) {
-        try { await deleteApp(app); } catch (e) {}
-      }
-      const app = initializeApp(cfg);
-      fbDb = getFirestore(app);
-      fbAuth = getAuth(app);
+    let settingsSaveTimer = null;
+    window.saveSettingsToCloud = function () {
+      if (!fbDb || !fbUser || isApplyingSharedSettings) return;
+      clearTimeout(settingsSaveTimer);
+      settingsSaveTimer = setTimeout(flushSettingsToCloud, 350);
+    };
 
-      try {
-        await getRedirectResult(fbAuth);
-      } catch (err) {
-        console.error('Redirect login error:', err);
-        showAuthError('Login redirect gagal: ' + (err?.message || err));
+    async function subscribeSharedSettings() {
+      if (unsubSharedSettings) { unsubSharedSettings(); unsubSharedSettings = null; }
+      if (!fbDb || !fbUser) return;
+      const sharedRef = doc(fbDb, 'artifacts', APP_ID, 'shared_settings', 'app');
+
+      const snap = await getDoc(sharedRef);
+      if (!snap.exists()) {
+        await setDoc(sharedRef, {
+          masterData: normalizeMasterDataForSync(masterData),
+          excelColors: { ...getDefaultExcelColors(), ...excelColors },
+          geminiApiKey: window._cloudGeminiKey || '',
+          updatedAt: new Date().toISOString(),
+          updatedBy: fbUser.uid
+        });
       }
+
+      unsubSharedSettings = onSnapshot(sharedRef, (docSnap) => {
+        if (!docSnap.exists()) return;
+        const d = docSnap.data();
+        isApplyingSharedSettings = true;
+        try {
+          if (d.masterData) {
+            masterData = normalizeMasterDataForSync(d.masterData);
+          }
+          if (d.excelColors) {
+            excelColors = { ...getDefaultExcelColors(), ...d.excelColors };
+          }
+          window._cloudGeminiKey = d.geminiApiKey || '';
+
+          if (currentPage === 'settings') {
+            renderCategorySuggestionsManager();
+            renderTemplatesManager();
+            renderSimpleSuggestionsManager('subjectSuggestions', 'subjectSuggestionsList');
+            renderSimpleSuggestionsManager('noteSuggestions', 'noteSuggestionsList');
+            renderSimpleSuggestionsManager('unitSuggestions', 'unitSuggestionsList');
+            renderExcelColorsManager();
+            const k = document.getElementById('geminiApiKeyInput');
+            if (k && document.activeElement !== k) k.value = window._cloudGeminiKey;
+          }
+          if (currentPage === 'editor') {
+            renderCategories();
+            renderSummary();
+          }
+        } finally {
+          isApplyingSharedSettings = false;
+        }
+      });
+    }
+
+    function mergeAndRenderRabDocs() {
+      const map = new Map();
+      (sharedDocsCache || []).forEach(d => { if (d && d.id) map.set(d.id, d); });
+      (ownedDocsCache || []).forEach(d => { if (d && d.id) map.set(d.id, d); });
+      rabDatabase = Array.from(map.values()).sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+      saveDatabase();
+      if (currentPage === 'dashboard') renderDashboard();
+    }
+
+    function subscribeRabDocs(uidVal) {
+      if (unsubRabDocs) { unsubRabDocs(); unsubRabDocs = null; }
+      if (unsubSharedRabDocs) { unsubSharedRabDocs(); unsubSharedRabDocs = null; }
+      if (!fbDb || !uidVal || currentUserStatus === 'blocked') return;
+
+      const isAdmin = currentUserRole === 'admin';
+      const colRef = isAdmin
+        ? collectionGroup(fbDb, 'rab_docs')
+        : collection(fbDb, 'artifacts', APP_ID, 'users', uidVal, 'rab_docs');
+
+      unsubRabDocs = onSnapshot(colRef, (snap) => {
+        const cloudDocs = [];
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          const pathParts = docSnap.ref.path.split('/');
+          const usersIdx = pathParts.indexOf('users');
+          const ownerId = d.ownerId || (usersIdx >= 0 ? pathParts[usersIdx + 1] : uidVal);
+          cloudDocs.push({ ...d, id: d.id || docSnap.id, ownerId });
+        });
+        ownedDocsCache = cloudDocs;
+        mergeAndRenderRabDocs();
+      }, (err) => {
+        console.error('Firestore rab_docs listener error:', err);
+      });
+
+      if (!isAdmin) {
+        const sharedQuery = query(
+          collectionGroup(fbDb, 'rab_docs'),
+          where('sharedWith', 'array-contains', fbUser.email || '')
+        );
+        unsubSharedRabDocs = onSnapshot(sharedQuery, (snap) => {
+          const docs = [];
+          snap.forEach((docSnap) => {
+            const d = docSnap.data();
+            const pathParts = docSnap.ref.path.split('/');
+            const usersIdx = pathParts.indexOf('users');
+            const ownerId = d.ownerId || (usersIdx >= 0 ? pathParts[usersIdx + 1] : '');
+            docs.push({ ...d, id: d.id || docSnap.id, ownerId, isSharedWithMe: true });
+          });
+          sharedDocsCache = docs;
+          mergeAndRenderRabDocs();
+        }, (err) => {
+          console.warn('Shared rab_docs query fallback:', err.message);
+        });
+      } else {
+        sharedDocsCache = [];
+      }
+    }
+
+    async function initFirebaseAuthAndSync() {
+      const cfg = getActiveFirebaseConfig();
+      const app = getApps().length ? getApp() : initializeApp(cfg);
+      fbAuth = getAuth(app);
+      fbDb = getFirestore(app);
 
       onAuthStateChanged(fbAuth, async (user) => {
         fbUser = user || null;
-        setLoginButtonsLoading(false);
+        setAuthButtonsBusy(false);
+        showAuthError('');
+        updateAuthUI(fbUser);
+
         if (fbUser) {
-          showAuthError('');
-          await ensureUserProfileAndRole(fbUser);
-          updateCloudStatusUI();
-          if (currentUserRole !== 'block') {
-            await syncSettingsFromCloud();
-            await syncDatabaseFromCloud();
+          updateCloudStatusUI('Terhubung', true);
+          await ensureUserProfile(fbUser);
+          if (currentUserStatus === 'blocked') {
+            if (unsubRabDocs) { unsubRabDocs(); unsubRabDocs = null; }
+            if (unsubSharedRabDocs) { unsubSharedRabDocs(); unsubSharedRabDocs = null; }
+            return;
           }
+          await subscribeSharedSettings();
+          subscribeRabDocs(fbUser.uid);
         } else {
-          currentUserRole = 'crew';
-          rabDatabase = [];
-          saveDatabase();
-          updateCloudStatusUI();
+          if (unsubRabDocs) { unsubRabDocs(); unsubRabDocs = null; }
+          if (unsubSharedRabDocs) { unsubSharedRabDocs(); unsubSharedRabDocs = null; }
+          if (unsubSharedSettings) { unsubSharedSettings(); unsubSharedSettings = null; }
+          if (unsubUserProfile) { unsubUserProfile(); unsubUserProfile = null; }
+          ownedDocsCache = [];
+          sharedDocsCache = [];
         }
       });
-
-      updateCloudStatusUI();
-      return true;
     }
 
     window.loginWithGoogle = async function () {
-      if (!fbAuth) return showToast('Firebase belum terhubung.');
+      if (isLoggingIn) return;
       showAuthError('');
-      setLoginButtonsLoading(true);
+      setAuthButtonsBusy(true);
       try {
+        if (!fbAuth) {
+          const cfg = getActiveFirebaseConfig();
+          const app = getApps().length ? getApp() : initializeApp(cfg);
+          fbAuth = getAuth(app);
+          fbDb = getFirestore(app);
+        }
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
         await signInWithPopup(fbAuth, provider);
-        showToast('Berhasil login dengan Google!');
       } catch (err) {
-        console.error('Google login error:', err);
+        console.error(err);
+        setAuthButtonsBusy(false);
         const code = err?.code || '';
-        if (code === 'auth/popup-blocked') {
-          showAuthError('Popup login diblokir browser. Mengalihkan ke halaman login Google...');
-          try {
-            const provider = new GoogleAuthProvider();
-            provider.setCustomParameters({ prompt: 'select_account' });
-            await signInWithRedirect(fbAuth, provider);
-            return;
-          } catch (redirErr) {
-            showAuthError('Gagal redirect login: ' + (redirErr?.message || redirErr));
-          }
-        } else if (code === 'auth/unauthorized-domain') {
-          showAuthError(`Domain "${window.location.hostname}" belum terdaftar di Firebase Console → Authentication → Settings → Authorized domains.`);
-        } else if (code === 'auth/operation-not-allowed') {
-          showAuthError('Provider Google Sign-In belum diaktifkan di Firebase Console → Authentication → Sign-in method.');
-        } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-          showAuthError('Jendela login Google ditutup sebelum selesai.');
-        } else {
-          showAuthError(`Gagal login (${code || 'error'}): ${err?.message || 'Periksa konfigurasi Firebase.'}`);
-        }
-      } finally {
-        setLoginButtonsLoading(false);
+        let msg = 'Login Google gagal: ' + (err?.message || 'Unknown error');
+        if (code === 'auth/popup-closed-by-user') msg = 'Popup login ditutup sebelum selesai.';
+        else if (code === 'auth/cancelled-popup-request') msg = 'Permintaan login dibatalkan karena ada popup lain.';
+        else if (code === 'auth/unauthorized-domain') msg = `Domain "${location.hostname}" belum terdaftar di Firebase Auth Authorized Domains.`;
+        showAuthError(msg);
+        showToast(msg);
       }
     };
 
     window.logoutGoogle = async function () {
+      if (settingsSaveTimer) {
+        clearTimeout(settingsSaveTimer);
+        settingsSaveTimer = null;
+        await flushSettingsToCloud();
+      }
       if (!fbAuth) return;
       try {
         await signOut(fbAuth);
+        localStorage.removeItem(DB_STORAGE_KEY);
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(ADJ_STORAGE_KEY);
+        rabDatabase = [];
+        ownedDocsCache = [];
+        sharedDocsCache = [];
         showToast('Berhasil keluar dari akun Google.');
       } catch (err) {
-        showToast('Gagal keluar: ' + err.message);
-      }
-    };
-
-    window.connectFirebaseFromUI = async function () {
-      const raw = document.getElementById('firebaseConfigInput')?.value?.trim();
-      if (!raw) return showToast('Tempel firebaseConfig JSON terlebih dahulu.');
-      try {
-        const cleaned = raw.replace(/^[^{]*/, '').replace(/[^}]*$/, '');
-        const cfg = JSON.parse(cleaned);
-        localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(cfg));
-        const ok = await initFirebase(cfg);
-        if (ok) {
-          showToast('Konfigurasi Firebase disimpan!');
-        } else {
-          showToast('Config tidak valid (apiKey / projectId kosong).');
-        }
-      } catch (err) {
-        showToast('Format JSON tidak valid: ' + err.message);
-      }
-    };
-
-    window.disconnectFirebase = async function () {
-      localStorage.removeItem(FB_CONFIG_STORAGE_KEY);
-      fbDb = null;
-      fbAuth = null;
-      fbUser = null;
-      updateCloudStatusUI();
-      showToast('Koneksi Cloud diputus.');
-    };
-
-    window.saveSettingsToCloud = async function () {
-      if (!fbDb || !fbUser) return;
-      try {
-        const settingsRef = doc(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'settings', 'preferences');
-        await setDoc(settingsRef, {
-          masterData,
-          excelColors,
-          geminiApiKey: getGeminiApiKey(),
-          updatedAt: new Date().toISOString()
-        });
-      } catch (err) {
-        console.error('Gagal simpan pengaturan ke cloud:', err);
-      }
-    };
-
-    window.syncSettingsFromCloud = async function () {
-      if (!fbDb || !fbUser) return;
-      try {
-        const settingsRef = doc(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'settings', 'preferences');
-        const snap = await getDoc(settingsRef);
-        if (snap.exists()) {
-          const d = snap.data() || {};
-          if (d.masterData) masterData = { ...getDefaultMasterData(), ...d.masterData };
-          if (d.excelColors) excelColors = { ...getDefaultExcelColors(), ...d.excelColors };
-          if (typeof d.geminiApiKey === 'string') window._cloudGeminiKey = d.geminiApiKey;
-        } else {
-          masterData = getDefaultMasterData();
-          excelColors = getDefaultExcelColors();
-          window._cloudGeminiKey = '';
-          await window.saveSettingsToCloud();
-        }
-        if (currentPage === 'settings') initSettingsPage();
-        renderCategories();
-      } catch (err) {
-        console.error('Gagal tarik pengaturan dari cloud:', err);
-      }
-    };
-
-    window.syncDatabaseFromCloud = async function () {
-      if (!fbDb || !fbUser) return;
-      try {
-        const isAdmin = window.isCurrentUserAdmin();
-        const snap = isAdmin
-          ? await getDocs(collectionGroup(fbDb, 'rab_docs'))
-          : await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users', fbUser.uid, 'rab_docs'));
-
-        const mergedMap = new Map();
-        snap.forEach(d => {
-          const val = d.data();
-          if (!val || !val.id) return;
-          if (isAdmin) {
-            const pathSegments = d.ref.path.split('/');
-            if (pathSegments[1] !== APP_ID) return;
-            val.ownerId = pathSegments[3] || val.ownerId || '';
-          } else {
-            val.ownerId = fbUser.uid;
-          }
-          mergedMap.set(val.id, val);
-        });
-
-        rabDatabase = Array.from(mergedMap.values()).sort((a, b) =>
-          (b.updatedAt || '').localeCompare(a.updatedAt || '')
-        );
-        saveDatabase();
-        if (currentPage === 'dashboard') renderDashboard();
-      } catch (err) {
-        console.error('Cloud sync error:', err);
-        showToast('Gagal sinkron Cloud: ' + err.message);
+        showToast('Gagal logout: ' + err.message);
       }
     };
 
     window.refreshCrewList = async function () {
-      const container = document.getElementById('crewManagementList');
-      if (!container) return;
+      const listEl = document.getElementById('crewManagementList');
+      if (!listEl) return;
       if (!fbDb || !window.isCurrentUserAdmin()) {
-        container.innerHTML = `<div class="text-xs text-zinc-500 py-4">Akses ditolak. Hanya Admin yang dapat mengelola crew.</div>`;
+        listEl.innerHTML = `<div class="text-xs text-zinc-500">Hanya Admin yang dapat mengakses Manajemen Crew.</div>`;
         return;
       }
-      container.innerHTML = `<div class="text-xs text-zinc-500 py-4">Memuat daftar crew...</div>`;
+      listEl.innerHTML = `<div class="text-xs text-zinc-400 py-4">Memuat daftar user...</div>`;
       try {
-        const snap = await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users'));
+        const snap = await getDocs(collection(fbDb, 'artifacts', APP_ID, 'users_directory'));
         const users = [];
-        snap.forEach(d => {
-          const u = d.data();
-          if (u && (u.uid || d.id)) users.push({ uid: d.id, ...u });
-        });
-        users.sort((a, b) => (a.email || '').localeCompare(b.email || ''));
-
+        snap.forEach(d => users.push(d.data()));
         if (!users.length) {
-          container.innerHTML = `<div class="text-xs text-zinc-500 py-4">Belum ada crew terdaftar.</div>`;
+          listEl.innerHTML = `<div class="text-xs text-zinc-500">Belum ada user terdaftar.</div>`;
           return;
         }
-
-        container.innerHTML = users.map(u => {
-          const isPrimary = (u.email || '').toLowerCase() === ADMIN_EMAIL;
-          const role = isPrimary ? 'admin' : (u.role || 'crew');
+        listEl.innerHTML = users.map(u => {
+          const isSelf = fbUser && u.uid === fbUser.uid;
+          const role = u.role || 'crew';
+          const status = u.status || 'active';
           return `
-            <div class="bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="px-4 py-3 rounded-xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
-                <div class="w-9 h-9 rounded-full bg-orange-500/15 text-orange-500 font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">
-                  ${u.photoURL ? `<img src="${u.photoURL}" class="w-full h-full object-cover" />` : escapeAttr((u.displayName || u.email || 'U').slice(0, 2).toUpperCase())}
-                </div>
+                ${u.photoURL ? `<img src="${escapeAttr(u.photoURL)}" class="w-9 h-9 rounded-full object-cover shrink-0" referrerpolicy="no-referrer" />` : `<div class="w-9 h-9 rounded-full bg-orange-500/15 text-orange-500 font-bold text-xs flex items-center justify-center shrink-0">${escapeAttr((u.displayName || u.email || 'U').slice(0,2).toUpperCase())}</div>`}
                 <div class="min-w-0">
-                  <p class="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white truncate">${escapeAttr(u.displayName || 'Crew')}</p>
-                  <p class="text-[11px] text-zinc-500 truncate">${escapeAttr(u.email || u.uid)}</p>
+                  <p class="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white truncate">${escapeAttr(u.displayName || '-')} ${isSelf ? '<span class="text-[10px] text-orange-500">(Anda)</span>' : ''}</p>
+                  <p class="text-[11px] text-zinc-500 truncate">${escapeAttr(u.email || '-')}</p>
                 </div>
               </div>
               <div class="flex items-center gap-2">
-                ${isPrimary
-                  ? `<span class="px-3 py-1.5 rounded-lg bg-orange-500/15 text-orange-500 text-xs font-bold">Admin Utama</span>`
-                  : `<select onchange="changeCrewRole('${escapeAttr(u.uid)}', this.value)" class="px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 focus:outline-none focus:border-orange-500">
-                      <option value="crew" ${role === 'crew' ? 'selected' : ''}>Crew</option>
-                      <option value="admin" ${role === 'admin' ? 'selected' : ''}>Admin</option>
-                      <option value="block" ${role === 'block' ? 'selected' : ''}>Block (Blokir)</option>
-                    </select>`
-                }
+                <select onchange="updateCrewRole('${u.uid}', this.value)" ${isSelf ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 disabled:opacity-50">
+                  <option value="admin" ${role === 'admin' ? 'selected' : ''}>Admin</option>
+                  <option value="crew" ${role === 'crew' ? 'selected' : ''}>Crew</option>
+                </select>
+                <button onclick="toggleCrewBlock('${u.uid}', '${status}')" ${isSelf ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-semibold transition disabled:opacity-40 ${status === 'blocked' ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-red-500/15 hover:bg-red-500/25 text-red-500'}">
+                  ${status === 'blocked' ? 'Buka Blokir' : 'Block'}
+                </button>
               </div>
             </div>
           `;
         }).join('');
       } catch (err) {
-        console.error(err);
-        container.innerHTML = `<div class="text-xs text-red-500 py-4">Gagal memuat daftar crew: ${escapeAttr(err.message)}</div>`;
+        listEl.innerHTML = `<div class="text-xs text-red-500">Gagal memuat crew: ${escapeAttr(err.message)}</div>`;
       }
     };
 
-    window.changeCrewRole = async function (targetUid, newRole) {
-      if (!fbDb || !window.isCurrentUserAdmin()) return showToast('Hanya Admin yang dapat mengubah peran.');
+    window.updateCrewRole = async function (targetUid, newRole) {
+      if (!fbDb || !window.isCurrentUserAdmin()) return;
       try {
-        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', targetUid), {
-          role: newRole,
-          roleUpdatedAt: new Date().toISOString()
-        }, { merge: true });
-        showToast(`Peran crew diperbarui menjadi "${newRole.toUpperCase()}".`);
+        await updateDoc(doc(fbDb, 'artifacts', APP_ID, 'users_directory', targetUid), { role: newRole, updatedAt: new Date().toISOString() });
+        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', targetUid, 'profile', 'info'), { role: newRole, updatedAt: new Date().toISOString() }, { merge: true });
+        showToast(`Role user diubah menjadi ${newRole.toUpperCase()}.`);
+      } catch (err) {
+        showToast('Gagal ubah role: ' + err.message);
+      }
+    };
+
+    window.toggleCrewBlock = async function (targetUid, currentStatus) {
+      if (!fbDb || !window.isCurrentUserAdmin()) return;
+      const nextStatus = currentStatus === 'blocked' ? 'active' : 'blocked';
+      try {
+        await updateDoc(doc(fbDb, 'artifacts', APP_ID, 'users_directory', targetUid), { status: nextStatus, updatedAt: new Date().toISOString() });
+        await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', targetUid, 'profile', 'info'), { status: nextStatus, updatedAt: new Date().toISOString() }, { merge: true });
+        showToast(nextStatus === 'blocked' ? 'User diblokir.' : 'Blokir user dibuka.');
         refreshCrewList();
       } catch (err) {
-        console.error(err);
-        showToast('Gagal mengubah peran: ' + err.message);
+        showToast('Gagal ubah status: ' + err.message);
       }
     };
 
-    const origSaveCurrentToDatabase = window.saveCurrentToDatabase;
+    const origSaveDb = window.saveDatabase;
     window.saveCurrentToDatabase = async function () {
-      origSaveCurrentToDatabase();
+      const id = state.dbId || uid();
+      state.dbId = id;
+      const folderMonth = state.meta.folderMonth || currentMonthStr();
+      state.meta.folderMonth = folderMonth;
+      const fileName = (state.fileName || '').trim() || state.meta.sheetName || 'RAB_Tanpa_Nama';
+      state.fileName = fileName;
+      const plainData = JSON.parse(JSON.stringify({ dbId: state.dbId, fileName: state.fileName, activeSheetIndex: state.activeSheetIndex, sheets: state.sheets }));
+      const existing = rabDatabase.find(r => r.id === id);
+      const isSharedDoc = !!(existing && existing.ownerId && fbUser && existing.ownerId !== fbUser.uid);
+      const ownerId = isSharedDoc ? existing.ownerId : (fbUser ? fbUser.uid : 'local');
+      const ownerEmail = isSharedDoc ? (existing.ownerEmail || '') : (fbUser ? (fbUser.email || '') : '');
+      const ownerName = isSharedDoc ? (existing.ownerName || '') : (fbUser ? (fbUser.displayName || '') : '');
+      const entry = {
+        id,
+        ownerId,
+        ownerEmail,
+        ownerName,
+        sharedWith: existing?.sharedWith || [],
+        fileName,
+        title: state.meta.title || '-',
+        venue: state.meta.venue || '-',
+        folderMonth,
+        sheetCount: state.sheets.length,
+        updatedAt: new Date().toISOString(),
+        updatedBy: fbUser ? (fbUser.email || fbUser.uid) : 'local',
+        data: plainData
+      };
+      const idx = rabDatabase.findIndex(r => r.id === id);
+      if (idx >= 0) rabDatabase[idx] = entry;
+      else rabDatabase.unshift(entry);
+      if (typeof origSaveDb === 'function') origSaveDb();
+      saveState();
+
       if (fbDb && fbUser) {
         try {
-          const entry = rabDatabase.find(r => r.id === state.dbId);
-          if (entry) {
-            const ownerUid = (window.isCurrentUserAdmin() && entry.ownerId) ? entry.ownerId : fbUser.uid;
-            if (!entry.ownerId) {
-              entry.ownerId = ownerUid;
-              entry.ownerEmail = fbUser.email || '';
-              entry.ownerName = fbUser.displayName || fbUser.email?.split('@')[0] || 'Crew';
-            }
-            await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', ownerUid, 'rab_docs', entry.id), entry);
-            showToast(`"${entry.fileName}" tersimpan ke Cloud!`);
+          await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', ownerId, 'rab_docs', id), entry);
+
+          if (isSharedDoc && existing.ownerEmail) {
+            const returnDocId = `${id}_edit_${fbUser.uid}`;
+            const returnEntry = {
+              ...entry,
+              id: returnDocId,
+              sourceRabId: id,
+              originOwnerId: existing.ownerId,
+              ownerId: fbUser.uid,
+              ownerEmail: fbUser.email || '',
+              ownerName: fbUser.displayName || '',
+              fileName: `${fileName} (Edit ${fbUser.displayName || fbUser.email || 'Crew'})`,
+              sharedWith: [existing.ownerEmail],
+              isReturnEdit: true,
+              updatedAt: new Date().toISOString()
+            };
+            await setDoc(doc(fbDb, 'artifacts', APP_ID, 'users', existing.ownerId, 'rab_docs', returnDocId), returnEntry);
           }
+
+          if (currentPage === 'dashboard') renderDashboard();
+          showToast(isSharedDoc ? `"${fileName}" tersimpan & otomatis di-share balik ke Owner!` : `"${fileName}" tersimpan ke Cloud & Database!`);
         } catch (err) {
           console.error(err);
-          showToast('Tersimpan lokal, tapi gagal upload Cloud: ' + err.message);
+          showToast('Gagal simpan ke Cloud: ' + err.message);
         }
+      } else {
+        showToast(`"${fileName}" tersimpan lokal.`);
       }
     };
 
-    const savedCfgRaw = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
-    let activeCfg = DEFAULT_FIREBASE_CONFIG;
-    if (savedCfgRaw) {
-      try { activeCfg = JSON.parse(savedCfgRaw); } catch (e) { activeCfg = DEFAULT_FIREBASE_CONFIG; }
-    } else {
-      localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(DEFAULT_FIREBASE_CONFIG));
+    window.syncDatabaseFromCloud = async function () {
+      if (!fbDb || !fbUser) return showToast('Login Google terlebih dahulu.');
+      subscribeRabDocs(fbUser.uid);
+      showToast('Sinkronisasi Cloud diperbarui.');
+    };
+
+    let shareExportTargetId = '';
+    window.openShareExportModal = function (rabId) {
+      const entry = rabDatabase.find(r => r.id === rabId);
+      if (!entry) return;
+      shareExportTargetId = rabId;
+      const lbl = document.getElementById('shareExportRabTitle');
+      if (lbl) lbl.textContent = entry.fileName || entry.title || 'RAB';
+      document.getElementById('shareExportModal')?.classList.remove('hidden');
+    };
+    window.closeShareExportModal = function () {
+      shareExportTargetId = '';
+      document.getElementById('shareExportModal')?.classList.add('hidden');
+    };
+
+    async function buildXlsxBlobForEntry(entry) {
+      const prevState = state;
+      const prevAdj = adjState;
+      const isAdj = entry.docType === 'markup' || entry.docType === 'rap';
+
+      if (isAdj) {
+        adjState = {
+          ...getDefaultAdjState(entry.docType),
+          dbId: entry.id,
+          mode: entry.docType,
+          fileName: entry.fileName || entry.title || 'RAP',
+          folderMonth: entry.folderMonth || currentMonthStr(),
+          activeSheetIndex: entry.data?.activeSheetIndex || 0,
+          sheets: entry.data?.sheets || []
+        };
+      } else {
+        state = normalizeState(JSON.parse(JSON.stringify(entry.data || getDefaultData())));
+        state.fileName = entry.fileName || state.fileName;
+      }
+
+      const wb = new ExcelJS.Workbook();
+      let sharedLogoId = null;
+      if (logoDataUrl) {
+        const isPng = logoDataUrl.includes('image/png');
+        const ext = isPng ? 'png' : 'jpeg';
+        const base64Clean = String(logoDataUrl).replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+        sharedLogoId = wb.addImage({ base64: base64Clean, extension: ext });
+      }
+      const thinBorder = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+      const rpFmt = '_("Rp"* #,##0_);_("Rp"* \\(#,##0\\);_("Rp"* "-"_);_(@_)';
+      const sheetsToExport = isAdj ? (adjState.sheets || []) : (state.sheets || []);
+
+      sheetsToExport.forEach((sh, shIdx) => {
+        const m = sh.meta || {};
+        const rawName = (m.sheetName || `RAB_${shIdx + 1}`).replace(/[:\\\/\?\*\[\]]/g, '').slice(0, 31);
+        const ws = wb.addWorksheet(rawName || `Sheet_${shIdx + 1}`);
+        ws.columns = [
+          { key: 'A', width: 5 }, { key: 'B', width: 5 }, { key: 'C', width: 34 }, { key: 'D', width: 42 },
+          { key: 'E', width: 6 }, { key: 'F', width: 8 }, { key: 'G', width: 6 }, { key: 'H', width: 8 },
+          { key: 'I', width: 17 }, { key: 'J', width: 18 }, { key: 'K', width: 20 }
+        ];
+        if (sharedLogoId !== null) {
+          ws.addImage(sharedLogoId, { tl: { col: 0.1, row: 0.2 }, ext: { width: 185, height: 68 } });
+        }
+        ws.mergeCells('C6:K6');
+        const tc = ws.getCell('C6'); tc.value = m.title || '';
+        tc.font = { name: 'Calibri', size: 16, bold: true, color: { argb: hexToArgb(excelColors.titleText, 'FF000000') } };
+        ws.getCell('C7').value = 'Venue'; ws.getCell('D7').value = ': ' + (m.venue || '');
+        ws.getCell('C8').value = 'Date'; ws.getCell('D8').value = ': ' + (m.date || '');
+        ['A10:A11','B10:C11','D10:D11','E10:F11','G10:H11','I10:I11','J10:J11','K10:K11'].forEach(rg => ws.mergeCells(rg));
+        [['A10','No'],['B10','Subject'],['D10','Notes'],['E10','Qty'],['G10','Freq'],['I10','Unit'],['J10','Sub Total'],['K10','Total']].forEach(([coord, text]) => {
+          const c = ws.getCell(coord); c.value = text;
+          c.font = { name: 'Calibri', size: 11, bold: true, color: { argb: hexToArgb(excelColors.headerText, 'FF000000') } };
+          c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(excelColors.headerBg, 'FFD9E1F2') } };
+        });
+        for (let r = 10; r <= 11; r++) for (let col = 1; col <= 11; col++) ws.getCell(r, col).border = thinBorder;
+        let row = 12; const catCells = [];
+        (sh.categories || []).forEach((cat, catIdx) => {
+          const catRow = row;
+          ws.mergeCells(`B${catRow}:J${catRow}`);
+          ws.getCell(`A${catRow}`).value = catIdx + 1;
+          ws.getCell(`B${catRow}`).value = cat.name;
+          for (let col = 1; col <= 11; col++) {
+            const cell = ws.getCell(catRow, col);
+            cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: hexToArgb(excelColors.categoryText, 'FF000000') } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(excelColors.categoryBg, 'FFEDEDED') } };
+            cell.border = thinBorder;
+          }
+          row++; const startItemRow = row;
+          (cat.items || []).forEach((item, itemIdx) => {
+            ws.getCell(`B${row}`).value = itemIdx + 1;
+            ws.getCell(`C${row}`).value = item.subject || '';
+            ws.getCell(`D${row}`).value = item.notes || '';
+            ws.getCell(`E${row}`).value = Number(item.qty) || 0; ws.getCell(`F${row}`).value = item.unitQty || '';
+            ws.getCell(`G${row}`).value = Number(item.freq) || 0; ws.getCell(`H${row}`).value = item.unitFreq || '';
+            ws.getCell(`I${row}`).value = Number(item.unitPrice) || 0; ws.getCell(`I${row}`).numFmt = rpFmt;
+            ws.getCell(`J${row}`).value = { formula: `E${row}*G${row}*I${row}` }; ws.getCell(`J${row}`).numFmt = rpFmt;
+            for (let col = 1; col <= 11; col++) ws.getCell(row, col).border = thinBorder;
+            row++;
+          });
+          const endItemRow = row - 1;
+          const totalCell = ws.getCell(`K${catRow}`);
+          totalCell.value = endItemRow >= startItemRow ? { formula: `SUM(J${startItemRow}:J${endItemRow})` } : 0;
+          totalCell.numFmt = rpFmt;
+          catCells.push(`K${catRow}`);
+          row++;
+        });
+        const usePpn = m.includePpn !== false;
+        const ppnRate = (Number(m.ppnPercent) || 0) / 100;
+        const subRow = row, ppnRow = usePpn ? row + 1 : null, grandRow = usePpn ? row + 2 : row + 1;
+        ws.mergeCells(`I${subRow}:J${subRow}`); ws.getCell(`I${subRow}`).value = 'SUB TOTAL';
+        ws.getCell(`K${subRow}`).value = { formula: catCells.length ? catCells.join('+') : '0' };
+        if (usePpn) {
+          ws.mergeCells(`I${ppnRow}:J${ppnRow}`); ws.getCell(`I${ppnRow}`).value = `PPN (${m.ppnPercent ?? 11}%)`;
+          ws.getCell(`K${ppnRow}`).value = { formula: `K${subRow}*${ppnRate}` };
+        }
+        ws.mergeCells(`I${grandRow}:J${grandRow}`); ws.getCell(`I${grandRow}`).value = 'TOTAL';
+        ws.getCell(`K${grandRow}`).value = { formula: usePpn ? `K${subRow}+K${ppnRow}` : `K${subRow}` };
+        const rowsToStyle = usePpn ? [subRow, ppnRow, grandRow] : [subRow, grandRow];
+        rowsToStyle.forEach(r => {
+          for (let col = 9; col <= 11; col++) {
+            const c = ws.getCell(r, col);
+            const isGrand = r === grandRow;
+            c.font = { name: 'Calibri', size: isGrand ? 13 : 12, bold: true, color: { argb: hexToArgb(isGrand ? excelColors.grandTotalText : excelColors.subTotalText, 'FF000000') } };
+            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hexToArgb(isGrand ? excelColors.grandTotalBg : excelColors.subTotalBg, isGrand ? 'FFFFE699' : 'FFD9E1F2') } };
+            c.border = thinBorder;
+            if (col === 11) c.numFmt = rpFmt;
+          }
+        });
+      });
+
+      const buf = await wb.xlsx.writeBuffer();
+      const baseName = (entry.fileName || entry.title || 'RAB').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
+      const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      state = prevState;
+      adjState = prevAdj;
+      return { blob, fileName: `${baseName}.xlsx` };
     }
-    initFirebase(activeCfg);
+
+    window.doShareExport = async function (type) {
+      const entry = rabDatabase.find(r => r.id === shareExportTargetId);
+      closeShareExportModal();
+      if (!entry) return;
+
+      if (type === 'excel') {
+        const { blob, fileName } = await buildXlsxBlobForEntry(entry);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = fileName; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast(`Export ${fileName} berhasil.`);
+        return;
+      }
+
+      if (type === 'pdf') {
+        openRabFromDatabase(entry.id);
+        setTimeout(() => exportPdf(), 250);
+        return;
+      }
+
+      if (type === 'wa_excel') {
+        const { blob, fileName } = await buildXlsxBlobForEntry(entry);
+        const fileObj = new File([blob], fileName, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const text = `Halo, berikut file Excel RAB: *${entry.fileName || entry.title}* (${entry.venue || '-'}).`;
+
+        if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+          try {
+            await navigator.share({ title: fileName, text, files: [fileObj] });
+            showToast('File Excel dibagikan via Share Sheet.');
+            return;
+          } catch (err) {
+            if (err?.name === 'AbortError') return;
+          }
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = fileName; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        window.open(`https://wa.me/?text=${encodeURIComponent(text + '\n(File ' + fileName + ' sudah diunduh, silakan lampirkan di chat WA.)')}`, '_blank');
+        showToast(`File ${fileName} diunduh. Lampirkan di chat WhatsApp.`);
+      }
+    };
+
+    initFirebaseAuthAndSync();
   </script>
 </body>
 </html>
