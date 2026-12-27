@@ -396,6 +396,29 @@
       position: relative;
       z-index: 5;
     }
+    /* Keep +Desc button & Insert Logo box light-themed even in dark mode */
+    #page-editor.excel-mode-active #categoriesContainer button[title^="Tambah Deskripsi"] {
+      background: #e4e4e7 !important;
+      color: #3f3f46 !important;
+      border: 1px solid #d4d4d8 !important;
+    }
+    #page-editor.excel-mode-active #categoriesContainer button[title^="Tambah Deskripsi"]:hover {
+      background: rgba(249, 115, 22, 0.15) !important;
+      color: #ea580c !important;
+      border-color: #f97316 !important;
+    }
+    #page-editor.excel-mode-active #xlLogoBox {
+      background: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #64748b !important;
+    }
+    #page-editor.excel-mode-active #xlLogoPlaceholder {
+      color: #64748b !important;
+    }
+    #page-editor.excel-mode-active #xlFormulaBar #xlMetaFileName {
+      color: #c2410c !important;
+      background: transparent !important;
+    }
     /* Action buttons inside Excel white mode */
     #page-editor.excel-mode-active #categoriesContainer section > div:last-child {
       background: #f9fafb !important;
@@ -851,8 +874,9 @@
           <div id="xlNameBox" class="w-16 shrink-0 px-2 py-1.5 text-center font-mono font-bold text-zinc-700 dark:text-zinc-200 border-r border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#141417]">A1</div>
           <div class="px-2.5 py-1.5 italic font-serif font-bold text-zinc-400 border-r border-zinc-300 dark:border-zinc-700 select-none">fx</div>
           <div id="xlFormulaValue" class="flex-1 px-3 py-1.5 font-mono text-[11px] text-zinc-700 dark:text-zinc-300 truncate min-h-[28px] flex items-center">Klik sel untuk melihat isi atau rumus...</div>
-          <div class="hidden sm:flex items-center gap-2 px-3 border-l border-zinc-300 dark:border-zinc-700 text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0">
-            <span>Panah: pindah sel &bull; Enter: lanjut baris</span>
+          <div class="flex items-center gap-1.5 px-3 py-1 border-l border-zinc-300 dark:border-zinc-700 shrink-0 bg-white dark:bg-[#141417]">
+            <span class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 whitespace-nowrap">File :</span>
+            <input id="xlMetaFileName" type="text" oninput="updateFileName(this.value)" placeholder="Nama File DB/Export" class="w-40 sm:w-56 px-1.5 py-0.5 text-xs font-semibold text-orange-600 bg-transparent border border-transparent hover:border-zinc-300 focus:border-emerald-600 focus:outline-none rounded-sm" />
           </div>
         </div>
 
@@ -861,7 +885,7 @@
         <div id="excelSheetHeader" class="bg-white dark:bg-[#141417] px-4 py-3">
           <div class="flex flex-col sm:flex-row sm:items-center gap-4">
             <div class="flex items-center gap-2 shrink-0">
-              <div onclick="document.getElementById('logoInput').click()" title="Klik untuk ganti Logo" class="w-28 h-16 border border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#18181b] flex items-center justify-center overflow-hidden cursor-pointer hover:border-emerald-500 transition">
+              <div id="xlLogoBox" onclick="document.getElementById('logoInput').click()" title="Klik untuk ganti Logo" class="w-28 h-16 border border-dashed border-zinc-300 bg-zinc-50 flex items-center justify-center overflow-hidden cursor-pointer hover:border-emerald-500 transition">
                 <span id="xlLogoPlaceholder" class="text-[10px] text-zinc-400 text-center px-1">+ Logo</span>
                 <img id="xlLogoPreviewImg" src="" alt="Logo" class="hidden w-full h-full object-contain p-1" />
               </div>
@@ -880,14 +904,7 @@
                   <span class="w-14 shrink-0 font-semibold text-zinc-500 dark:text-zinc-400">Date :</span>
                   <input id="xlMetaDate" type="text" oninput="updateMeta('date', this.value)" placeholder="Tanggal Event" class="flex-1 px-2 py-0.5 text-xs text-zinc-900 dark:text-white bg-transparent border border-transparent hover:border-zinc-300 dark:hover:border-zinc-700 focus:border-emerald-600 focus:outline-none" />
                 </div>
-                <div class="flex items-center gap-2">
-                  <span class="w-14 shrink-0 font-semibold text-zinc-500 dark:text-zinc-400">File :</span>
-                  <input id="xlMetaFileName" type="text" oninput="updateFileName(this.value)" placeholder="Nama File DB/Export" class="flex-1 px-2 py-0.5 text-xs font-semibold text-orange-500 bg-transparent border border-transparent hover:border-zinc-300 dark:hover:border-zinc-700 focus:border-emerald-600 focus:outline-none" />
-                </div>
-                <div class="flex items-center gap-2">
-                  <span class="w-14 shrink-0 font-semibold text-zinc-500 dark:text-zinc-400">Sheet :</span>
-                  <input id="xlMetaSheetName" type="text" oninput="updateMeta('sheetName', this.value)" placeholder="Nama Sheet" class="flex-1 px-2 py-0.5 text-xs text-zinc-900 dark:text-white bg-transparent border border-transparent hover:border-zinc-300 dark:hover:border-zinc-700 focus:border-emerald-600 focus:outline-none" />
-                </div>
+
               </div>
             </div>
           </div>
@@ -2961,7 +2978,7 @@
         const name = sh.meta?.sheetName || `Sheet ${idx + 1}`;
         return `
           <div class="inline-flex items-center gap-1 px-3 py-1.5 rounded-t-xl border border-b-0 text-xs font-semibold shrink-0 cursor-pointer transition ${isActive ? 'bg-white dark:bg-[#111113] border-orange-500 text-orange-500' : 'bg-zinc-200/70 dark:bg-zinc-900/60 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'}" onclick="switchSheet(${idx})">
-            <span class="max-w-[140px] truncate">${escapeAttr(name)}</span>
+            <span class="max-w-[140px] truncate" title="Klik 2x untuk rename sheet" ondblclick="event.stopPropagation(); startRenameSheet(this, ${idx})">${escapeAttr(name)}</span>
             <button type="button" onclick="event.stopPropagation(); duplicateSheet(${idx})" title="Duplikat Sheet" class="ml-1 text-[10px] opacity-60 hover:opacity-100">⧉</button>
             ${state.sheets.length > 1 ? `<button type="button" onclick="event.stopPropagation(); deleteSheet(${idx})" title="Hapus Sheet" class="text-[11px] opacity-60 hover:opacity-100 hover:text-red-500">×</button>` : ''}
           </div>
@@ -2969,6 +2986,42 @@
       }).join('');
       bar.innerHTML = `${tabsHtml}
         <button type="button" onclick="addSheet()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 text-orange-500 text-xs font-semibold shrink-0 transition">+ Sheet Baru</button>`;
+    }
+
+
+    function startRenameSheet(spanEl, idx) {
+      const sh = state.sheets[idx];
+      if (!sh || !spanEl) return;
+      const currentName = sh.meta?.sheetName || `Sheet ${idx + 1}`;
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = currentName;
+      input.className = 'w-28 px-1 py-0 text-xs font-semibold bg-white text-zinc-900 border border-orange-500 rounded outline-none';
+      let finished = false;
+      const finish = (save) => {
+        if (finished) return;
+        finished = true;
+        if (save) {
+          const val = input.value.trim();
+          if (val && val !== currentName) {
+            const prev = snapshotState();
+            sh.meta.sheetName = val;
+            saveState();
+            pushHistory(prev);
+            const metaInp = document.getElementById('metaSheetName');
+            if (metaInp && idx === state.activeSheetIndex) metaInp.value = val;
+          }
+        }
+        renderSheetTabs();
+      };
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+        else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+      });
+      input.addEventListener('blur', () => finish(true));
+      spanEl.replaceWith(input);
+      input.focus();
+      input.select();
     }
 
     function switchSheet(idx) {
