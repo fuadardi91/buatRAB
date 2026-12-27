@@ -1028,6 +1028,11 @@
             <button onclick="applyGlobalPercentToAdj()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white transition">Terapkan %</button>
             <button onclick="resetAdjPricesToSource()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200 transition">Reset ke RAB</button>
           </div>
+          <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-zinc-200 dark:border-zinc-800">
+            <label class="flex items-center gap-2 text-xs"><input id="adjIncludeDiscount" type="checkbox" onchange="updateAdjMeta('includeDiscount',this.checked)" class="accent-orange-500"/><span>Diskon</span><input id="adjDiscountPercent" type="number" min="0" max="100" step="0.5" oninput="updateAdjMeta('discountPercent',Number(this.value))" class="w-16 px-2 py-1 rounded-lg border bg-zinc-50 dark:bg-zinc-900"/><span>%</span></label>
+            <label class="flex items-center gap-2 text-xs"><input id="adjIncludeManagementFee" type="checkbox" onchange="updateAdjMeta('includeManagementFee',this.checked)" class="accent-orange-500"/><span>Management Fee</span><input id="adjManagementFeePercent" type="number" min="0" max="100" step="0.5" oninput="updateAdjMeta('managementFeePercent',Number(this.value))" class="w-16 px-2 py-1 rounded-lg border bg-zinc-50 dark:bg-zinc-900"/><span>%</span></label>
+            <label class="flex items-center gap-2 text-xs"><input id="adjIncludePpn" type="checkbox" onchange="updateAdjMeta('includePpn',this.checked)" class="accent-orange-500"/><span>PPN</span><input id="adjPpnPercent" type="number" min="0" max="100" step="0.5" oninput="updateAdjMeta('ppnPercent',Number(this.value))" class="w-16 px-2 py-1 rounded-lg border bg-zinc-50 dark:bg-zinc-900"/><span>%</span></label>
+          </div>
         </div>
 
         <div class="xl:col-span-6 bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-2.5">
@@ -1045,7 +1050,9 @@
             <span id="adjBaseSubTotal" class="text-right font-semibold text-zinc-700 dark:text-zinc-300">Rp 0</span>
             <span id="adjNewSubTotal" class="text-right font-extrabold text-zinc-900 dark:text-white">Rp 0</span>
           </div>
-          <div class="grid grid-cols-3 gap-2 text-xs sm:text-sm items-center">
+          <div id="adjDiscountSummaryRow" class="grid grid-cols-3 gap-2 text-xs sm:text-sm items-center hidden"><span>DISKON</span><span id="adjBaseDiscount" class="text-right">- Rp 0</span><span id="adjNewDiscount" class="text-right">- Rp 0</span></div>
+          <div id="adjFeeSummaryRow" class="grid grid-cols-3 gap-2 text-xs sm:text-sm items-center hidden"><span>MANAGEMENT FEE</span><span id="adjBaseFee" class="text-right">Rp 0</span><span id="adjNewFee" class="text-right">Rp 0</span></div>
+          <div id="adjPpnSummaryRow" class="grid grid-cols-3 gap-2 text-xs sm:text-sm items-center">
             <span class="text-zinc-600 dark:text-zinc-300 font-medium">PPN</span>
             <span id="adjBasePpn" class="text-right font-semibold text-zinc-700 dark:text-zinc-300">Rp 0</span>
             <span id="adjNewPpn" class="text-right font-semibold text-zinc-900 dark:text-white">Rp 0</span>
@@ -2133,6 +2140,15 @@
       return 'text-amber-400';
     }
 
+    function updateAdjMeta(field, value) {
+      const sh = adjState.sheets?.[adjState.activeSheetIndex];
+      if (!sh) return;
+      sh.meta = sh.meta || {};
+      sh.meta[field] = value;
+      saveAdjState();
+      renderAdjSummaryOnly();
+    }
+
     function renderAdjSummaryOnly() {
       const sh = adjState.sheets[adjState.activeSheetIndex];
       if (!sh) return;
@@ -2147,17 +2163,29 @@
           catEl.className = 'text-xs sm:text-sm font-extrabold ' + getRapSubTotalColorClass(adjState.mode, t.newSub, t.baseSub);
         }
       });
-      const usePpn = sh.meta?.includePpn !== false;
-      const ppnPct = Number(sh.meta?.ppnPercent) || 0;
-      const basePpn = usePpn ? Math.round(baseSub * (ppnPct / 100)) : 0;
-      const newPpn = usePpn ? Math.round(newSub * (ppnPct / 100)) : 0;
-      const baseGrand = baseSub + basePpn;
-      const newGrand = newSub + newPpn;
-      const diff = newSub - baseSub;
-      const diffPct = baseSub > 0 ? ((diff / baseSub) * 100).toFixed(1) : '0.0';
+      const m = sh.meta || {};
+      const useDiscount = m.includeDiscount === true, useFee = m.includeManagementFee === true, usePpn = m.includePpn !== false;
+      const discountRate = useDiscount ? (Number(m.discountPercent)||0)/100 : 0;
+      const feeRate = useFee ? (Number(m.managementFeePercent)||0)/100 : 0;
+      const ppnRate = usePpn ? (Number(m.ppnPercent)||0)/100 : 0;
+      const baseDiscount = Math.round(baseSub*discountRate), newDiscount = Math.round(newSub*discountRate);
+      const baseAfterDiscount=baseSub-baseDiscount, newAfterDiscount=newSub-newDiscount;
+      const baseFee=Math.round(baseAfterDiscount*feeRate), newFee=Math.round(newAfterDiscount*feeRate);
+      const baseTaxBase=baseAfterDiscount+baseFee, newTaxBase=newAfterDiscount+newFee;
+      const basePpn=Math.round(baseTaxBase*ppnRate), newPpn=Math.round(newTaxBase*ppnRate);
+      const baseGrand=baseTaxBase+basePpn, newGrand=newTaxBase+newPpn;
+      const diff = newGrand - baseGrand;
+      const diffPct = baseGrand > 0 ? ((diff / baseGrand) * 100).toFixed(1) : '0.0';
 
       document.getElementById('adjBaseSubTotal').textContent = formatRp(baseSub);
       document.getElementById('adjNewSubTotal').textContent = formatRp(newSub);
+      document.getElementById('adjBaseDiscount').textContent = '- ' + formatRp(baseDiscount);
+      document.getElementById('adjNewDiscount').textContent = '- ' + formatRp(newDiscount);
+      document.getElementById('adjBaseFee').textContent = formatRp(baseFee);
+      document.getElementById('adjNewFee').textContent = formatRp(newFee);
+      document.getElementById('adjDiscountSummaryRow')?.classList.toggle('hidden', !useDiscount);
+      document.getElementById('adjFeeSummaryRow')?.classList.toggle('hidden', !useFee);
+      document.getElementById('adjPpnSummaryRow')?.classList.toggle('hidden', !usePpn);
       document.getElementById('adjBasePpn').textContent = formatRp(basePpn);
       document.getElementById('adjNewPpn').textContent = formatRp(newPpn);
       document.getElementById('adjBaseGrandTotal').textContent = formatRp(baseGrand);
@@ -2186,6 +2214,14 @@
       const fName = document.getElementById('adjFileName');
       if (fName) fName.value = adjState.fileName || '';
       syncMonthPickerLabel('adjFolderMonth', adjState.folderMonth || currentMonthStr());
+      const activeMeta = adjState.sheets?.[adjState.activeSheetIndex]?.meta || {};
+      const setAdjControl = (id, value, checked=false) => { const el=document.getElementById(id); if(el){ if(el.type==='checkbox') el.checked=!!value; else el.value=value ?? 0; } };
+      setAdjControl('adjIncludeDiscount', activeMeta.includeDiscount, true);
+      setAdjControl('adjDiscountPercent', activeMeta.discountPercent);
+      setAdjControl('adjIncludeManagementFee', activeMeta.includeManagementFee, true);
+      setAdjControl('adjManagementFeePercent', activeMeta.managementFeePercent);
+      setAdjControl('adjIncludePpn', activeMeta.includePpn !== false, true);
+      setAdjControl('adjPpnPercent', activeMeta.ppnPercent ?? 11);
 
       const tabsEl = document.getElementById('adjSheetTabsBar');
       if (tabsEl) {
@@ -2279,7 +2315,7 @@
       const folderMonth = adjState.folderMonth || currentMonthStr();
       const sheets = (adjState.sheets || []).map(sh => ({
         id: sh.id || uid(),
-        meta: { ...sh.meta, folderMonth, adjMode: mode },
+        meta: { includePpn: true, ppnPercent: 11, includeDiscount: false, discountPercent: 0, includeManagementFee: false, managementFeePercent: 0, ...sh.meta, folderMonth, adjMode: mode },
         categories: (sh.categories || []).map(cat => ({
           id: cat.id || uid(),
           name: cat.name,
@@ -2389,10 +2425,17 @@
         `;
       }).join('');
 
-      const ppnOld = usePpn ? Math.round(totalOld * (ppnPct / 100)) : 0;
-      const ppnNew = usePpn ? Math.round(totalNew * (ppnPct / 100)) : 0;
-      const grandOld = totalOld + ppnOld;
-      const grandNew = totalNew + ppnNew;
+      const useDiscount = m.includeDiscount === true, useFee = m.includeManagementFee === true;
+      const discountRate = useDiscount ? (Number(m.discountPercent)||0)/100 : 0;
+      const feeRate = useFee ? (Number(m.managementFeePercent)||0)/100 : 0;
+      const oldDiscount = Math.round(totalOld*discountRate), newDiscount = Math.round(totalNew*discountRate);
+      const oldAfterDiscount=totalOld-oldDiscount, newAfterDiscount=totalNew-newDiscount;
+      const oldFee=Math.round(oldAfterDiscount*feeRate), newFee=Math.round(newAfterDiscount*feeRate);
+      const oldTaxBase=oldAfterDiscount+oldFee, newTaxBase=newAfterDiscount+newFee;
+      const ppnOld = usePpn ? Math.round(oldTaxBase * (ppnPct / 100)) : 0;
+      const ppnNew = usePpn ? Math.round(newTaxBase * (ppnPct / 100)) : 0;
+      const grandOld = oldTaxBase + ppnOld;
+      const grandNew = newTaxBase + ppnNew;
       const marginRp = grandOld - grandNew;
       const marginPct = grandOld > 0 ? ((marginRp / grandOld) * 100).toFixed(2) : '0.00';
       const grandColor = isRap ? (grandNew > grandOld ? '#dc2626' : (grandNew < grandOld ? '#16a34a' : '#ca8a04')) : c.grandTotalText;
@@ -2460,6 +2503,8 @@
                 <td style="border:1px solid #000; padding:5px 4px; text-align:right; white-space:nowrap;">${formatRp(totalOld)}</td>
                 <td style="border:1px solid #000; padding:5px 4px; text-align:right; white-space:nowrap;">${formatRp(totalNew)}</td>
               </tr>
+              ${useDiscount ? `<tr style="background:${c.subTotalBg};color:${c.subTotalText};font-weight:700;font-size:10.5px;"><td colspan="10" style="border:none;background:#fff;"></td><td colspan="2" style="border:1px solid #000;padding:5px;text-align:center;">DISKON (${m.discountPercent||0}%)</td><td style="border:1px solid #000;padding:5px 4px;text-align:right;">- ${formatRp(oldDiscount)}</td><td style="border:1px solid #000;padding:5px 4px;text-align:right;">- ${formatRp(newDiscount)}</td></tr>` : ''}
+              ${useFee ? `<tr style="background:${c.subTotalBg};color:${c.subTotalText};font-weight:700;font-size:10.5px;"><td colspan="10" style="border:none;background:#fff;"></td><td colspan="2" style="border:1px solid #000;padding:5px;text-align:center;">MANAGEMENT FEE (${m.managementFeePercent||0}%)</td><td style="border:1px solid #000;padding:5px 4px;text-align:right;">${formatRp(oldFee)}</td><td style="border:1px solid #000;padding:5px 4px;text-align:right;">${formatRp(newFee)}</td></tr>` : ''}
               ${usePpn ? `
                 <tr style="background:${c.subTotalBg}; color:${c.subTotalText}; font-weight:700; font-size:10.5px;">
                   <td colspan="10" style="border:none; background:#fff;"></td>
@@ -2647,34 +2692,32 @@
           });
 
           const usePpn = m.includePpn !== false;
-          const ppnRate = (Number(m.ppnPercent) || 0) / 100;
-          const ppnOldVal = usePpn ? Math.round(totalOldVal * ppnRate) : 0;
-          const ppnNewVal = usePpn ? Math.round(totalNewVal * ppnRate) : 0;
-          const grandOldVal = totalOldVal + ppnOldVal;
-          const grandNewVal = totalNewVal + ppnNewVal;
-
-          const subRow = row;
-          const ppnRow = usePpn ? row + 1 : null;
-          const grandRow = usePpn ? row + 2 : row + 1;
+          const useDiscount = m.includeDiscount === true, useFee = m.includeManagementFee === true;
+          const discountRate = useDiscount ? (Number(m.discountPercent)||0)/100 : 0;
+          const feeRate = useFee ? (Number(m.managementFeePercent)||0)/100 : 0;
+          const ppnRate = usePpn ? (Number(m.ppnPercent)||0)/100 : 0;
+          const oldDiscountVal=Math.round(totalOldVal*discountRate), newDiscountVal=Math.round(totalNewVal*discountRate);
+          const oldAfterDiscount=totalOldVal-oldDiscountVal, newAfterDiscount=totalNewVal-newDiscountVal;
+          const oldFeeVal=Math.round(oldAfterDiscount*feeRate), newFeeVal=Math.round(newAfterDiscount*feeRate);
+          const oldTaxBase=oldAfterDiscount+oldFeeVal, newTaxBase=newAfterDiscount+newFeeVal;
+          const ppnOldVal=Math.round(oldTaxBase*ppnRate), ppnNewVal=Math.round(newTaxBase*ppnRate);
+          const grandOldVal=oldTaxBase+ppnOldVal, grandNewVal=newTaxBase+ppnNewVal;
+          const subRow=row; let summaryRow=row+1;
+          const discountRow=useDiscount?summaryRow++:null, feeRow=useFee?summaryRow++:null, ppnRow=usePpn?summaryRow++:null;
+          const grandRow=summaryRow;
 
           ws.mergeCells(`K${subRow}:L${subRow}`);
           ws.getCell(`K${subRow}`).value = 'SUB TOTAL';
           ws.getCell(`M${subRow}`).value = { formula: catOldCells.length ? catOldCells.join('+') : '0', result: totalOldVal };
           ws.getCell(`N${subRow}`).value = { formula: catNewCells.length ? catNewCells.join('+') : '0', result: totalNewVal };
 
-          if (usePpn) {
-            ws.mergeCells(`K${ppnRow}:L${ppnRow}`);
-            ws.getCell(`K${ppnRow}`).value = `PPN (${m.ppnPercent ?? 11}%)`;
-            ws.getCell(`M${ppnRow}`).value = { formula: `M${subRow}*${ppnRate}`, result: ppnOldVal };
-            ws.getCell(`N${ppnRow}`).value = { formula: `N${subRow}*${ppnRate}`, result: ppnNewVal };
-          }
-
-          ws.mergeCells(`K${grandRow}:L${grandRow}`);
-          ws.getCell(`K${grandRow}`).value = 'TOTAL';
-          ws.getCell(`M${grandRow}`).value = { formula: usePpn ? `M${subRow}+M${ppnRow}` : `M${subRow}`, result: grandOldVal };
-          ws.getCell(`N${grandRow}`).value = { formula: usePpn ? `N${subRow}+N${ppnRow}` : `N${subRow}`, result: grandNewVal };
-
-          const rowsToStyle = usePpn ? [subRow, ppnRow, grandRow] : [subRow, grandRow];
+          if(discountRow){ws.mergeCells(`K${discountRow}:L${discountRow}`);ws.getCell(`K${discountRow}`).value=`DISKON (${m.discountPercent||0}%)`;ws.getCell(`M${discountRow}`).value={formula:`M${subRow}*${discountRate}`,result:oldDiscountVal};ws.getCell(`N${discountRow}`).value={formula:`N${subRow}*${discountRate}`,result:newDiscountVal};}
+          if(feeRow){ws.mergeCells(`K${feeRow}:L${feeRow}`);ws.getCell(`K${feeRow}`).value=`MANAGEMENT FEE (${m.managementFeePercent||0}%)`;ws.getCell(`M${feeRow}`).value={formula:`(M${subRow}-${discountRow?`M${discountRow}`:'0'})*${feeRate}`,result:oldFeeVal};ws.getCell(`N${feeRow}`).value={formula:`(N${subRow}-${discountRow?`N${discountRow}`:'0'})*${feeRate}`,result:newFeeVal};}
+          if(ppnRow){ws.mergeCells(`K${ppnRow}:L${ppnRow}`);ws.getCell(`K${ppnRow}`).value=`PPN (${m.ppnPercent??11}%)`;ws.getCell(`M${ppnRow}`).value={formula:`(M${subRow}-${discountRow?`M${discountRow}`:'0'}+${feeRow?`M${feeRow}`:'0'})*${ppnRate}`,result:ppnOldVal};ws.getCell(`N${ppnRow}`).value={formula:`(N${subRow}-${discountRow?`N${discountRow}`:'0'}+${feeRow?`N${feeRow}`:'0'})*${ppnRate}`,result:ppnNewVal};}
+          ws.mergeCells(`K${grandRow}:L${grandRow}`);ws.getCell(`K${grandRow}`).value='TOTAL';
+          ws.getCell(`M${grandRow}`).value={formula:`M${subRow}-${discountRow?`M${discountRow}`:'0'}+${feeRow?`M${feeRow}`:'0'}+${ppnRow?`M${ppnRow}`:'0'}`,result:grandOldVal};
+          ws.getCell(`N${grandRow}`).value={formula:`N${subRow}-${discountRow?`N${discountRow}`:'0'}+${feeRow?`N${feeRow}`:'0'}+${ppnRow?`N${ppnRow}`:'0'}`,result:grandNewVal};
+          const rowsToStyle=[subRow,discountRow,feeRow,ppnRow,grandRow].filter(Boolean);
           rowsToStyle.forEach(r => {
             for (let col = 11; col <= 14; col++) {
               const c = ws.getCell(r, col);
@@ -3337,6 +3380,8 @@
                 <td colspan="2" style="border:1px solid #000; padding:6px; text-align:center;">SUB TOTAL</td>
                 <td style="border:1px solid #000; padding:6px 5px; text-align:right; white-space:nowrap;">${formatRp(grandSub)}</td>
               </tr>
+              ${m.includeDiscount ? `<tr style="background:${c.subTotalBg};color:${c.subTotalText};font-weight:700;font-size:12px;"><td colspan="8" style="border:none;background:#fff;"></td><td colspan="2" style="border:1px solid #000;padding:6px;text-align:center;">DISKON (${m.discountPercent||0}%)</td><td style="border:1px solid #000;padding:6px 5px;text-align:right;">- ${formatRp(discountVal)}</td></tr>` : ''}
+              ${m.includeManagementFee ? `<tr style="background:${c.subTotalBg};color:${c.subTotalText};font-weight:700;font-size:12px;"><td colspan="8" style="border:none;background:#fff;"></td><td colspan="2" style="border:1px solid #000;padding:6px;text-align:center;">MANAGEMENT FEE (${m.managementFeePercent||0}%)</td><td style="border:1px solid #000;padding:6px 5px;text-align:right;">${formatRp(managementFeeVal)}</td></tr>` : ''}
               ${usePpn ? `
                 <tr style="background:${c.subTotalBg}; color:${c.subTotalText}; font-weight:700; font-size:12px;">
                   <td colspan="8" style="border:none; background:#fff;"></td>
@@ -4522,23 +4567,23 @@
           const ppnRate = (Number(m.ppnPercent) || 0) / 100;
           const discountRate = m.includeDiscount ? (Number(m.discountPercent)||0)/100 : 0;
           const feeRate = m.includeManagementFee ? (Number(m.managementFeePercent)||0)/100 : 0;
-          const subRow = row, discountRow = row + 1, feeRow = row + 2;
-          const ppnRow = row + 3, grandRow = row + 4;
+          const subRow = row; let nextSummaryRow = row + 1;
+          const discountRow = m.includeDiscount === true ? nextSummaryRow++ : null;
+          const feeRow = m.includeManagementFee === true ? nextSummaryRow++ : null;
+          const ppnRow = usePpn ? nextSummaryRow++ : null;
+          const grandRow = nextSummaryRow;
           ws.mergeCells(`I${subRow}:J${subRow}`); ws.getCell(`I${subRow}`).value = 'SUB TOTAL';
           const subTotalValue = (sh.categories || []).reduce((sum, category) => sum + calcCategoryTotal(category), 0);
           const discountValue = Math.round(subTotalValue * discountRate), afterDiscount = subTotalValue - discountValue;
           const feeValue = Math.round(afterDiscount * feeRate), taxBase = afterDiscount + feeValue;
           const ppnValue = usePpn ? Math.round(taxBase * ppnRate) : 0;
           ws.getCell(`K${subRow}`).value = { formula: catCells.length ? catCells.join('+') : '0', result: subTotalValue };
-          ws.mergeCells(`I${discountRow}:J${discountRow}`); ws.getCell(`I${discountRow}`).value = `DISKON (${m.includeDiscount ? (m.discountPercent||0) : 0}%)`;
-          ws.getCell(`K${discountRow}`).value = { formula: `K${subRow}*${discountRate}`, result: discountValue };
-          ws.mergeCells(`I${feeRow}:J${feeRow}`); ws.getCell(`I${feeRow}`).value = `MANAGEMENT FEE (${m.includeManagementFee ? (m.managementFeePercent||0) : 0}%)`;
-          ws.getCell(`K${feeRow}`).value = { formula: `(K${subRow}-K${discountRow})*${feeRate}`, result: feeValue };
-          ws.mergeCells(`I${ppnRow}:J${ppnRow}`); ws.getCell(`I${ppnRow}`).value = `PPN (${usePpn ? (m.ppnPercent ?? 11) : 0}%)`;
-          ws.getCell(`K${ppnRow}`).value = { formula: `(K${subRow}-K${discountRow}+K${feeRow})*${usePpn ? ppnRate : 0}`, result: ppnValue };
+          if (discountRow) { ws.mergeCells(`I${discountRow}:J${discountRow}`); ws.getCell(`I${discountRow}`).value = `DISKON (${m.discountPercent||0}%)`; ws.getCell(`K${discountRow}`).value = { formula: `K${subRow}*${discountRate}`, result: discountValue }; }
+          if (feeRow) { ws.mergeCells(`I${feeRow}:J${feeRow}`); ws.getCell(`I${feeRow}`).value = `MANAGEMENT FEE (${m.managementFeePercent||0}%)`; ws.getCell(`K${feeRow}`).value = { formula: `(K${subRow}-${discountRow ? `K${discountRow}` : '0'})*${feeRate}`, result: feeValue }; }
+          if (ppnRow) { ws.mergeCells(`I${ppnRow}:J${ppnRow}`); ws.getCell(`I${ppnRow}`).value = `PPN (${m.ppnPercent ?? 11}%)`; ws.getCell(`K${ppnRow}`).value = { formula: `(K${subRow}-${discountRow ? `K${discountRow}` : '0'}+${feeRow ? `K${feeRow}` : '0'})*${ppnRate}`, result: ppnValue }; }
           ws.mergeCells(`I${grandRow}:J${grandRow}`); ws.getCell(`I${grandRow}`).value = 'GRAND TOTAL';
-          ws.getCell(`K${grandRow}`).value = { formula: `K${subRow}-K${discountRow}+K${feeRow}+K${ppnRow}`, result: taxBase + ppnValue };
-          const rowsToStyle = [subRow, discountRow, feeRow, ppnRow, grandRow];
+          ws.getCell(`K${grandRow}`).value = { formula: `K${subRow}-${discountRow ? `K${discountRow}` : '0'}+${feeRow ? `K${feeRow}` : '0'}+${ppnRow ? `K${ppnRow}` : '0'}`, result: taxBase + ppnValue };
+          const rowsToStyle = [subRow, discountRow, feeRow, ppnRow, grandRow].filter(Boolean);
           rowsToStyle.forEach(r => {
             for (let col = 9; col <= 11; col++) {
               const c = ws.getCell(r, col);
@@ -5602,22 +5647,23 @@ Data Excel: ${JSON.stringify(serializedSheets).slice(0, 120000)}`;
         const ppnRate = (Number(m.ppnPercent) || 0) / 100;
         const discountRate = m.includeDiscount ? (Number(m.discountPercent)||0)/100 : 0;
         const feeRate = m.includeManagementFee ? (Number(m.managementFeePercent)||0)/100 : 0;
-        const subRow=row, discountRow=row+1, feeRow=row+2, ppnRow=row+3, grandRow=row+4;
+        const subRow=row; let nextSummaryRow=row+1;
+        const discountRow=m.includeDiscount===true?nextSummaryRow++:null;
+        const feeRow=m.includeManagementFee===true?nextSummaryRow++:null;
+        const ppnRow=usePpn?nextSummaryRow++:null;
+        const grandRow=nextSummaryRow;
         ws.mergeCells(`I${subRow}:J${subRow}`); ws.getCell(`I${subRow}`).value='SUB TOTAL';
         const subTotalValue=(sh.categories||[]).reduce((sum,category)=>sum+calcCategoryTotal(category),0);
         const discountValue=Math.round(subTotalValue*discountRate), afterDiscount=subTotalValue-discountValue;
         const feeValue=Math.round(afterDiscount*feeRate), taxBase=afterDiscount+feeValue;
         const ppnValue=usePpn?Math.round(taxBase*ppnRate):0;
         ws.getCell(`K${subRow}`).value={formula:catCells.length?catCells.join('+'):'0',result:subTotalValue};
-        ws.mergeCells(`I${discountRow}:J${discountRow}`); ws.getCell(`I${discountRow}`).value=`DISKON (${m.includeDiscount?(m.discountPercent||0):0}%)`;
-        ws.getCell(`K${discountRow}`).value={formula:`K${subRow}*${discountRate}`,result:discountValue};
-        ws.mergeCells(`I${feeRow}:J${feeRow}`); ws.getCell(`I${feeRow}`).value=`MANAGEMENT FEE (${m.includeManagementFee?(m.managementFeePercent||0):0}%)`;
-        ws.getCell(`K${feeRow}`).value={formula:`(K${subRow}-K${discountRow})*${feeRate}`,result:feeValue};
-        ws.mergeCells(`I${ppnRow}:J${ppnRow}`); ws.getCell(`I${ppnRow}`).value=`PPN (${usePpn?(m.ppnPercent??11):0}%)`;
-        ws.getCell(`K${ppnRow}`).value={formula:`(K${subRow}-K${discountRow}+K${feeRow})*${usePpn?ppnRate:0}`,result:ppnValue};
-        ws.mergeCells(`I${grandRow}:J${grandRow}`); ws.getCell(`I${grandRow}`).value='GRAND TOTAL';
-        ws.getCell(`K${grandRow}`).value={formula:`K${subRow}-K${discountRow}+K${feeRow}+K${ppnRow}`,result:taxBase+ppnValue};
-        const rowsToStyle=[subRow,discountRow,feeRow,ppnRow,grandRow];
+        if(discountRow){ws.mergeCells(`I${discountRow}:J${discountRow}`);ws.getCell(`I${discountRow}`).value=`DISKON (${m.discountPercent||0}%)`;ws.getCell(`K${discountRow}`).value={formula:`K${subRow}*${discountRate}`,result:discountValue};}
+        if(feeRow){ws.mergeCells(`I${feeRow}:J${feeRow}`);ws.getCell(`I${feeRow}`).value=`MANAGEMENT FEE (${m.managementFeePercent||0}%)`;ws.getCell(`K${feeRow}`).value={formula:`(K${subRow}-${discountRow?`K${discountRow}`:'0'})*${feeRate}`,result:feeValue};}
+        if(ppnRow){ws.mergeCells(`I${ppnRow}:J${ppnRow}`);ws.getCell(`I${ppnRow}`).value=`PPN (${m.ppnPercent??11}%)`;ws.getCell(`K${ppnRow}`).value={formula:`(K${subRow}-${discountRow?`K${discountRow}`:'0'}+${feeRow?`K${feeRow}`:'0'})*${ppnRate}`,result:ppnValue};}
+        ws.mergeCells(`I${grandRow}:J${grandRow}`);ws.getCell(`I${grandRow}`).value='GRAND TOTAL';
+        ws.getCell(`K${grandRow}`).value={formula:`K${subRow}-${discountRow?`K${discountRow}`:'0'}+${feeRow?`K${feeRow}`:'0'}+${ppnRow?`K${ppnRow}`:'0'}`,result:taxBase+ppnValue};
+        const rowsToStyle=[subRow,discountRow,feeRow,ppnRow,grandRow].filter(Boolean);
         rowsToStyle.forEach(r => {
           for (let col = 9; col <= 11; col++) {
             const c = ws.getCell(r, col);
