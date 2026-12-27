@@ -161,6 +161,116 @@
     }
 
 
+    /* === EXCEL MODE OVERRIDES (Integrated Sheet View) === */
+    #excelSheetHeader, #excelSheetTotals {
+      display: none;
+    }
+    #page-editor.excel-mode-active #normalMetaSection {
+      display: none !important;
+    }
+    #page-editor.excel-mode-active #excelSheetHeader {
+      display: block !important;
+    }
+    #page-editor.excel-mode-active #excelSheetTotals {
+      display: block !important;
+    }
+    #page-editor.excel-mode-active .excel-integrated-wrap {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .dark #page-editor.excel-mode-active .excel-integrated-wrap {
+      border-color: #3f3f46;
+      background: #141417;
+    }
+    #page-editor.excel-mode-active #xlFormulaBar {
+      display: flex;
+      border: none !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+      border-radius: 0 !important;
+    }
+    .dark #page-editor.excel-mode-active #xlFormulaBar {
+      border-bottom-color: #3f3f46 !important;
+    }
+    #page-editor.excel-mode-active #excelSheetHeader {
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .dark #page-editor.excel-mode-active #excelSheetHeader {
+      border-bottom-color: #3f3f46;
+    }
+    #page-editor.excel-mode-active #categoriesContainer table {
+      border-collapse: collapse !important;
+      table-layout: fixed !important;
+      width: 100% !important;
+    }
+    #page-editor.excel-mode-active #categoriesContainer th,
+    #page-editor.excel-mode-active #categoriesContainer td {
+      border: 1px solid #d4d4d8 !important;
+      padding: 2px 5px !important;
+      font-size: 12px !important;
+      vertical-align: middle !important;
+    }
+    .dark #page-editor.excel-mode-active #categoriesContainer th,
+    .dark #page-editor.excel-mode-active #categoriesContainer td {
+      border-color: #2e2e34 !important;
+    }
+    /* Hide drag handles & clutter in Excel Mode for cleaner look */
+    #page-editor.excel-mode-active #categoriesContainer .drag-handle {
+      opacity: 0.25;
+      margin-right: 2px !important;
+      font-size: 10px !important;
+    }
+    #page-editor.excel-mode-active #categoriesContainer tr:hover .drag-handle {
+      opacity: 0.9;
+    }
+    /* Compact Excel-like column widths */
+    #page-editor.excel-mode-active #categoriesContainer th:nth-child(1),
+    #page-editor.excel-mode-active #categoriesContainer td:nth-child(1) { width: 44px !important; min-width: 44px !important; }
+    #page-editor.excel-mode-active #categoriesContainer th:nth-child(2),
+    #page-editor.excel-mode-active #categoriesContainer td:nth-child(2) { width: 22% !important; min-width: 160px !important; }
+    #page-editor.excel-mode-active #categoriesContainer th:nth-child(3),
+    #page-editor.excel-mode-active #categoriesContainer td:nth-child(3) { width: auto !important; min-width: 220px !important; }
+    #page-editor.excel-mode-active #categoriesContainer th:nth-child(4),
+    #page-editor.excel-mode-active #categoriesContainer td:nth-child(4) { width: 52px !important; min-width: 52px !important; }
+    #page-editor.excel-mode-active #categoriesContainer th:nth-child(5),
+    #page-editor.excel-mode-active #categoriesContainer td:nth-child(5) { width: 62px !important; min-width: 62px !important; }
+    #page-editor.excel-mode-active #categoriesContainer th:nth-child(6),
+    #page-editor.excel-mode-active #categoriesContainer td:nth-child(6) { width: 52px !important; min-width: 52px !important; }
+    #page-editor.excel-mode-active #categoriesContainer th:nth-child(7),
+    #page-editor.excel-mode-active #categoriesContainer td:nth-child(7) { width: 62px !important; min-width: 62px !important; }
+    #page-editor.excel-mode-active #categoriesContainer th:nth-child(8),
+    #page-editor.excel-mode-active #categoriesContainer td:nth-child(8) { width: 105px !important; min-width: 105px !important; }
+    #page-editor.excel-mode-active #categoriesContainer th:nth-child(9),
+    #page-editor.excel-mode-active #categoriesContainer td:nth-child(9) { width: 112px !important; min-width: 112px !important; }
+    #page-editor.excel-mode-active #categoriesContainer th:nth-child(10),
+    #page-editor.excel-mode-active #categoriesContainer td:nth-child(10) { width: 32px !important; min-width: 32px !important; }
+    /* Remove floating rounded borders on category cards */
+    #page-editor.excel-mode-active #categoriesContainer > section {
+      border-left: none !important;
+      border-right: none !important;
+      border-top: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    #page-editor.excel-mode-active #categoriesContainer > section:last-child {
+      border-bottom: none !important;
+    }
+    /* Excel Totals footer table */
+    #excelSheetTotals table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    #excelSheetTotals td {
+      border: 1px solid #d4d4d8;
+      padding: 6px 10px;
+    }
+    .dark #excelSheetTotals td {
+      border-color: #2e2e34;
+    }
+
     /* === EXCEL MODE OVERRIDES (Merged from excel mode.html) === */
     .excel-sheet-wrap {
       border: 1px solid #d4d4d8;
@@ -539,7 +649,7 @@
 
       <div id="sheetTabsBar" class="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-zinc-200 dark:border-zinc-800"></div>
 
-      <section class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+      <section id="normalMetaSection" class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
         <div class="xl:col-span-8 bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center shadow-sm">
           <div class="md:col-span-4 flex items-center gap-3">
             <div id="logoPreviewBox" class="w-28 h-16 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#18181b] flex items-center justify-center overflow-hidden shrink-0">
@@ -625,17 +735,88 @@
         </div>
       </section>
 
-      <!-- Excel Mode Formula Bar -->
-      <div id="xlFormulaBar" class="items-center border border-zinc-300 dark:border-zinc-700 border-b-0 bg-zinc-50 dark:bg-[#1a1a1e] text-xs rounded-t-xl overflow-hidden">
-        <div id="xlNameBox" class="w-16 shrink-0 px-2 py-1.5 text-center font-mono font-bold text-zinc-700 dark:text-zinc-200 border-r border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#141417]">A1</div>
-        <div class="px-2.5 py-1.5 italic font-serif font-bold text-zinc-400 border-r border-zinc-300 dark:border-zinc-700 select-none">fx</div>
-        <div id="xlFormulaValue" class="flex-1 px-3 py-1.5 font-mono text-[11px] text-zinc-700 dark:text-zinc-300 truncate min-h-[28px] flex items-center">Klik sel untuk melihat isi atau rumus...</div>
-        <div class="hidden sm:flex items-center gap-2 px-3 border-l border-zinc-300 dark:border-zinc-700 text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0">
-          <span>Panah: pindah sel &bull; Enter: lanjut baris</span>
+      <div class="excel-integrated-wrap">
+        <!-- Excel Mode Formula Bar -->
+        <div id="xlFormulaBar" class="items-center border border-zinc-300 dark:border-zinc-700 border-b-0 bg-zinc-50 dark:bg-[#1a1a1e] text-xs rounded-t-xl overflow-hidden">
+          <div id="xlNameBox" class="w-16 shrink-0 px-2 py-1.5 text-center font-mono font-bold text-zinc-700 dark:text-zinc-200 border-r border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#141417]">A1</div>
+          <div class="px-2.5 py-1.5 italic font-serif font-bold text-zinc-400 border-r border-zinc-300 dark:border-zinc-700 select-none">fx</div>
+          <div id="xlFormulaValue" class="flex-1 px-3 py-1.5 font-mono text-[11px] text-zinc-700 dark:text-zinc-300 truncate min-h-[28px] flex items-center">Klik sel untuk melihat isi atau rumus...</div>
+          <div class="hidden sm:flex items-center gap-2 px-3 border-l border-zinc-300 dark:border-zinc-700 text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0">
+            <span>Panah: pindah sel &bull; Enter: lanjut baris</span>
+          </div>
+        </div>
+
+        <!-- Excel Mode Integrated Header (Logo, Judul, Venue, Date) -->
+        <div id="excelSheetHeader" class="bg-white dark:bg-[#141417] px-4 py-3">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div class="flex items-center gap-2 shrink-0">
+              <div onclick="document.getElementById('logoInput').click()" title="Klik untuk ganti Logo" class="w-28 h-16 border border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-[#18181b] flex items-center justify-center overflow-hidden cursor-pointer hover:border-emerald-500 transition">
+                <span id="xlLogoPlaceholder" class="text-[10px] text-zinc-400 text-center px-1">+ Logo</span>
+                <img id="xlLogoPreviewImg" src="" alt="Logo" class="hidden w-full h-full object-contain p-1" />
+              </div>
+              <button id="xlRemoveLogoBtn" onclick="removeLogo()" class="hidden p-1 text-[11px] text-red-500 hover:bg-red-500/10 rounded" title="Hapus Logo">✕</button>
+            </div>
+            <div class="flex-1 grid grid-cols-1 gap-1.5">
+              <div class="flex items-center gap-2">
+                <input id="xlMetaTitle" type="text" oninput="updateMeta('title', this.value)" placeholder="NAMA EVENT / JUDUL RAB" class="w-full px-2 py-1 text-base font-extrabold uppercase tracking-wide text-zinc-900 dark:text-white bg-transparent border border-transparent hover:border-zinc-300 dark:hover:border-zinc-700 focus:border-emerald-600 focus:outline-none rounded-none" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="w-14 shrink-0 font-semibold text-zinc-500 dark:text-zinc-400">Venue :</span>
+                  <input id="xlMetaVenue" type="text" oninput="updateMeta('venue', this.value)" placeholder="Lokasi / Venue" class="flex-1 px-2 py-0.5 text-xs text-zinc-900 dark:text-white bg-transparent border border-transparent hover:border-zinc-300 dark:hover:border-zinc-700 focus:border-emerald-600 focus:outline-none" />
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-14 shrink-0 font-semibold text-zinc-500 dark:text-zinc-400">Date :</span>
+                  <input id="xlMetaDate" type="text" oninput="updateMeta('date', this.value)" placeholder="Tanggal Event" class="flex-1 px-2 py-0.5 text-xs text-zinc-900 dark:text-white bg-transparent border border-transparent hover:border-zinc-300 dark:hover:border-zinc-700 focus:border-emerald-600 focus:outline-none" />
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-14 shrink-0 font-semibold text-zinc-500 dark:text-zinc-400">File :</span>
+                  <input id="xlMetaFileName" type="text" oninput="updateFileName(this.value)" placeholder="Nama File DB/Export" class="flex-1 px-2 py-0.5 text-xs font-semibold text-orange-500 bg-transparent border border-transparent hover:border-zinc-300 dark:hover:border-zinc-700 focus:border-emerald-600 focus:outline-none" />
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-14 shrink-0 font-semibold text-zinc-500 dark:text-zinc-400">Sheet :</span>
+                  <input id="xlMetaSheetName" type="text" oninput="updateMeta('sheetName', this.value)" placeholder="Nama Sheet" class="flex-1 px-2 py-0.5 text-xs text-zinc-900 dark:text-white bg-transparent border border-transparent hover:border-zinc-300 dark:hover:border-zinc-700 focus:border-emerald-600 focus:outline-none" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="categoriesContainer" class="space-y-5"></div>
+
+        <!-- Excel Mode Integrated Totals (Bottom Summary like Excel) -->
+        <div id="excelSheetTotals" class="bg-white dark:bg-[#141417]">
+          <table>
+            <tbody>
+              <tr class="bg-zinc-100/80 dark:bg-zinc-900/60 font-bold">
+                <td class="text-right uppercase tracking-wider text-zinc-700 dark:text-zinc-200" style="width:calc(100% - 144px);">SUB TOTAL</td>
+                <td id="xlSummarySubTotal" class="text-right tabular-nums text-zinc-900 dark:text-white" style="width:112px;">Rp 0</td>
+                <td style="width:32px;"></td>
+              </tr>
+              <tr id="xlSummaryPpnRow" class="bg-zinc-50 dark:bg-zinc-900/30 font-semibold">
+                <td class="text-right text-zinc-700 dark:text-zinc-300">
+                  <div class="inline-flex items-center justify-end gap-2">
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-normal text-[11px] text-zinc-500 dark:text-zinc-400 mr-2">
+                      <input id="xlMetaIncludePpn" type="checkbox" onchange="updateMeta('includePpn', this.checked)" class="w-3.5 h-3.5 accent-emerald-600 cursor-pointer" />
+                      <span>Aktifkan</span>
+                    </label>
+                    <span>PPN</span>
+                    <input id="xlMetaPpn" type="number" min="0" max="100" step="0.5" oninput="updateMeta('ppnPercent', Number(this.value))" class="w-12 px-1 py-0.5 bg-white dark:bg-[#18181b] border border-zinc-300 dark:border-zinc-700 text-xs text-center font-bold text-orange-500 focus:outline-none focus:border-emerald-600" />
+                    <span>%</span>
+                  </div>
+                </td>
+                <td id="xlSummaryPpn" class="text-right tabular-nums text-zinc-900 dark:text-white">Rp 0</td>
+                <td></td>
+              </tr>
+              <tr class="font-extrabold text-sm" style="background:#FFF2CC; color:#18181b;">
+                <td class="text-right uppercase tracking-wider">GRAND TOTAL</td>
+                <td id="xlSummaryGrandTotal" class="text-right tabular-nums">Rp 0</td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
-
-      <div id="categoriesContainer" class="space-y-5"></div>
 
       <div class="flex justify-center pt-1 pb-6">
         <button onclick="addCategory()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 hover:border-orange-500 bg-white dark:bg-[#111113] hover:bg-orange-500/10 text-zinc-600 dark:text-zinc-300 hover:text-orange-500 text-sm font-semibold transition">
@@ -3046,9 +3227,7 @@
                           <td class="px-2 py-1 text-center text-[10px] text-zinc-400 whitespace-nowrap">
                             <span draggable="true" ondragstart="onChildDragStart(event, '${cat.id}', '${item.id}', '${ch.id}')" ondragend="clearDragStyles()" title="Tarik untuk urutkan spec" class="drag-handle inline-block mr-0.5 text-zinc-400 hover:text-orange-500">⋮⋮</span>↳
                           </td>
-                          <td class="px-2 py-1 text-[10px] text-zinc-400 italic pl-3">
-                            ${ch.isSpecOnly ? 'Desc' : 'Desc (Harga)'}
-                          </td>
+                          <td class="px-2 py-1 text-[10px] text-zinc-400 pl-3"></td>
                           <td class="px-2 py-1">
                             <input type="text" value="${escapeAttr(ch.notes)}"
                               onfocus="showNoteSuggestions(this,'child','${cat.id}','${item.id}','${ch.id}')"
@@ -3061,12 +3240,12 @@
                           <td class="px-1 py-1"><input type="number" value="${escapeAttr(ch.qty)}" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','qty',Number(this.value))" class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" /></td>
                           <td class="px-1 py-1"><input type="text" value="${escapeAttr(ch.unitQty)}" onfocus="showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitQty','${ch.id}')" oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitQty',this.value); showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitQty','${ch.id}')" onchange="autoLearnSuggestion('unitSuggestions', this.value)" class="cell-input text-xs text-zinc-500 dark:text-zinc-400" /></td>
                           <td class="px-1 py-1">
-                            <input type="number" value="${ch.isSpecOnly ? '' : escapeAttr(ch.freq)}" placeholder="—"
+                            <input type="number" value="${ch.isSpecOnly ? '' : escapeAttr(ch.freq)}" placeholder="" 
                               oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','freq',Number(this.value)||0)"
                               class="cell-input text-xs text-center text-zinc-800 dark:text-zinc-200" />
                           </td>
                           <td class="px-1 py-1">
-                            <input type="text" value="${ch.isSpecOnly ? '' : escapeAttr(ch.unitFreq)}" placeholder="—"
+                            <input type="text" value="${ch.isSpecOnly ? '' : escapeAttr(ch.unitFreq)}" placeholder="" 
                               onfocus="showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')"
                               oninput="updateChildField('${cat.id}','${item.id}','${ch.id}','unitFreq',this.value); showUnitSuggestions(this,'child','${cat.id}','${item.id}','unitFreq','${ch.id}')"
                               onchange="autoLearnSuggestion('unitSuggestions', this.value)"
@@ -3075,11 +3254,11 @@
                           <td class="px-2 py-1">
                             <input type="text" inputmode="numeric"
                               value="${ch.isSpecOnly ? '' : escapeAttr(formatThousands(ch.unitPrice))}"
-                              placeholder="0 (Spec)"
+                              placeholder="" 
                               oninput="updateChildPriceSmart(this, '${cat.id}', '${item.id}', '${ch.id}')"
                               class="cell-input text-xs text-right tabular-nums text-zinc-800 dark:text-zinc-200" />
                           </td>
-                          <td class="px-3 py-1 text-right text-xs font-medium ${ch.isSpecOnly ? 'text-zinc-400' : 'text-zinc-700 dark:text-zinc-300'}" id="chSub_${ch.id}">${ch.isSpecOnly ? '—' : formatRp(chSub)}</td>
+                          <td class="px-3 py-1 text-right text-xs font-medium ${ch.isSpecOnly ? 'text-zinc-400' : 'text-zinc-700 dark:text-zinc-300'}" id="chSub_${ch.id}">${ch.isSpecOnly ? '' : formatRp(chSub)}</td>
                           <td class="px-2 py-1 text-center"><button onclick="deleteChild('${cat.id}','${item.id}','${ch.id}')" class="p-1 text-zinc-400 hover:text-red-500" title="Hapus Desc">✕</button></td>
                         </tr>
                       `;
@@ -5305,6 +5484,64 @@ Data Excel: ${JSON.stringify(serializedSheets).slice(0, 120000)}`;
         updateExcelFormulaBar(target);
       }
     });
+
+    // Keep Excel Mode Integrated Header, Logo, and Totals synchronized with Normal Mode
+    function syncExcelMirrorUI() {
+      const pairs = [
+        ['metaTitle', 'xlMetaTitle'],
+        ['metaVenue', 'xlMetaVenue'],
+        ['metaDate', 'xlMetaDate'],
+        ['metaFileName', 'xlMetaFileName'],
+        ['metaSheetName', 'xlMetaSheetName'],
+        ['metaPpn', 'xlMetaPpn']
+      ];
+      pairs.forEach(([srcId, dstId]) => {
+        const src = document.getElementById(srcId);
+        const dst = document.getElementById(dstId);
+        if (src && dst && document.activeElement !== dst) {
+          dst.value = src.value;
+        }
+      });
+      const srcPpnChk = document.getElementById('metaIncludePpn');
+      const dstPpnChk = document.getElementById('xlMetaIncludePpn');
+      if (srcPpnChk && dstPpnChk) dstPpnChk.checked = srcPpnChk.checked;
+
+      const srcSub = document.getElementById('summarySubTotal');
+      const dstSub = document.getElementById('xlSummarySubTotal');
+      if (srcSub && dstSub) dstSub.textContent = srcSub.textContent;
+
+      const srcPpn = document.getElementById('summaryPpn');
+      const dstPpn = document.getElementById('xlSummaryPpn');
+      if (srcPpn && dstPpn) dstPpn.textContent = srcPpn.textContent;
+
+      const srcGrand = document.getElementById('summaryGrandTotal');
+      const dstGrand = document.getElementById('xlSummaryGrandTotal');
+      if (srcGrand && dstGrand) dstGrand.textContent = srcGrand.textContent;
+
+      const srcLogo = document.getElementById('logoPreviewImg');
+      const dstLogo = document.getElementById('xlLogoPreviewImg');
+      const dstPh = document.getElementById('xlLogoPlaceholder');
+      const dstRm = document.getElementById('xlRemoveLogoBtn');
+      if (srcLogo && dstLogo && dstPh && dstRm) {
+        const hasLogo = !srcLogo.classList.contains('hidden') && srcLogo.getAttribute('src');
+        if (hasLogo) {
+          dstLogo.src = srcLogo.src;
+          dstLogo.classList.remove('hidden');
+          dstPh.classList.add('hidden');
+          dstRm.classList.remove('hidden');
+        } else {
+          dstLogo.src = '';
+          dstLogo.classList.add('hidden');
+          dstPh.classList.remove('hidden');
+          dstRm.classList.add('hidden');
+        }
+      }
+    }
+
+    // Observe summary & logo changes automatically
+    setInterval(syncExcelMirrorUI, 250);
+    document.addEventListener('input', syncExcelMirrorUI);
+    document.addEventListener('change', syncExcelMirrorUI);
 
     // Apply saved editor mode on load
     if (document.readyState === 'loading') {
