@@ -514,246 +514,115 @@
       padding-bottom: 3px !important;
     }
 
-    /* === EXCEL MODE FOR MARK UP RAB & RAP (#page-adj) === */
-    #adjXlFormulaBar, #adjExcelSheetHeader, #adjExcelSheetTotals, #adjExcelBottomBar {
-      display: none;
+    /* Excel Mode untuk Mark Up RAB dan RAP */
+    #page-adj.adj-excel-mode-active:not(.hidden) {
+      display:flex;
+      flex-direction:column;
+      height:100vh;
+      max-height:100vh;
+      min-height:0;
+      overflow:hidden;
+      padding-top:1rem !important;
+      padding-bottom:.75rem !important;
+      gap:.5rem !important;
+      background:#f1f5f9 !important;
     }
-    #page-adj.excel-mode-active #adjNormalMetaSection {
-      display: none !important;
+    /* Spreadsheet chrome: formula/name box stays at the top, sheet tabs at bottom. */
+    #page-adj.hidden { display:none !important; }
+    #page-adj.adj-excel-mode-active #adjExcelFormulaBar {
+      display:flex !important;
+      order:0;
+      flex:0 0 auto;
+      position:relative;
+      z-index:20;
+      background:#f8fafc !important;
+      color:#18181b !important;
+      border:1px solid #cbd5e1 !important;
     }
-    #page-adj.excel-mode-active #adjXlFormulaBar {
-      display: flex !important;
+    #page-adj.adj-excel-mode-active #adjExcelNameBox {
+      background:#fff !important;
+      color:#18181b !important;
+      border-color:#cbd5e1 !important;
     }
-    #page-adj.excel-mode-active #adjExcelSheetHeader {
-      display: block !important;
+    #page-adj.adj-excel-mode-active #adjExcelFormulaValue { color:#18181b !important; }
+    #page-adj.adj-excel-mode-active #adjSheetTabsBar {
+      order:3;
+      flex:0 0 auto;
+      position:relative;
+      z-index:20;
+      background:#f3f4f6 !important;
+      padding:4px 8px !important;
+      border:1px solid #cbd5e1 !important;
+      border-top:1px solid #cbd5e1 !important;
+      border-bottom:0;
+      margin:0 !important;
     }
-    #page-adj.excel-mode-active #adjExcelSheetTotals {
-      display: block !important;
+    #page-adj.adj-excel-mode-active > div:first-child { order:1; flex:0 0 auto; }
+    #page-adj.adj-excel-mode-active > section { order:2; flex:0 0 auto; }
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer {
+      order:2;
+      flex:1 1 0%;
+      min-height:0;
+      overflow:auto;
+      overscroll-behavior:contain;
+      background:#fff !important;
+      border:1px solid #cbd5e1;
     }
-    #page-adj.excel-mode-active #adjExcelBottomBar {
-      display: flex !important;
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer > section > div:nth-child(2) {
+      overflow-x:auto !important;
+      overflow-y:visible !important;
     }
-
-    #page-adj.excel-mode-active {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      max-height: 100vh;
-      overflow: hidden;
-      padding-top: 1rem !important;
-      padding-bottom: 0.75rem !important;
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer { gap:0 !important; }
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer > section {
+      border:0 !important; border-radius:0 !important; box-shadow:none !important;
+      background:#fff !important; color:#111827 !important; overflow:visible !important;
+      margin:0 !important;
     }
-    #page-adj.excel-mode-active .adj-excel-integrated-wrap {
-      display: flex;
-      flex-direction: column;
-      flex: 1 1 0%;
-      min-height: 0;
-      border: 1px solid #cbd5e1;
-      background: #ffffff !important;
-      color: #000000 !important;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-      border-radius: 6px;
-      overflow: hidden;
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer > section > div:first-child {
+      background:var(--xl-cat-bg) !important; color:var(--xl-cat-text) !important;
+      border:1px solid #cbd5e1 !important; border-bottom:0 !important;
+      padding:7px 10px !important;
     }
-    .dark #page-adj.excel-mode-active .adj-excel-integrated-wrap {
-      border-color: #3f3f46;
-      background: #ffffff !important;
-      color: #000000 !important;
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer > section > div:first-child span {
+      color:inherit !important;
     }
-
-    #page-adj.excel-mode-active #adjXlFormulaBar {
-      flex-shrink: 0;
-      background: #f8fafc !important;
-      color: #18181b !important;
-      border: none !important;
-      border-bottom: 1px solid #cbd5e1 !important;
-      z-index: 20;
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer > section > div:nth-child(2) {
+      overflow-x:auto; background:#fff !important;
     }
-    #page-adj.excel-mode-active #adjXlNameBox {
-      background: #ffffff !important;
-      color: #18181b !important;
-      border-color: #cbd5e1 !important;
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer table {
+      min-width:1050px; background:#fff !important; color:#111827 !important;
+      border-collapse:collapse !important;
     }
-    #page-adj.excel-mode-active #adjXlFormulaValue {
-      color: #18181b !important;
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer thead tr {
+      background:var(--xl-header-bg) !important; color:var(--xl-header-text) !important;
     }
-    #page-adj.excel-mode-active #adjXlMetaFileName {
-      color: #c2410c !important;
-      background: transparent !important;
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer th,
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer td {
+      border:1px solid #d1d5db !important; padding:5px 7px !important;
+      color:inherit !important;
     }
-
-    #page-adj.excel-mode-active #adjExcelScrollArea {
-      flex: 1 1 0%;
-      min-height: 0;
-      overflow: auto;
-      background: #ffffff !important;
-      color: #000000 !important;
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer tbody tr { background:#fff !important; }
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer input {
+      color:#111827 !important; background:transparent !important;
+      border:1px solid transparent !important; border-radius:0 !important;
+      min-height:27px; padding:2px 4px !important;
     }
-
-    #page-adj.excel-mode-active #adjExcelBottomBar {
-      flex-shrink: 0;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 4px 8px;
-      background: #f3f4f6 !important;
-      border-top: 1px solid #cbd5e1 !important;
-      z-index: 20;
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer input:focus {
+      outline:2px solid #16834a !important; outline-offset:-2px;
+      background:#fff !important;
     }
-    #page-adj.excel-mode-active #adjExcelBottomBar #adjSheetTabsBar {
-      border-bottom: none !important;
-      padding-bottom: 0 !important;
-      margin: 0 !important;
-      flex: 1;
-      min-width: 0;
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer > section > div:last-child {
+      background:#fff !important; border:1px solid #d1d5db !important; border-top:0 !important;
     }
-    #page-adj.excel-mode-active #adjExcelBottomBar #adjSheetTabsBar > button {
-      border-radius: 0 0 6px 6px !important;
-      border-top: none !important;
-      border-bottom: 2px solid transparent !important;
-      padding-top: 4px !important;
-      padding-bottom: 4px !important;
-      background: #e5e7eb !important;
-      color: #374151 !important;
-      border-color: #d1d5db !important;
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer button {
+      border-radius:3px !important;
     }
-    #page-adj.excel-mode-active #adjExcelBottomBar #adjSheetTabsBar > button.border-orange-500 {
-      background: #ffffff !important;
-      color: #107c41 !important;
-      border-bottom-color: #107c41 !important;
-      font-weight: 700 !important;
+    #page-adj.adj-excel-mode-active #adjModeBtnExcel {
+      background:#16834a !important; color:#fff !important;
     }
-
-    #page-adj.excel-mode-active #adjExcelSheetHeader {
-      background: #ffffff !important;
-      color: #000000 !important;
-      border-bottom: 1px solid #cbd5e1 !important;
+    #page-adj.adj-excel-mode-active #adjModeBtnNormal {
+      color:#64748b !important;
     }
-    #page-adj.excel-mode-active #adjExcelSheetHeader input {
-      color: #000000 !important;
-      background: #ffffff !important;
-      border-color: #cbd5e1 !important;
-    }
-
-    #page-adj.excel-mode-active #adjCategoriesContainer {
-      gap: 0 !important;
-      background: #ffffff !important;
-      color: #000000 !important;
-    }
-    #page-adj.excel-mode-active #adjCategoriesContainer > section {
-      margin-top: 0 !important;
-      margin-bottom: 0 !important;
-      border: none !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-      background: #ffffff !important;
-      color: #000000 !important;
-    }
-    #page-adj.excel-mode-active #adjCategoriesContainer > section > div:first-child {
-      background: var(--xl-cat-bg, #EDEDED) !important;
-      color: var(--xl-cat-text, #000000) !important;
-      border-bottom: 1px solid #000000 !important;
-      padding: 4px 8px !important;
-      border-radius: 0 !important;
-    }
-    #page-adj.excel-mode-active #adjCategoriesContainer > section > div:first-child span:first-child {
-      color: var(--xl-cat-text, #000000) !important;
-    }
-    #page-adj.excel-mode-active #adjCategoriesContainer > section > div:first-child span.text-zinc-900,
-    #page-adj.excel-mode-active #adjCategoriesContainer > section > div:first-child span.dark\:text-white {
-      color: var(--xl-cat-text, #000000) !important;
-    }
-    #page-adj.excel-mode-active #adjCategoriesContainer table {
-      border-collapse: collapse !important;
-      table-layout: fixed !important;
-      width: 100% !important;
-      min-width: 1020px !important;
-      background: #ffffff !important;
-      color: #000000 !important;
-      font-family: Calibri, Inter, Arial, sans-serif !important;
-      font-size: 12px !important;
-    }
-    #page-adj.excel-mode-active #adjCategoriesContainer thead th {
-      background: var(--xl-header-bg, #D9E1F2) !important;
-      color: var(--xl-header-text, #000000) !important;
-      border: 1px solid #000000 !important;
-      padding: 4px 5px !important;
-      font-weight: 700 !important;
-      text-transform: none !important;
-      letter-spacing: normal !important;
-      font-size: 11px !important;
-    }
-    #page-adj.excel-mode-active #adjCategoriesContainer tbody tr {
-      background: #ffffff !important;
-      color: #000000 !important;
-    }
-    #page-adj.excel-mode-active #adjCategoriesContainer tbody tr:hover {
-      background: #f8fafc !important;
-    }
-    #page-adj.excel-mode-active #adjCategoriesContainer tbody td {
-      border: 1px solid #9ca3af !important;
-      padding: 2px 5px !important;
-      font-size: 12px !important;
-      vertical-align: middle !important;
-      color: #000000 !important;
-      background: transparent !important;
-    }
-    #page-adj.excel-mode-active #adjCategoriesContainer input {
-      border-radius: 0 !important;
-      padding: 3px 5px !important;
-      font-size: 12px !important;
-      line-height: 1.25 !important;
-      background: transparent !important;
-      border-color: transparent !important;
-      color: #000000 !important;
-    }
-    #page-adj.excel-mode-active #adjCategoriesContainer input:focus {
-      box-shadow: inset 0 0 0 2px #107c41 !important;
-      background-color: rgba(16, 124, 65, 0.06) !important;
-      outline: none !important;
-      position: relative;
-      z-index: 5;
-    }
-    #page-adj.excel-mode-active #adjCategoriesContainer section > div:last-child {
-      background: #f9fafb !important;
-      border-top: 1px solid #e5e7eb !important;
-      padding: 4px 8px !important;
-    }
-    #page-adj.excel-mode-active #adjCategoriesContainer section > div:last-child button {
-      background: #e5e7eb !important;
-      color: #18181b !important;
-      border-style: solid !important;
-      border-color: #d1d5db !important;
-    }
-    #page-adj.excel-mode-active #adjCategoriesContainer section > div:last-child button:hover {
-      background: #f97316 !important;
-      color: #ffffff !important;
-      border-color: #f97316 !important;
-    }
-    #adjExcelSheetTotals {
-      background: #ffffff !important;
-      color: #000000 !important;
-    }
-    #adjExcelSheetTotals table {
-      width: 100%;
-      min-width: 1020px;
-      border-collapse: collapse;
-      font-size: 12px;
-      font-family: Calibri, Inter, Arial, sans-serif;
-    }
-    #adjExcelSheetTotals td {
-      border: 1px solid #000000;
-      padding: 6px 10px;
-    }
-    #adjExcelSheetTotals .xl-subtotal-row {
-      background: var(--xl-subtotal-bg, #D9E1F2) !important;
-      color: var(--xl-subtotal-text, #000000) !important;
-    }
-    #adjExcelSheetTotals .xl-grandtotal-row {
-      background: var(--xl-grandtotal-bg, #FFE699) !important;
-      color: var(--xl-grandtotal-text, #000000) !important;
-    }
-
 </style>
 </head>
 <body class="min-h-screen flex bg-zinc-100 text-zinc-900 dark:bg-[#09090b] dark:text-zinc-100 transition-colors duration-200">
@@ -1211,10 +1080,9 @@
           <p id="adjPageSubtitle" class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">Import RAB dari folder, sesuaikan Unit Price baru, bandingkan Sub Total hingga Grand Total, lalu simpan atau export.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Segmented Toggle: Normal vs Excel Mode -->
-          <div id="adjModeToggle" class="inline-flex items-center p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-[11px] font-semibold mr-1">
-            <button type="button" id="adjModeBtnNormal" onclick="setEditorMode('normal')" class="px-2.5 py-1 rounded-md transition">Normal</button>
-            <button type="button" id="adjModeBtnExcel" onclick="setEditorMode('excel')" class="px-2.5 py-1 rounded-md transition">Excel Mode</button>
+          <div id="adjModeToggle" class="inline-flex items-center p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-[11px] font-semibold">
+            <button type="button" id="adjModeBtnNormal" onclick="setAdjViewMode('normal')" class="px-2.5 py-1 rounded-md transition">Normal</button>
+            <button type="button" id="adjModeBtnExcel" onclick="setAdjViewMode('excel')" class="px-2.5 py-1 rounded-md transition">Excel Mode</button>
           </div>
           <button onclick="openAdjImportModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">📂 Ganti RAB</button>
           <button onclick="saveAdjToDatabase()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">💾 Simpan ke DB</button>
@@ -1224,9 +1092,14 @@
         </div>
       </div>
 
-      <div id="adjNormalSheetTabsSlot"><div id="adjSheetTabsBar" class="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-zinc-200 dark:border-zinc-800"></div></div>
+      <div id="adjSheetTabsBar" class="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-zinc-200 dark:border-zinc-800"></div>
+      <div id="adjExcelFormulaBar" class="hidden items-center gap-3 px-3 py-2 bg-slate-50 border border-slate-300 text-xs text-slate-700">
+        <span id="adjExcelNameBox" class="font-semibold min-w-10 px-2 py-1 bg-white border border-slate-300 text-center">A1</span>
+        <span class="font-bold text-slate-400">fx</span>
+        <span id="adjExcelFormulaValue" class="truncate flex-1 text-slate-800">Klik sel untuk melihat isi...</span>
+      </div>
 
-      <section id="adjNormalMetaSection" class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+      <section class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
         <div class="xl:col-span-6 bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 shadow-sm">
           <div>
             <label class="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">Nama File (Database & Export)</label>
@@ -1283,63 +1156,7 @@
         </div>
       </section>
 
-      <div class="adj-excel-integrated-wrap">
-        <!-- Excel Mode Formula Bar (Mark Up / RAP) -->
-        <div id="adjXlFormulaBar" class="items-center text-xs overflow-hidden">
-          <div id="adjXlNameBox" class="w-16 shrink-0 px-2 py-1.5 text-center font-mono font-bold border-r">A1</div>
-          <div class="px-2.5 py-1.5 italic font-serif font-bold text-zinc-400 border-r select-none">fx</div>
-          <div id="adjXlFormulaValue" class="flex-1 px-3 py-1.5 font-mono text-[11px] truncate min-h-[28px] flex items-center">Klik sel untuk melihat isi...</div>
-          <div class="flex items-center gap-1.5 px-3 py-1 border-l shrink-0 bg-white">
-            <span class="text-[11px] font-semibold text-zinc-500 whitespace-nowrap">File :</span>
-            <input id="adjXlMetaFileName" type="text" oninput="updateAdjFileName(this.value)" placeholder="Nama File" class="w-40 sm:w-52 px-1.5 py-0.5 text-xs font-semibold text-orange-600 bg-transparent border border-transparent hover:border-zinc-300 focus:border-emerald-600 focus:outline-none rounded-sm" />
-          </div>
-        </div>
-
-        <div id="adjExcelScrollArea">
-          <!-- Excel Mode Header Controls (Mark Up / RAP) -->
-          <div id="adjExcelSheetHeader" class="px-4 py-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-2 text-xs">
-                <span class="font-bold text-zinc-700">Penyesuaian Global (%):</span>
-                <input id="adjXlGlobalPercent" type="number" step="0.5" placeholder="15 / -10" class="w-24 px-2 py-1 border text-xs font-semibold rounded-sm" />
-                <button type="button" onclick="const v=document.getElementById('adjXlGlobalPercent').value; document.getElementById('adjGlobalPercent').value=v; applyGlobalPercentToAdj();" class="px-2.5 py-1 bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold rounded-sm transition">Terapkan %</button>
-                <button type="button" onclick="resetAdjPricesToSource()" class="px-2.5 py-1 bg-zinc-200 hover:bg-zinc-300 text-zinc-800 text-xs font-semibold rounded-sm transition">Reset ke RAB</button>
-              </div>
-              <div id="adjXlDiffBadge" class="text-xs font-bold text-zinc-600">Selisih: Rp 0 (0%)</div>
-            </div>
-          </div>
-
-          <div id="adjCategoriesContainer" class="space-y-5"></div>
-
-          <!-- Excel Mode Totals Footer (Mark Up / RAP) -->
-          <div id="adjExcelSheetTotals">
-            <table>
-              <tbody>
-                <tr class="xl-subtotal-row font-bold">
-                  <td class="text-right uppercase tracking-wider" style="width:calc(100% - 256px);">SUB TOTAL</td>
-                  <td id="adjXlBaseSubTotal" class="text-right tabular-nums" style="width:128px;">Rp 0</td>
-                  <td id="adjXlNewSubTotal" class="text-right tabular-nums" style="width:128px;">Rp 0</td>
-                </tr>
-                <tr class="xl-subtotal-row font-semibold">
-                  <td class="text-right">PPN</td>
-                  <td id="adjXlBasePpn" class="text-right tabular-nums">Rp 0</td>
-                  <td id="adjXlNewPpn" class="text-right tabular-nums">Rp 0</td>
-                </tr>
-                <tr class="xl-grandtotal-row font-extrabold text-sm">
-                  <td class="text-right uppercase tracking-wider">GRAND TOTAL</td>
-                  <td id="adjXlBaseGrandTotal" class="text-right tabular-nums">Rp 0</td>
-                  <td id="adjXlNewGrandTotal" class="text-right tabular-nums">Rp 0</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Fixed Bottom Sheet Tabs Bar (Mark Up / RAP Excel Mode) -->
-        <div id="adjExcelBottomBar">
-          <div id="adjExcelBottomTabsSlot" class="flex-1 min-w-0 flex items-center overflow-x-auto"></div>
-        </div>
-      </div>
+      <div id="adjCategoriesContainer" class="space-y-5"></div>
     </main>
 
     <!-- PAGE: PENGATURAN (FULL WORKSPACE PAGE, NO BLUR) -->
@@ -1725,6 +1542,13 @@
       document.getElementById('page-editor')?.classList.toggle('hidden', page !== 'editor');
       document.getElementById('page-adj')?.classList.toggle('hidden', !isAdj);
       document.getElementById('page-settings')?.classList.toggle('hidden', page !== 'settings');
+
+      // Each workspace owns its own view mode. Do not let Editor's Excel frame
+      // remain active when navigating to Mark Up / RAP (or vice versa).
+      const editorPage = document.getElementById('page-editor');
+      if (editorPage) editorPage.classList.toggle('excel-mode-active', page === 'editor' && currentEditorMode === 'excel');
+      if (isAdj && typeof setAdjViewMode === 'function') setAdjViewMode(currentAdjViewMode);
+      if (page === 'editor' && typeof setEditorMode === 'function') setEditorMode(currentEditorMode);
 
       ['dashboard', 'editor', 'markup', 'rap', 'settings'].forEach(p => {
         const nav = document.getElementById(`nav-${p}`);
@@ -5917,61 +5741,92 @@ Data Excel: ${JSON.stringify(serializedSheets).slice(0, 120000)}`;
   </script>
 
   <script>
-    // === EXCEL MODE CONTROLLER (Editor RAB + Mark Up RAB + RAP) ===
+
+    // === EXCEL MODE CONTROLLER: MARK UP RAB & RAP ===
+    const ADJ_VIEW_MODE_KEY = 'rab_studio_adj_view_mode_v1';
+    let currentAdjViewMode = localStorage.getItem(ADJ_VIEW_MODE_KEY) || 'normal';
+    function setAdjViewMode(mode) {
+      currentAdjViewMode = mode === 'excel' ? 'excel' : 'normal';
+      localStorage.setItem(ADJ_VIEW_MODE_KEY, currentAdjViewMode);
+      const page = document.getElementById('page-adj');
+      if (page) page.classList.toggle('adj-excel-mode-active', currentAdjViewMode === 'excel');
+      const normal = document.getElementById('adjModeBtnNormal');
+      const excel = document.getElementById('adjModeBtnExcel');
+      if (normal && excel) {
+        normal.className = currentAdjViewMode === 'normal'
+          ? 'px-2.5 py-1 rounded-md transition bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-sm'
+          : 'px-2.5 py-1 rounded-md transition text-zinc-600 dark:text-zinc-400';
+        excel.className = currentAdjViewMode === 'excel'
+          ? 'px-2.5 py-1 rounded-md transition bg-emerald-600 text-white shadow-sm'
+          : 'px-2.5 py-1 rounded-md transition text-zinc-600 dark:text-zinc-400';
+      }
+    }
+    function updateAdjExcelFormulaBar(el) {
+      if (currentAdjViewMode !== 'excel' || !el) return;
+      const name = document.getElementById('adjExcelNameBox');
+      const value = document.getElementById('adjExcelFormulaValue');
+      if (!name || !value) return;
+      const tr = el.closest('tr');
+      const table = el.closest('table');
+      let row = 1, col = 1;
+      if (tr && table) {
+        row = Math.max(1, Array.from(table.querySelectorAll('tr')).indexOf(tr) + 1);
+        const cell = el.closest('td,th');
+        if (cell) col = Array.from(tr.children).indexOf(cell) + 1;
+      }
+      let letters = '';
+      while (col > 0) { const rem = (col - 1) % 26; letters = String.fromCharCode(65 + rem) + letters; col = Math.floor((col - 1) / 26); }
+      name.textContent = letters + row;
+      value.textContent = el.value !== undefined ? String(el.value) : (el.textContent || '');
+    }
+    document.addEventListener('focusin', e => {
+      if (e.target && e.target.closest('#adjCategoriesContainer') && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) updateAdjExcelFormulaBar(e.target);
+    });
+    document.addEventListener('input', e => {
+      if (e.target && e.target.closest('#adjCategoriesContainer') && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) updateAdjExcelFormulaBar(e.target);
+    });
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => setAdjViewMode(currentAdjViewMode));
+    } else setAdjViewMode(currentAdjViewMode);
+
+    // === EXCEL MODE CONTROLLER (Merged seamlessly with index (2) rab.html) ===
     const EDITOR_MODE_KEY = 'rab_studio_editor_mode_v1';
     let currentEditorMode = localStorage.getItem(EDITOR_MODE_KEY) || 'normal';
 
     function setEditorMode(mode) {
       currentEditorMode = (mode === 'excel') ? 'excel' : 'normal';
       localStorage.setItem(EDITOR_MODE_KEY, currentEditorMode);
-      const isExcel = currentEditorMode === 'excel';
-
       const editorEl = document.getElementById('page-editor');
-      const adjEl = document.getElementById('page-adj');
-      if (editorEl) editorEl.classList.toggle('excel-mode-active', isExcel);
-      if (adjEl) adjEl.classList.toggle('excel-mode-active', isExcel);
-
-      // Move Editor Sheet Tabs
+      const btnNormal = document.getElementById('modeBtnNormal');
+      const btnExcel = document.getElementById('modeBtnExcel');
+      if (editorEl) {
+        editorEl.classList.toggle('excel-mode-active', currentEditorMode === 'excel');
+      }
       const tabsEl = document.getElementById('sheetTabsBar');
       const normalSlot = document.getElementById('normalSheetTabsSlot');
       const excelSlot = document.getElementById('excelBottomTabsSlot');
       if (tabsEl && normalSlot && excelSlot) {
-        if (isExcel) excelSlot.appendChild(tabsEl);
-        else normalSlot.appendChild(tabsEl);
+        if (currentEditorMode === 'excel') {
+          excelSlot.appendChild(tabsEl);
+        } else {
+          normalSlot.appendChild(tabsEl);
+        }
       }
-
-      // Move Mark Up / RAP Sheet Tabs
-      const adjTabsEl = document.getElementById('adjSheetTabsBar');
-      const adjNormalSlot = document.getElementById('adjNormalSheetTabsSlot');
-      const adjExcelSlot = document.getElementById('adjExcelBottomTabsSlot');
-      if (adjTabsEl && adjNormalSlot && adjExcelSlot) {
-        if (isExcel) adjExcelSlot.appendChild(adjTabsEl);
-        else adjNormalSlot.appendChild(adjTabsEl);
-      }
-
-      const activeExcelCls = 'px-2.5 py-1 rounded-md transition bg-emerald-600 text-white shadow-sm';
-      const activeNormalCls = 'px-2.5 py-1 rounded-md transition bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-sm';
-      const inactiveCls = 'px-2.5 py-1 rounded-md transition text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white';
-
-      const btnNormal = document.getElementById('modeBtnNormal');
-      const btnExcel = document.getElementById('modeBtnExcel');
       if (btnNormal && btnExcel) {
-        btnExcel.className = isExcel ? activeExcelCls : inactiveCls;
-        btnNormal.className = isExcel ? inactiveCls : activeNormalCls;
-      }
-
-      const adjBtnNormal = document.getElementById('adjModeBtnNormal');
-      const adjBtnExcel = document.getElementById('adjModeBtnExcel');
-      if (adjBtnNormal && adjBtnExcel) {
-        adjBtnExcel.className = isExcel ? activeExcelCls : inactiveCls;
-        adjBtnNormal.className = isExcel ? inactiveCls : activeNormalCls;
+        if (currentEditorMode === 'excel') {
+          btnExcel.className = 'px-2.5 py-1 rounded-md transition bg-emerald-600 text-white shadow-sm';
+          btnNormal.className = 'px-2.5 py-1 rounded-md transition text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white';
+        } else {
+          btnNormal.className = 'px-2.5 py-1 rounded-md transition bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-sm';
+          btnExcel.className = 'px-2.5 py-1 rounded-md transition text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white';
+        }
       }
     }
 
-    function updateExcelFormulaBar(el, prefix = '') {
+    function updateExcelFormulaBar(el) {
       if (currentEditorMode !== 'excel') return;
-      const nameBox = document.getElementById(prefix ? `${prefix}XlNameBox` : 'xlNameBox');
-      const formulaVal = document.getElementById(prefix ? `${prefix}XlFormulaValue` : 'xlFormulaValue');
+      const nameBox = document.getElementById('xlNameBox');
+      const formulaVal = document.getElementById('xlFormulaValue');
       if (!nameBox || !formulaVal || !el) return;
 
       const tr = el.closest('tr');
@@ -5995,15 +5850,15 @@ Data Excel: ${JSON.stringify(serializedSheets).slice(0, 120000)}`;
 
     document.addEventListener('focusin', function(e) {
       const target = e.target;
-      if (!target || !['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
-      if (target.closest('#categoriesContainer')) updateExcelFormulaBar(target, '');
-      else if (target.closest('#adjCategoriesContainer')) updateExcelFormulaBar(target, 'adj');
+      if (target && target.closest('#categoriesContainer') && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
+        updateExcelFormulaBar(target);
+      }
     });
     document.addEventListener('input', function(e) {
       const target = e.target;
-      if (!target || !['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
-      if (target.closest('#categoriesContainer')) updateExcelFormulaBar(target, '');
-      else if (target.closest('#adjCategoriesContainer')) updateExcelFormulaBar(target, 'adj');
+      if (target && target.closest('#categoriesContainer') && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
+        updateExcelFormulaBar(target);
+      }
     });
 
     // Keep Excel Mode Integrated Header, Logo, and Totals synchronized with Normal Mode
@@ -6014,8 +5869,7 @@ Data Excel: ${JSON.stringify(serializedSheets).slice(0, 120000)}`;
         ['metaDate', 'xlMetaDate'],
         ['metaFileName', 'xlMetaFileName'],
         ['metaSheetName', 'xlMetaSheetName'],
-        ['metaPpn', 'xlMetaPpn'],
-        ['adjFileName', 'adjXlMetaFileName']
+        ['metaPpn', 'xlMetaPpn']
       ];
       pairs.forEach(([srcId, dstId]) => {
         const src = document.getElementById(srcId);
@@ -6028,26 +5882,17 @@ Data Excel: ${JSON.stringify(serializedSheets).slice(0, 120000)}`;
       const dstPpnChk = document.getElementById('xlMetaIncludePpn');
       if (srcPpnChk && dstPpnChk) dstPpnChk.checked = srcPpnChk.checked;
 
-      const textPairs = [
-        ['summarySubTotal', 'xlSummarySubTotal'],
-        ['summaryPpn', 'xlSummaryPpn'],
-        ['summaryGrandTotal', 'xlSummaryGrandTotal'],
-        ['adjBaseSubTotal', 'adjXlBaseSubTotal'],
-        ['adjNewSubTotal', 'adjXlNewSubTotal'],
-        ['adjBasePpn', 'adjXlBasePpn'],
-        ['adjNewPpn', 'adjXlNewPpn'],
-        ['adjBaseGrandTotal', 'adjXlBaseGrandTotal'],
-        ['adjNewGrandTotal', 'adjXlNewGrandTotal'],
-        ['adjDiffBadge', 'adjXlDiffBadge']
-      ];
-      textPairs.forEach(([srcId, dstId]) => {
-        const src = document.getElementById(srcId);
-        const dst = document.getElementById(dstId);
-        if (src && dst) {
-          dst.textContent = src.textContent;
-          if (srcId === 'adjDiffBadge') dst.className = src.className;
-        }
-      });
+      const srcSub = document.getElementById('summarySubTotal');
+      const dstSub = document.getElementById('xlSummarySubTotal');
+      if (srcSub && dstSub) dstSub.textContent = srcSub.textContent;
+
+      const srcPpn = document.getElementById('summaryPpn');
+      const dstPpn = document.getElementById('xlSummaryPpn');
+      if (srcPpn && dstPpn) dstPpn.textContent = srcPpn.textContent;
+
+      const srcGrand = document.getElementById('summaryGrandTotal');
+      const dstGrand = document.getElementById('xlSummaryGrandTotal');
+      if (srcGrand && dstGrand) dstGrand.textContent = srcGrand.textContent;
 
       const srcLogo = document.getElementById('logoPreviewImg');
       const dstLogo = document.getElementById('xlLogoPreviewImg');
