@@ -513,6 +513,67 @@
       padding-top: 3px !important;
       padding-bottom: 3px !important;
     }
+
+    /* Excel Mode untuk Mark Up RAB dan RAP */
+    #page-adj.adj-excel-mode-active {
+      background: #f1f5f9 !important;
+    }
+    #page-adj.adj-excel-mode-active #adjExcelFormulaBar { display:flex !important; }
+    #page-adj.adj-excel-mode-active #adjSheetTabsBar {
+      background:#e2e8f0; padding:4px 8px 0; border:1px solid #cbd5e1;
+      border-bottom:0; margin-bottom:0;
+    }
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer { gap:0 !important; }
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer > section {
+      border:0 !important; border-radius:0 !important; box-shadow:none !important;
+      background:#fff !important; color:#111827 !important; overflow:visible !important;
+      margin:0 !important;
+    }
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer > section > div:first-child {
+      background:var(--xl-cat-bg) !important; color:var(--xl-cat-text) !important;
+      border:1px solid #cbd5e1 !important; border-bottom:0 !important;
+      padding:7px 10px !important;
+    }
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer > section > div:first-child span {
+      color:inherit !important;
+    }
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer > section > div:nth-child(2) {
+      overflow-x:auto; background:#fff !important;
+    }
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer table {
+      min-width:1050px; background:#fff !important; color:#111827 !important;
+      border-collapse:collapse !important;
+    }
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer thead tr {
+      background:var(--xl-header-bg) !important; color:var(--xl-header-text) !important;
+    }
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer th,
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer td {
+      border:1px solid #d1d5db !important; padding:5px 7px !important;
+      color:inherit !important;
+    }
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer tbody tr { background:#fff !important; }
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer input {
+      color:#111827 !important; background:transparent !important;
+      border:1px solid transparent !important; border-radius:0 !important;
+      min-height:27px; padding:2px 4px !important;
+    }
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer input:focus {
+      outline:2px solid #16834a !important; outline-offset:-2px;
+      background:#fff !important;
+    }
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer > section > div:last-child {
+      background:#fff !important; border:1px solid #d1d5db !important; border-top:0 !important;
+    }
+    #page-adj.adj-excel-mode-active #adjCategoriesContainer button {
+      border-radius:3px !important;
+    }
+    #page-adj.adj-excel-mode-active #adjModeBtnExcel {
+      background:#16834a !important; color:#fff !important;
+    }
+    #page-adj.adj-excel-mode-active #adjModeBtnNormal {
+      color:#64748b !important;
+    }
 </style>
 </head>
 <body class="min-h-screen flex bg-zinc-100 text-zinc-900 dark:bg-[#09090b] dark:text-zinc-100 transition-colors duration-200">
@@ -970,6 +1031,10 @@
           <p id="adjPageSubtitle" class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">Import RAB dari folder, sesuaikan Unit Price baru, bandingkan Sub Total hingga Grand Total, lalu simpan atau export.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <div id="adjModeToggle" class="inline-flex items-center p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-[11px] font-semibold">
+            <button type="button" id="adjModeBtnNormal" onclick="setAdjViewMode('normal')" class="px-2.5 py-1 rounded-md transition">Normal</button>
+            <button type="button" id="adjModeBtnExcel" onclick="setAdjViewMode('excel')" class="px-2.5 py-1 rounded-md transition">Excel Mode</button>
+          </div>
           <button onclick="openAdjImportModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition">📂 Ganti RAB</button>
           <button onclick="saveAdjToDatabase()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">💾 Simpan ke DB</button>
           <button onclick="openAdjPreviewModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 transition">👁 Preview</button>
@@ -979,6 +1044,11 @@
       </div>
 
       <div id="adjSheetTabsBar" class="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-zinc-200 dark:border-zinc-800"></div>
+      <div id="adjExcelFormulaBar" class="hidden items-center gap-3 px-3 py-2 bg-slate-50 border border-slate-300 text-xs text-slate-700">
+        <span id="adjExcelNameBox" class="font-semibold min-w-10 px-2 py-1 bg-white border border-slate-300 text-center">A1</span>
+        <span class="font-bold text-slate-400">fx</span>
+        <span id="adjExcelFormulaValue" class="truncate flex-1 text-slate-800">Klik sel untuk melihat isi...</span>
+      </div>
 
       <section class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
         <div class="xl:col-span-6 bg-white dark:bg-[#111113] border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 shadow-sm">
@@ -5615,6 +5685,54 @@ Data Excel: ${JSON.stringify(serializedSheets).slice(0, 120000)}`;
   </script>
 
   <script>
+
+    // === EXCEL MODE CONTROLLER: MARK UP RAB & RAP ===
+    const ADJ_VIEW_MODE_KEY = 'rab_studio_adj_view_mode_v1';
+    let currentAdjViewMode = localStorage.getItem(ADJ_VIEW_MODE_KEY) || 'normal';
+    function setAdjViewMode(mode) {
+      currentAdjViewMode = mode === 'excel' ? 'excel' : 'normal';
+      localStorage.setItem(ADJ_VIEW_MODE_KEY, currentAdjViewMode);
+      const page = document.getElementById('page-adj');
+      if (page) page.classList.toggle('adj-excel-mode-active', currentAdjViewMode === 'excel');
+      const normal = document.getElementById('adjModeBtnNormal');
+      const excel = document.getElementById('adjModeBtnExcel');
+      if (normal && excel) {
+        normal.className = currentAdjViewMode === 'normal'
+          ? 'px-2.5 py-1 rounded-md transition bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-sm'
+          : 'px-2.5 py-1 rounded-md transition text-zinc-600 dark:text-zinc-400';
+        excel.className = currentAdjViewMode === 'excel'
+          ? 'px-2.5 py-1 rounded-md transition bg-emerald-600 text-white shadow-sm'
+          : 'px-2.5 py-1 rounded-md transition text-zinc-600 dark:text-zinc-400';
+      }
+    }
+    function updateAdjExcelFormulaBar(el) {
+      if (currentAdjViewMode !== 'excel' || !el) return;
+      const name = document.getElementById('adjExcelNameBox');
+      const value = document.getElementById('adjExcelFormulaValue');
+      if (!name || !value) return;
+      const tr = el.closest('tr');
+      const table = el.closest('table');
+      let row = 1, col = 1;
+      if (tr && table) {
+        row = Math.max(1, Array.from(table.querySelectorAll('tr')).indexOf(tr) + 1);
+        const cell = el.closest('td,th');
+        if (cell) col = Array.from(tr.children).indexOf(cell) + 1;
+      }
+      let letters = '';
+      while (col > 0) { const rem = (col - 1) % 26; letters = String.fromCharCode(65 + rem) + letters; col = Math.floor((col - 1) / 26); }
+      name.textContent = letters + row;
+      value.textContent = el.value !== undefined ? String(el.value) : (el.textContent || '');
+    }
+    document.addEventListener('focusin', e => {
+      if (e.target && e.target.closest('#adjCategoriesContainer') && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) updateAdjExcelFormulaBar(e.target);
+    });
+    document.addEventListener('input', e => {
+      if (e.target && e.target.closest('#adjCategoriesContainer') && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) updateAdjExcelFormulaBar(e.target);
+    });
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => setAdjViewMode(currentAdjViewMode));
+    } else setAdjViewMode(currentAdjViewMode);
+
     // === EXCEL MODE CONTROLLER (Merged seamlessly with index (2) rab.html) ===
     const EDITOR_MODE_KEY = 'rab_studio_editor_mode_v1';
     let currentEditorMode = localStorage.getItem(EDITOR_MODE_KEY) || 'normal';
