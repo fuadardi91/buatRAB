@@ -514,63 +514,44 @@
       padding-bottom: 3px !important;
     }
 
-    /* Excel Mode untuk Mark Up RAB dan RAP */
+    /* Excel Mode: fixed formula/header chrome, scrollable document work area, fixed sheet tabs. */
     #page-adj.adj-excel-mode-active:not(.hidden) {
-      display:flex;
-      flex-direction:column;
-      height:100vh;
-      max-height:100vh;
-      min-height:0;
-      overflow:hidden;
-      padding-top:1rem !important;
-      padding-bottom:.75rem !important;
-      gap:.5rem !important;
-      background:#f1f5f9 !important;
+      display:flex !important; flex-direction:column;
+      width:100% !important; max-width:none !important;
+      height:100vh; max-height:100vh; min-height:0;
+      overflow:hidden; padding:10px 8px 0 !important;
+      gap:0 !important; background:#f1f5f9 !important;
     }
-    /* Spreadsheet chrome: formula/name box stays at the top, sheet tabs at bottom. */
     #page-adj.hidden { display:none !important; }
     #page-adj.adj-excel-mode-active #adjExcelFormulaBar {
-      display:flex !important;
-      order:0;
-      flex:0 0 auto;
-      position:relative;
-      z-index:20;
-      background:#f8fafc !important;
-      color:#18181b !important;
-      border:1px solid #cbd5e1 !important;
+      display:flex !important; order:0; flex:0 0 auto; position:relative; z-index:30;
+      background:#f8fafc !important; color:#18181b !important;
+      border:1px solid #cbd5e1 !important; min-height:40px;
     }
     #page-adj.adj-excel-mode-active #adjExcelNameBox {
-      background:#fff !important;
-      color:#18181b !important;
-      border-color:#cbd5e1 !important;
+      background:#fff !important; color:#18181b !important; border-color:#cbd5e1 !important;
     }
     #page-adj.adj-excel-mode-active #adjExcelFormulaValue { color:#18181b !important; }
-    #page-adj.adj-excel-mode-active #adjSheetTabsBar {
-      order:3;
-      flex:0 0 auto;
-      position:relative;
-      z-index:20;
-      background:#f3f4f6 !important;
-      padding:4px 8px !important;
-      border:1px solid #cbd5e1 !important;
-      border-top:1px solid #cbd5e1 !important;
-      border-bottom:0;
-      margin:0 !important;
+    #page-adj.adj-excel-mode-active > div:first-child {
+      order:1; flex:0 0 auto; padding:8px 2px !important;
     }
-    #page-adj.adj-excel-mode-active > div:first-child { order:1; flex:0 0 auto; }
-    #page-adj.adj-excel-mode-active > section { order:2; flex:0 0 auto; }
+    #page-adj.adj-excel-mode-active > section {
+      order:2; flex:0 0 auto; max-height:30vh; overflow:auto;
+      padding:8px !important; gap:8px !important;
+    }
     #page-adj.adj-excel-mode-active #adjCategoriesContainer {
-      order:2;
-      flex:1 1 0%;
-      min-height:0;
-      overflow:auto;
-      overscroll-behavior:contain;
-      background:#fff !important;
-      border:1px solid #cbd5e1;
+      order:3; flex:1 1 0%; min-height:0; overflow:auto;
+      overscroll-behavior:contain; background:#fff !important;
+      border:1px solid #cbd5e1; gap:0 !important;
+    }
+    #page-adj.adj-excel-mode-active #adjSheetTabsBar {
+      order:4; flex:0 0 auto; position:relative; z-index:30;
+      background:#f3f4f6 !important; padding:4px 8px !important;
+      border:1px solid #cbd5e1 !important; border-bottom:0 !important;
+      margin:0 !important; min-height:42px;
     }
     #page-adj.adj-excel-mode-active #adjCategoriesContainer > section > div:nth-child(2) {
-      overflow-x:auto !important;
-      overflow-y:visible !important;
+      overflow-x:auto !important; overflow-y:visible !important;
     }
     #page-adj.adj-excel-mode-active #adjCategoriesContainer { gap:0 !important; }
     #page-adj.adj-excel-mode-active #adjCategoriesContainer > section {
@@ -1097,6 +1078,7 @@
         <span id="adjExcelNameBox" class="font-semibold min-w-10 px-2 py-1 bg-white border border-slate-300 text-center">A1</span>
         <span class="font-bold text-slate-400">fx</span>
         <span id="adjExcelFormulaValue" class="truncate flex-1 text-slate-800">Klik sel untuk melihat isi...</span>
+        <span class="shrink-0 border-l border-slate-300 pl-3 text-slate-500 font-semibold">File : <b id="adjExcelFileLabel" class="text-orange-700 ml-2"></b></span>
       </div>
 
       <section class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
@@ -2288,6 +2270,8 @@
 
       const fName = document.getElementById('adjFileName');
       if (fName) fName.value = adjState.fileName || '';
+      const excelFileLabel = document.getElementById('adjExcelFileLabel');
+      if (excelFileLabel) excelFileLabel.textContent = adjState.fileName || '-';
       syncMonthPickerLabel('adjFolderMonth', adjState.folderMonth || currentMonthStr());
 
       const tabsEl = document.getElementById('adjSheetTabsBar');
@@ -2308,7 +2292,18 @@
         return;
       }
 
-      container.innerHTML = sh.categories.map((cat, ci) => {
+      const docHeader = `
+        <div class="adj-excel-document-header" style="display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,10fr);gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #cbd5e1;background:#fff;color:#111827;">
+          <div style="min-height:42px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:11px;border:1px dashed #cbd5e1;">RAB / ${escapeAttr(sh.meta?.sheetName || 'SHEET')}</div>
+          <div>
+            <div style="font-size:20px;font-weight:800;text-transform:uppercase;padding:4px 8px;border:1px solid #d1d5db;">${escapeAttr(sh.meta?.title || adjState.fileName || 'RAB')}</div>
+            <div style="display:flex;gap:28px;flex-wrap:wrap;padding:8px;color:#374151;font-size:13px;">
+              <span><b>Venue :</b> &nbsp; ${escapeAttr(sh.meta?.venue || '-')}</span>
+              <span><b>Date :</b> &nbsp; ${escapeAttr(sh.meta?.date || '-')}</span>
+            </div>
+          </div>
+        </div>`;
+      container.innerHTML = docHeader + sh.categories.map((cat, ci) => {
         const totals = calcAdjCategoryTotals(cat);
         const colorCls = getRapSubTotalColorClass(adjState.mode, totals.newSub, totals.baseSub);
         return `
