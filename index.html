@@ -2987,6 +2987,29 @@
     function updateMeta(field, val) {
       const prev = snapshotState();
       state.meta[field] = val;
+
+      // Keep Normal Mode and Excel Mode controls in sync immediately.
+      // Without this, the mirror observer can copy a stale Normal Mode
+      // checkbox state back over the checkbox just clicked in Excel Mode.
+      const mirrorFields = {
+        title: ['metaTitle', 'xlMetaTitle'],
+        venue: ['metaVenue', 'xlMetaVenue'],
+        date: ['metaDate', 'xlMetaDate'],
+        ppnPercent: ['metaPpn', 'xlMetaPpn'],
+        discountPercent: ['metaDiscountPercent', 'xlMetaDiscountPercent'],
+        managementFeePercent: ['metaManagementFeePercent', 'xlMetaManagementFeePercent'],
+        includePpn: ['metaIncludePpn', 'xlMetaIncludePpn'],
+        includeDiscount: ['metaIncludeDiscount', 'xlMetaIncludeDiscount'],
+        includeManagementFee: ['metaIncludeManagementFee', 'xlMetaIncludeManagementFee']
+      };
+      const pair = mirrorFields[field];
+      if (pair) pair.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (el.type === 'checkbox') el.checked = Boolean(val);
+        else el.value = val ?? '';
+      });
+
       saveState();
       pushHistory(prev);
       if (['ppnPercent','includePpn','discountPercent','includeDiscount','managementFeePercent','includeManagementFee'].includes(field)) renderSummary();
